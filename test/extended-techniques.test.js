@@ -4,7 +4,6 @@ import {
   createEmptyScore,
   parseScore,
   serializeScore,
-  validateScore,
 } from "../dist/score-document.js";
 import { ScoreSession } from "../dist/score-session.js";
 import { compileScore } from "../dist/score-timeline.js";

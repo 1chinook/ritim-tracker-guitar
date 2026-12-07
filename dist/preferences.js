@@ -27,6 +27,12 @@ export function t(source, parameters) {
 export function setText(selector, source, parameters = {}) {
   const element =
     typeof selector === "string" ? document.querySelector(selector) : selector;
+  if (!element) return;
+  if (bindings.size > 64) {
+    for (const node of bindings.keys()) {
+      if (!node.isConnected) bindings.delete(node);
+    }
+  }
   bindings.set(element, { source, parameters });
   element.textContent = t(source, parameters);
 }
