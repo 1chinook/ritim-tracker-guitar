@@ -9,7 +9,7 @@ Gitar egzersizlerini mikrofon, ses kartı veya ses dosyası üzerinden inceleyen
 | **Kategori**   | Frontend Web Uygulaması                               |
 | **Teknoloji**  | Node.js 22+ Statik Sunucu + Vanilla JS + AlphaTab 1.9 |
 | **Port / URL** | `3002` · `http://127.0.0.1:3002`                      |
-| **Başlatıcı**  | `BASLAT.bat` (`start.ps1`)                            |
+| **Başlatıcı**  | `start.ps1` / `..\UYGULAMALAR\02-Muzik-ve-Ses\Ritim Izi Gitar.exe` |
 | **Doğrulama**  | `npm test && npm run format:check`                    |
 
 ## Özellikler
@@ -28,14 +28,14 @@ ritim-izi-gitar/
 ├── test/                   # Node.js birim testleri (122 test)
 ├── docs/                   # Veri modeli ve sınırlar (score-format.md)
 ├── package.json            # Bağımlılıklar ve test/biçimlendirme betikleri
-├── BASLAT.bat & start.ps1  # Tek tık otomatik yeniden başlatıcı
+├── start.ps1               # Tek tık otomatik yeniden başlatıcı
 ├── AGENTS.md               # Mühendislik kuralları
 └── README.md
 ```
 
 ## Kurulum ve Çalıştırma
 
-- **Windows Tek Tık Başlatıcı (Önerilen):** `BASLAT.bat` dosyasına çift tıklayın (`3002` portundaki eski süreci temizler, gerekirse `npm install` çalıştırır ve tarayıcıyı açar).
+- **Windows Tek Tık Başlatıcı (Önerilen):** `..\UYGULAMALAR\02-Muzik-ve-Ses\Ritim Izi Gitar.exe` veya `.\start.ps1` çalıştırın (`3002` portundaki eski süreci temizler, gerekirse `npm install` çalıştırır ve tarayıcıyı açar).
 - **Terminal (Node.js 22+):**
 
 ```sh
@@ -56,7 +56,7 @@ npm run format:check
 
 ## Kullanım Notları
 
-Bu proje henüz ilkel bir ilk sürümdür; öğrenme ve deneme amacıyla geliştirilmektedir. Tab editörü, gitar örnekleriyle oynatma ve akort cihazı temel prototiplerdir. Gerçek mikrofon ve tarayıcıyla uçtan uca kullanım henüz tam doğrulanmamıştır; tab ile performansı nota nota eşleştirme desteklenmez.
+Bu proje öğrenme ve deneme amacıyla geliştirilmektedir. Mikrofon ve ses kartıyla uçtan uca kullanım henüz tam doğrulanmamıştır.
 
 Ana sayfa akort, kayıt ve analiz araçlarını içerir. Tab editörü üst menüdeki bağlantıdan açılan ayrı `editor.html` sayfasındadır. Dil ve görünüm, etiketli seçim menülerinden değiştirilir.
 
@@ -85,7 +85,7 @@ Tab odaktayken rakamlar perde girer; 10–24 için iki rakamı hızlı yaz. Sol/
 
 “Çal”, yerel gitar ses örnekleriyle akorları ve teknikleri önizler. Varsayılan Distortion, alternatif Akustik'tir. Yaklaşık 708 KiB'lık iki küçük örnek bankası uygulamayla birlikte gelir; oynatma dışarıdan ses indirmez. Bend, slide, vibrato ve hammer-on/pull-off bu kayıtların perdesi değiştirilerek yaklaşık uygulanır; uzun notalar örneğin doğal ses uzunluğuyla sınırlıdır. Kaynak ve lisans: [ses atıfları](dist/sounds/CREDITS.md).
 
-Taslak yeni `ritim-score-v1` anahtarına kaydedilir; eski `ritim-tab-draft-v1` taslağı yedek olarak korunur. Akor ve teknikleri tam saklamak için JSON indir/aç özelliğini kullan. Dosya açma geri alınabilir. Bozuk veya gelecekteki kayıt üzerine sessizce yazılmaz. Metin tabı insan tarafından okunabilir bir çıktıdır; yeniden içe aktarılmaz. Bu editör henüz kayıtla nota nota performans karşılaştırması yapmaz.
+Taslak yeni `ritim-score-v1` anahtarına kaydedilir; eski `ritim-tab-draft-v1` taslağı yedek olarak korunur. Akor ve teknikleri tam saklamak için JSON indir/aç özelliğini kullan. Dosya açma geri alınabilir. Bozuk veya gelecekteki kayıt üzerine sessizce yazılmaz. Metin tabı insan tarafından okunabilir bir çıktıdır; yeniden içe aktarılmaz.
 
 ### Canlı akort cihazı
 
@@ -102,6 +102,8 @@ Akort sesi kaydedilmez veya sunucuya gönderilmez. Akort cihazı açıkken perfo
 5. Kaydı saklamak için “Kaydı indir” bağlantısını kullan.
 
 Kayıt sınırı 3 saniye–3 dakika, dosya boyutu sınırı 30 MB'dir. Tarayıcının çözebildiği WAV, MP3, M4A, OGG, WebM ve FLAC dosyaları kullanılabilir. Ses dosyaları sunucuya gönderilmez; sayfa kapandığında indirilmeyen kayıt kaybolur.
+
+Nota karşılaştırması için editörde tek sesli bir taslak oluştur ve ana sayfada **Kayıtla tab taslağını karşılaştır** seçeneğiyle analizi başlat. Taslağın BPM değerinde, ilk ses taslaktaki ilk nota olacak şekilde temiz çal. Karşılaştırma susları hesaba katar ve doğru, farklı perdeli, belirsiz, eksik ve fazla vuruşları sayar. Akorlar, çalım teknikleri ve 120 ms'den yakın nota başlangıçları bu modun kapsamı dışında.
 
 ## Analizin sınırları
 
@@ -128,7 +130,7 @@ npm run format:check
 npm run format
 ```
 
-Sıradaki geliştirmeler: Guitar Pro/MusicXML, çoklu enstrüman, daha doğal gitar sesi ve kayıtları nota nota eşleştirme.
+Sıradaki geliştirmeler arasında çoklu enstrüman ve daha doğal gitar sesi bulunuyor.
 
 ---
 
@@ -136,7 +138,7 @@ Sıradaki geliştirmeler: Guitar Pro/MusicXML, çoklu enstrüman, daha doğal gi
 
 Ritim İzi is a browser-based guitar practice tool that analyzes microphone recordings or uploaded audio files. It estimates tempo and rhythmic consistency for exercises played with evenly spaced notes.
 
-This is an early, rudimentary prototype built for learning and experimentation. The tab editor, sample-based playback, and tuner provide basic functionality. End-to-end use with a real microphone and browser has not been fully verified, and note-by-note alignment between the tab and performance is not supported.
+This is an early prototype. To compare pitches, save a single-note draft in the editor and enable **Compare recording with tab draft** on the practice page. Play at the draft tempo, starting with its first note. The comparison covers clear, separately picked notes at least 120 ms apart. Hardware testing is still pending.
 
 The main page contains the tuner, recording, and analysis tools. The tab editor lives on a separate `editor.html` page linked from the header. Labeled language and appearance menus are available on both pages.
 
@@ -223,7 +225,7 @@ npm run format:check
 npm run format
 ```
 
-Planned improvements include multiple instruments and note-by-note performance alignment.
+Planned improvements include multiple instruments.
 
 ### Genişletilmiş gitar teknikleri / Extended guitar techniques
 
