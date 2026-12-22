@@ -4,116 +4,329 @@ import { initializePreferences, setText, t } from "./preferences.js";
 import { initializeTuner } from "./tuner.js";
 import { initializeInputControls } from "./input-controls.js";
 import { inputError } from "./guitar-input.js";
+import { parseScore } from "./score-document.js";
+import { ScoreImportClient } from "./score-import-client.js";
+import { loadScoreDraft } from "./score-storage.js";
+import {
+  createReference,
+  createWarmup,
+  fretPositions,
+  noteName,
+  PracticeSession,
+} from "./practice-session.js";
+import { createCoachView } from "./coach-view.js";
+import { createCalibration } from "./calibration.js";
+import { createCalibrationView } from "./calibration-view.js";
+import { createPitchLearning } from "./pitch-learning.js";
+import { createRecordingPlayer } from "./recording-player.js";
 
 initializePreferences();
-let latestResult = null;
-
-const elements = {
-  recordButton: document.querySelector("#recordBtn"),
-  analyzeButton: document.querySelector("#analyzeBtn"),
-  player: document.querySelector("#audioPlayer"),
-  bpm: document.querySelector("#bpmInput"),
-  density: document.querySelector("#noteDensity"),
-  message: document.querySelector("#message"),
-  results: document.querySelector("#results"),
-};
+const find = (id) => document.getElementById(id);
+const record = find("recordBtn");
+const player = createRecordingPlayer(find("reportPlayback"));
+const learning = createPitchLearning();
+const calibration = createCalibrationView(player, learning);
+const canvas = find("liveCanvas");
+const mode = find("practiceMode");
+const bpm = find("bpmInput");
+const density = find("noteDensity");
+const countIn = find("countIn");
 const metronome = new Metronome();
-let selectedAudio = null;
-let audioUrl = null;
-let isBusy = false;
-let inputControls;
+const importer = new ScoreImportClient();
+const coach = createCoachView();
+let state = "idle";
+let session = null;
+let loadedReference = null;
+let imported = null;
+let importPending = false;
+let importAttempt = 0;
 let recordAttempt = 0;
-let leaving = false;
+let lastRender = -Infinity;
+let lastWaveformSignal = -Infinity;
+let recentTrail = "";
+let markedTarget = null;
+let pageHidden = false;
+let lastLiveView = [];
 
 function showMessage(message = "") {
-  setText(elements.message, message);
-  elements.message.classList.toggle("hidden", !message);
+  setText("#message", message);
+  find("message").hidden = !message;
 }
 
-function setBusy(busy) {
-  isBusy = busy;
-  inputControls?.setDisabled(busy);
+function status(message, parameters) {
+  setText("#recordStatus", message, parameters);
+}
+
+function sync() {
+  const busy = state !== "idle";
+  const isSong = mode.value !== "free";
+  inputControls.setDisabled(busy);
   document
     .querySelectorAll(
-      ".source, #fileInput, #bpmInput, #noteDensity, #metronomeBtn, #countIn, #tunerToggle",
+      "#practiceMode, #bpmInput, #noteDensity, #metronomeBtn, #fileInput, #referenceFile, #oldDraft, #referencePart, #referenceFirst, #referenceLast",
     )
     .forEach((control) => {
       control.disabled = busy;
     });
-  elements.analyzeButton.disabled = busy || !selectedAudio;
+  find("tunerToggle").disabled = busy && state !== "tuning";
+  countIn.disabled = busy || isSong;
+  find("referenceApply").disabled = busy || importPending;
+  find("analyzeBtn").disabled = busy || !find("fileInput").files.length;
+  record.disabled =
+    !["idle", "preparing", "recording"].includes(state) ||
+    (state === "idle" && mode.value === "song" && !loadedReference);
+  setText(
+    record,
+    state === "recording"
+      ? "Seansı bitir"
+      : state === "preparing"
+        ? "İptal et"
+        : "Seansı başlat",
+  );
+  record.dataset.recording = String(state === "recording");
 }
 
-function readTargetBpm() {
-  if (!elements.bpm.checkValidity())
+function setState(next) {
+  state = next;
+  sync();
+}
+
+function readBpm() {
+  if (!bpm.checkValidity())
     throw new AnalysisError("Hedef tempo 30–240 BPM arasında olmalı.");
-  return Number(elements.bpm.value);
+  return Number(bpm.value);
 }
 
-function selectAudio(blob, filename) {
-  if (!blob.size || blob.size > 30 * 1024 * 1024) {
-    showMessage("Boş olmayan ve en fazla 30 MB boyutunda bir ses dosyası seç.");
-    return;
+function referenceForMode() {
+  const target = readBpm();
+  if (mode.value === "warmup") return createReference(createWarmup(target));
+  if (mode.value === "song" && loadedReference)
+    return createReference(loadedReference.score, target);
+  return null;
+}
+
+function updateReference() {
+  find("referenceInputs").hidden = mode.value !== "song";
+  find("densityLabel").hidden = mode.value !== "free";
+  let reference = null;
+  try {
+    reference = referenceForMode();
+    showMessage();
+  } catch (error) {
+    showMessage(error.message);
   }
-  if (audioUrl) URL.revokeObjectURL(audioUrl);
-  audioUrl = URL.createObjectURL(blob);
-  selectedAudio = blob;
-  elements.player.src = audioUrl;
-  document.querySelector("#audioName").textContent = filename;
-  setText("#audioMeta", "{size} MB · analize hazır", {
-    size: (blob.size / 1024 / 1024).toFixed(1),
-  });
-  const download = document.querySelector("#downloadAudio");
-  download.href = audioUrl;
-  download.download = filename;
-  document.querySelector("#audioReady").classList.remove("hidden");
-  elements.results.classList.add("hidden");
-  showMessage();
+  setText(
+    "#modeHint",
+    mode.value === "free"
+      ? "Tempo ölçümü için eşit aralıklarla en az beş nota çal."
+      : "Dört vuruşu dinle. Parçaya bir sonraki vuruşta, varsa ilk susla başla.",
+  );
+  prepareReferenceStrip(reference);
+  renderLive(null, reference);
+  sync();
+}
+
+function updateMetronome() {
+  const button = find("metronomeBtn");
+  setText(button, metronome.isPlaying ? "Metronomu durdur" : "Metronomu aç");
+  button.setAttribute("aria-pressed", String(metronome.isPlaying));
+}
+
+function stopMetronome() {
+  metronome.stop();
+  updateMetronome();
+}
+
+function position({ string, fret }) {
+  return t("{string}. tel / {fret}. perde", { string, fret });
+}
+
+function prepareReferenceStrip(reference) {
+  markedTarget = null;
+  const strip = find("referenceStrip");
+  strip.replaceChildren();
+  if (!reference) return;
+  for (const target of reference.notes) {
+    const item = document.createElement("li");
+    const note = document.createElement("strong");
+    const fret = document.createElement("small");
+    note.textContent = noteName(target.midi);
+    setText(fret, "{string}. tel / {fret}. perde", target);
+    item.append(note, fret);
+    strip.append(item);
+  }
+}
+
+function renderLive(report, reference = session?.reference, finished = false) {
+  lastLiveView = [report, reference, finished];
+  const rhythm = report?.rhythm;
+  const current = report?.latest;
+  const detected = current?.midi != null;
+  find("liveBpm").textContent = rhythm
+    ? Math.round(rhythm.estimatedBpm) + " BPM"
+    : "—";
+  find("liveConsistency").textContent = rhythm
+    ? rhythm.consistencyScore + " / 100"
+    : "—";
+  find("liveNote").textContent = detected ? noteName(current.midi) : "—";
+  const positions = detected
+    ? fretPositions(current.midi, reference?.tuning)
+    : [];
+  setText(
+    "#livePositions",
+    positions.length
+      ? "Olası konumlar · {positions}"
+      : current
+        ? "Bu vuruşta gitar konumu belirlenemedi."
+        : "Tek tek çal. Duyulan notanın olası tel ve perdeleri burada görünür.",
+    { positions: positions.map(position).join(" · ") },
+  );
+  const attacks = report?.attacks ?? [];
+  find("noteTrail").hidden = !attacks.length;
+  const trail = attacks.map((attack) =>
+    attack.midi === null ? "?" : noteName(attack.midi),
+  );
+  if (trail.join(" ") !== recentTrail) {
+    recentTrail = trail.join(" ");
+    find("noteTrail").replaceChildren(
+      ...trail.map((label) => {
+        const item = document.createElement("li");
+        item.textContent = label;
+        return item;
+      }),
+    );
+  }
+  find("songLive").hidden = !reference;
+  if (!reference) return;
+  const elapsed = report?.duration ?? 0;
+  const targetIndex = reference.notes.findIndex(
+    (note) => elapsed <= note.time + note.tolerance,
+  );
+  const target = !finished && reference.notes[targetIndex];
+  if (target) {
+    setText("#songTarget", "Sıradaki · {note} · {position} · {time} sn", {
+      note: noteName(target.midi),
+      position: position(target),
+      time: target.time.toFixed(1),
+    });
+  } else {
+    setText("#songTarget", "Referans bölümü sona erdi.");
+  }
+  const song = report?.song;
+  setText(
+    "#songProgress",
+    "{correct}/{total} doğru nota · {wrong} farklı · {missing} eksik",
+    {
+      correct: song?.correct ?? 0,
+      total: reference.notes.length,
+      wrong: song?.wrong ?? 0,
+      missing: song?.missing ?? 0,
+    },
+  );
+  const strip = find("referenceStrip");
+  const next = target ? strip.children[targetIndex] : null;
+  if (next !== markedTarget) {
+    markedTarget?.removeAttribute("aria-current");
+    next?.setAttribute("aria-current", "step");
+    if (next && report) {
+      const left = next.offsetLeft;
+      if (
+        left < strip.scrollLeft ||
+        left + next.offsetWidth > strip.scrollLeft + strip.clientWidth
+      )
+        strip.scrollLeft = left;
+    }
+    if (!report) strip.scrollLeft = 0;
+    markedTarget = next;
+  }
+}
+
+function resetLive() {
+  find("timer").textContent = "00:00";
+  lastWaveformSignal = -Infinity;
+  canvas.hidden = true;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  renderLive(null);
+}
+
+function showSession(report, blob, filename, tuning) {
+  if (blob.size) player.setSource(blob, filename, report.duration);
+  else player.clear();
+  calibration.setLatest(
+    createCalibration(report, { audioName: filename, tuning }),
+    blob,
+  );
+  coach.show(report);
+  find("reportHeading").focus();
+}
+
+function pausePlayback() {
+  player.pause();
+  calibration.pause();
+}
+
+function stopRecording() {
+  if (state !== "recording") return;
+  setState("finishing");
+  status("Seans değerlendiriliyor…");
+  recorder.stop();
 }
 
 const recorder = new GuitarRecorder({
-  canvas: document.querySelector("#liveCanvas"),
-  onLevel: (level) => inputControls?.setLevel(level),
+  canvas,
+  onLevel(level) {
+    inputControls.setLevel(level);
+    const now = performance.now();
+    if (state === "recording" && level?.db > -45) lastWaveformSignal = now;
+    canvas.hidden =
+      state !== "recording" || !level || now - lastWaveformSignal > 500;
+  },
   onTime(seconds) {
-    document.querySelector("#timer").textContent =
-      `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    find("timer").textContent =
+      String(Math.floor(seconds / 60)).padStart(2, "0") +
+      ":" +
+      String(seconds % 60).padStart(2, "0");
+  },
+  onSamples(samples, time) {
+    if (!session || !["recording", "finishing"].includes(state)) return;
+    session.push(samples, time);
+    if (state === "recording" && session.time - lastRender >= 0.12) {
+      lastRender = session.time;
+      renderLive(session.report());
+    }
+    if (session.reference && session.time >= session.reference.duration + 0.18)
+      stopRecording();
   },
   onComplete(blob, extension) {
-    selectAudio(blob, `gitar-kaydi.${extension}`);
-    setBusy(false);
-    elements.recordButton.classList.remove("recording");
-    elements.recordButton.setAttribute("aria-label", t("Kaydı başlat"));
-    setText(
-      "#recordStatus",
-      "Kayıt hazır. Dinleyebilir, indirebilir veya analiz edebilirsin.",
+    const report = session.report(true);
+    renderLive(report, session.reference, true);
+    setState("idle");
+    status("Seans tamamlandı.");
+    showSession(
+      report,
+      blob,
+      "gitar-kaydi." + extension,
+      session.reference?.tuning,
     );
   },
   onError(message) {
     recordAttempt++;
-    metronome.stop();
-    elements.recordButton.disabled = false;
-    elements.recordButton.setAttribute("aria-label", t("Kaydı başlat"));
-    setText(
-      "#recordStatus",
-      "Tekrar deneyebilir veya ses dosyası yükleyebilirsin.",
-    );
+    stopMetronome();
+    session = null;
+    setState("idle");
+    status("Kayıt bekleniyor");
     showMessage(message);
-    setBusy(false);
-    elements.recordButton.classList.remove("recording");
   },
 });
 
-inputControls = initializeInputControls({
+const inputControls = initializeInputControls({
   onStart() {
-    elements.player.pause();
-    metronome.stop();
-    updateMetronomeButton();
-    setBusy(true);
-    elements.recordButton.disabled = true;
-    showMessage();
+    pausePlayback();
+    stopMetronome();
+    setState("testing");
   },
   onStop() {
-    setBusy(false);
-    elements.recordButton.disabled = false;
+    setState("idle");
   },
 });
 
@@ -122,298 +335,328 @@ const tuner = initializeTuner({
   onLevel: (level) => inputControls.setLevel(level),
   onInputReady: (info) => inputControls.showConnection(info),
   onStart() {
-    elements.player.pause();
-    metronome.stop();
-    updateMetronomeButton();
-    setBusy(true);
-    elements.recordButton.disabled = true;
-    document.querySelector("#tunerToggle").disabled = false;
+    pausePlayback();
+    stopMetronome();
+    setState("tuning");
   },
   onStop() {
-    setBusy(false);
-    elements.recordButton.disabled = false;
+    setState("idle");
   },
 });
 
-elements.recordButton.addEventListener("click", async () => {
-  if (recorder.isRecording) {
-    recorder.stop();
+record.addEventListener("click", async () => {
+  if (state === "recording") {
+    stopRecording();
     return;
   }
-  if (isBusy) return;
+  if (state === "preparing") {
+    recordAttempt++;
+    stopMetronome();
+    recorder.dispose();
+    session = null;
+    setState("idle");
+    status("Kayıt bekleniyor");
+    return;
+  }
+  if (state !== "idle") return;
   const attempt = ++recordAttempt;
   try {
-    const bpm = readTargetBpm();
-    setBusy(true);
+    const target = readBpm();
+    const reference = referenceForMode();
+    if (mode.value === "song" && !reference)
+      throw new AnalysisError("Önce bir referans bölümü seç.");
+    setState("preparing");
     showMessage();
-    elements.results.classList.add("hidden");
-    elements.player.pause();
-    metronome.stop();
-    updateMetronomeButton();
-    elements.recordButton.disabled = true;
-    setText("#recordStatus", "Ses girişi hazırlanıyor…");
+    pausePlayback();
+    stopMetronome();
+    status("Ses girişi hazırlanıyor…");
     const info = await recorder.prepare(inputControls.options());
-    if (!info || attempt !== recordAttempt || leaving) return;
+    if (!info || attempt !== recordAttempt) return;
     inputControls.showConnection(info);
-    if (document.querySelector("#countIn").checked) {
-      await metronome.countIn(bpm, (remaining) => {
-        if (attempt !== recordAttempt || leaving) return;
-        setText("#recordStatus", "Hazır ol: {remaining}", { remaining });
-      });
+    session = new PracticeSession(info.sampleRate, {
+      predictPitch: learning.forSession(reference?.tuning),
+      bpm: target,
+      density: Number(density.value),
+      reference,
+    });
+    lastRender = -Infinity;
+    prepareReferenceStrip(reference);
+    resetLive();
+    if (reference || countIn.checked) {
+      const ready = await metronome.countIn(target, (remaining) =>
+        status("Hazır ol: {remaining}", { remaining }),
+      );
+      if (!ready || attempt !== recordAttempt) return;
     }
-    if (attempt !== recordAttempt || leaving) return;
+    setState("recording");
     recorder.start();
-    elements.recordButton.classList.add("recording");
-    elements.recordButton.setAttribute("aria-label", t("Kaydı durdur"));
-    setText(
-      "#recordStatus",
-      "Kaydediliyor · durdurmak için dokun · en fazla 3 dakika",
-    );
+    status("Kaydediliyor");
   } catch (error) {
+    if (attempt !== recordAttempt) return;
     recorder.dispose();
-    setBusy(false);
+    session = null;
+    setState("idle");
+    status("Kayıt bekleniyor");
     showMessage(
       error instanceof AnalysisError ? error.message : inputError(error),
     );
-    setText(
-      "#recordStatus",
-      "Tekrar deneyebilir veya ses dosyası yükleyebilirsin.",
-    );
-  } finally {
-    elements.recordButton.disabled = false;
   }
 });
 
-document.querySelectorAll(".source").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".source").forEach((source) => {
-      source.classList.toggle("active", source === button);
-      source.setAttribute("aria-pressed", String(source === button));
+function activateReference(score, name) {
+  createReference(score);
+  loadedReference = { score, name };
+  bpm.value = score.bpm;
+  setText("#referenceStatus", "{name} çalışmaya hazır.", { name });
+  updateReference();
+}
+
+find("referenceFile").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file || state !== "idle") return;
+  const attempt = ++importAttempt;
+  importer.close();
+  imported = null;
+  loadedReference = null;
+  find("referenceParts").hidden = true;
+  importPending = true;
+  updateReference();
+  setText("#referenceStatus", "Referans okunuyor…");
+  try {
+    if (/\.json$/i.test(file.name)) {
+      if (!file.size || file.size > 1024 * 1024)
+        throw new AnalysisError(
+          "Boş olmayan ve en fazla 1 MB bir JSON dosyası seç.",
+        );
+      const content = await file.text();
+      if (attempt !== importAttempt || pageHidden) return;
+      let score;
+      try {
+        score = parseScore(content);
+      } catch {
+        throw new AnalysisError("Ritim İzi JSON dosyası okunamadı.");
+      }
+      activateReference(score, file.name);
+      return;
+    }
+    const info = await importer.open(file);
+    if (attempt !== importAttempt || pageHidden) return;
+    imported = { ...info, title: info.title || file.name };
+    const part = find("referencePart");
+    part.replaceChildren(
+      ...info.parts.map(({ key, name }) => new Option(name, key)),
+    );
+    const first = find("referenceFirst");
+    const last = find("referenceLast");
+    first.max = last.max = info.measures;
+    first.value = "1";
+    last.value = String(Math.min(info.measures, 4));
+    find("referenceParts").hidden = false;
+    setText("#referenceStatus", "{name} · {count} ölçü. Parti ve bölüm seç.", {
+      name: imported.title,
+      count: info.measures,
     });
-    document
-      .querySelectorAll(".panel")
-      .forEach((panel) =>
-        panel.classList.toggle(
-          "active",
-          panel.id === `${button.dataset.mode}Panel`,
-        ),
-      );
-  });
+  } catch (error) {
+    if (attempt !== importAttempt) return;
+    importer.close();
+    setText("#referenceStatus", error.message);
+  } finally {
+    if (attempt === importAttempt) {
+      importPending = false;
+      sync();
+    }
+  }
 });
 
-function acceptFile(file) {
-  if (isBusy || !file) return;
-  const isAudio =
-    file.type.startsWith("audio/") ||
-    /\.(wav|mp3|m4a|ogg|webm|flac)$/i.test(file.name);
-  if (!isAudio) {
-    showMessage("Bir ses dosyası seç: WAV, MP3, M4A, OGG, WebM veya FLAC.");
+find("referenceApply").addEventListener("click", async () => {
+  if (!imported || state !== "idle" || importPending) return;
+  const attempt = importAttempt;
+  const first = Number(find("referenceFirst").value);
+  const last = Number(find("referenceLast").value);
+  if (
+    !Number.isInteger(first) ||
+    !Number.isInteger(last) ||
+    first < 1 ||
+    first > last ||
+    last > imported.measures
+  ) {
+    setText("#referenceStatus", "Geçerli bir ölçü aralığı seç.");
     return;
   }
-  selectAudio(file, file.name);
-  setBusy(false);
-}
-
-document
-  .querySelector("#fileInput")
-  .addEventListener("change", (event) => acceptFile(event.target.files[0]));
-const dropzone = document.querySelector("#dropzone");
-for (const eventName of ["dragenter", "dragover"]) {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.add("drag-over");
-  });
-}
-dropzone.addEventListener("dragleave", () =>
-  dropzone.classList.remove("drag-over"),
-);
-dropzone.addEventListener("drop", (event) => {
-  event.preventDefault();
-  dropzone.classList.remove("drag-over");
-  acceptFile(event.dataTransfer.files[0]);
+  loadedReference = null;
+  importPending = true;
+  updateReference();
+  try {
+    const { score, warnings } = await importer.convert(
+      find("referencePart").value,
+      first,
+      last,
+    );
+    if (attempt !== importAttempt || pageHidden) return;
+    activateReference(score, imported.title);
+    if (warnings.length)
+      setText("#referenceStatus", "{name} · {warning}", {
+        name: imported.title,
+        warning: warnings.map((warning) => t(warning)).join(" "),
+      });
+  } catch (error) {
+    if (attempt === importAttempt) setText("#referenceStatus", error.message);
+  } finally {
+    if (attempt === importAttempt) {
+      importPending = false;
+      sync();
+    }
+  }
 });
 
-function updateMetronomeButton() {
-  const button = document.querySelector("#metronomeBtn");
-  setText(button, metronome.isPlaying ? "Metronomu durdur" : "Metronomu aç");
-  button.setAttribute("aria-pressed", String(metronome.isPlaying));
+let oldDraft;
+try {
+  oldDraft = loadScoreDraft(localStorage);
+} catch {
+  /* Keep the prior browser data. */
 }
+find("oldDraft").hidden = !oldDraft;
+find("oldDraft").addEventListener("click", () => {
+  if (!oldDraft || state !== "idle") return;
+  importAttempt++;
+  importPending = false;
+  importer.close();
+  imported = null;
+  loadedReference = null;
+  find("referenceParts").hidden = true;
+  try {
+    activateReference(oldDraft.score, t("Eski taslak"));
+  } catch (error) {
+    setText("#referenceStatus", error.message);
+    updateReference();
+  }
+});
 
-document.querySelector("#metronomeBtn").addEventListener("click", async () => {
+find("metronomeBtn").addEventListener("click", async () => {
   try {
     if (metronome.isPlaying) metronome.stop();
-    else await metronome.start(readTargetBpm());
-    updateMetronomeButton();
-  } catch {
+    else await metronome.start(readBpm());
+    updateMetronome();
+  } catch (error) {
     showMessage(
-      "Metronom başlatılamadı. BPM değerini ve tarayıcının ses iznini kontrol et.",
+      error instanceof AnalysisError
+        ? error.message
+        : "Metronom başlatılamadı.",
     );
   }
 });
-elements.bpm.addEventListener("input", () => {
-  metronome.stop();
-  updateMetronomeButton();
-});
 
-elements.analyzeButton.addEventListener("click", async () => {
-  if (!selectedAudio || isBusy) return;
-  let audioContext;
+find("fileInput").addEventListener("change", sync);
+find("analyzeBtn").addEventListener("click", async () => {
+  const file = find("fileInput").files[0];
+  if (state !== "idle" || !file) return;
+  let context;
   try {
-    const bpm = readTargetBpm();
-    setBusy(true);
-    elements.recordButton.disabled = true;
+    const target = readBpm();
+    if (!file.size || file.size > 30 * 1024 * 1024)
+      throw new AnalysisError(
+        "Boş olmayan ve en fazla 30 MB boyutunda bir ses dosyası seç.",
+      );
     showMessage();
-    elements.results.classList.add("hidden");
-    setText(elements.analyzeButton, "Ses analiz ediliyor…");
-    metronome.stop();
-    updateMetronomeButton();
-    audioContext = new AudioContext();
-    const buffer = await audioContext.decodeAudioData(
-      await selectedAudio.arrayBuffer(),
-    );
-    // Ters fazdaki stereo kanalları toplamak sesi silebilir; en güçlü kanalı seç.
+    stopMetronome();
+    pausePlayback();
+    setState("analyzing");
+    context = new AudioContext();
+    const buffer = await context.decodeAudioData(await file.arrayBuffer());
+    if (pageHidden) return;
     let samples = buffer.getChannelData(0);
-    let maximumEnergy = 0;
+    let highestEnergy = -1;
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
       const candidate = buffer.getChannelData(channel);
       let energy = 0;
       for (let index = 0; index < candidate.length; index += 100)
         energy += candidate[index] ** 2;
-      if (energy > maximumEnergy) {
-        maximumEnergy = energy;
+      if (energy > highestEnergy) {
+        highestEnergy = energy;
         samples = candidate;
       }
     }
-    renderResults(
-      analyzeRhythm(
+    if (buffer.duration < 3 || buffer.duration > 180)
+      throw new AnalysisError(
+        "3 saniye ile 3 dakika arasında bir kayıt kullan.",
+      );
+    const notesPerBeat = Number(density.value);
+    const recording = new PracticeSession(buffer.sampleRate, {
+      predictPitch: learning.forSession(),
+      bpm: target,
+      density: notesPerBeat,
+    });
+    for (let index = 0; index < samples.length; index += buffer.sampleRate) {
+      recording.push(
+        samples.subarray(index, index + buffer.sampleRate),
+        index / buffer.sampleRate,
+      );
+    }
+    const report = recording.report(true);
+    report.duration = buffer.duration;
+    try {
+      report.rhythm = analyzeRhythm(
         samples,
         buffer.sampleRate,
-        bpm,
-        Number(elements.density.value),
-      ),
-    );
+        target,
+        notesPerBeat,
+      );
+    } catch (error) {
+      if (!(error instanceof AnalysisError)) throw error;
+      report.rhythm = null;
+    }
+    showSession(report, file, file.name);
   } catch (error) {
-    showMessage(
-      error instanceof AnalysisError
-        ? error.message
-        : "Ses dosyası okunamadı. Başka bir dosya veya WAV biçimini dene.",
-    );
+    if (!pageHidden)
+      showMessage(
+        error instanceof AnalysisError
+          ? error.message
+          : "Ses dosyası okunamadı. Başka bir dosya veya WAV biçimini dene.",
+      );
   } finally {
-    if (audioContext) await audioContext.close();
-    setText(elements.analyzeButton, "Performansı analiz et ↗");
-    elements.recordButton.disabled = false;
-    setBusy(false);
+    if (context && context.state !== "closed") await context.close();
+    if (!pageHidden) setState("idle");
   }
 });
 
-function renderResults(result, shouldScroll = true) {
-  latestResult = result;
-  setText("#resultLabel", "ANALİZ TAMAMLANDI");
-  document.querySelector("#score").textContent = result.consistencyScore;
-  document.querySelector("#tempoResult").textContent =
-    `${Math.round(result.estimatedBpm)} BPM`;
-  document.querySelector("#timingResult").textContent =
-    `${Math.round(result.intervalDeviationMs)} ms`;
-  document.querySelector("#onsetResult").textContent = result.attackCount;
-  setText("#noteCompare", "Ses içindeki belirgin başlangıçlar");
-  const difference = result.estimatedBpm - result.targetBpm;
-  setText("#tempoDelta", "Hedef {target} BPM · fark {difference} BPM", {
-    target: result.targetBpm,
-    difference: `${difference >= 0 ? "+" : ""}${Math.round(difference)}`,
-  });
-  setText(
-    "#verdict",
-    result.consistencyScore >= 85
-      ? "Nota aralıkların tutarlı."
-      : "Nota aralıkların değişiyor.",
-  );
-  setText("#summary", "Puan, hedef hızdan bağımsız hesaplanır.");
-  setText(
-    "#insight",
-    result.lowConfidence
-      ? "Tahmin belirsiz. Suslar, değişen nota süreleri veya arka plan sesleri sonucu etkileyebilir. Eşit aralıklı bir egzersizle tekrar dene."
-      : "Bu sonuç eşit aralıklı notalar varsayar. Nota sıklığı seçimi doğruysa hedef tempo ile karşılaştırabilirsin. Tabla nota eşleştirmesi yapılmaz.",
-  );
-  drawTempoChart(result);
-  elements.results.classList.remove("hidden");
-  if (shouldScroll) elements.results.scrollIntoView({ behavior: "smooth" });
-}
-
-function drawTempoChart(result) {
-  const canvas = document.querySelector("#resultCanvas");
-  const context = canvas.getContext("2d");
-  const padding = 48;
-  const minimum =
-    Math.min(result.targetBpm, ...result.points.map((point) => point.bpm)) - 10;
-  const maximum =
-    Math.max(result.targetBpm, ...result.points.map((point) => point.bpm)) + 10;
-  const xPosition = (time) =>
-    padding + (time / result.duration) * (canvas.width - padding * 2);
-  const yPosition = (bpm) =>
-    canvas.height -
-    padding -
-    ((bpm - minimum) / (maximum - minimum)) * (canvas.height - padding * 2);
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.font = "14px sans-serif";
-  const colors = getComputedStyle(document.documentElement);
-  context.fillStyle = colors.getPropertyValue("--muted").trim();
-  context.lineWidth = 1;
-  for (let line = 0; line < 4; line++) {
-    const bpm = minimum + ((maximum - minimum) * line) / 3;
-    const y = yPosition(bpm);
-    context.strokeStyle = colors.getPropertyValue("--chart-grid").trim();
-    context.beginPath();
-    context.moveTo(padding, y);
-    context.lineTo(canvas.width - padding, y);
-    context.stroke();
-    context.fillText(String(Math.round(bpm)), 2, y + 4);
-  }
-  context.fillText("BPM", 2, 18);
-  context.fillText(`0 ${t("sn")}`, padding, canvas.height - 12);
-  context.fillText(
-    `${result.duration.toFixed(1)} ${t("sn")}`,
-    canvas.width - 90,
-    canvas.height - 12,
-  );
-  context.setLineDash([8, 7]);
-  context.strokeStyle = colors.getPropertyValue("--chart-target").trim();
-  context.beginPath();
-  context.moveTo(padding, yPosition(result.targetBpm));
-  context.lineTo(canvas.width - padding, yPosition(result.targetBpm));
-  context.stroke();
-  context.setLineDash([]);
-  context.strokeStyle = colors.getPropertyValue("--chart-line").trim();
-  context.lineWidth = 3;
-  context.beginPath();
-  result.points.forEach((point, index) => {
-    if (index === 0)
-      context.moveTo(xPosition(point.time), yPosition(point.bpm));
-    else context.lineTo(xPosition(point.time), yPosition(point.bpm));
-  });
-  context.stroke();
-}
-
-document.querySelector("#resetBtn").addEventListener("click", () => {
-  elements.results.classList.add("hidden");
-  document.querySelector("#calisma").scrollIntoView({ behavior: "smooth" });
-});
-window.addEventListener("pagehide", () => {
-  leaving = true;
-  recordAttempt++;
-  inputControls.dispose();
-  tuner.stop();
-  recorder.dispose();
-  metronome.dispose();
-  if (audioUrl) URL.revokeObjectURL(audioUrl);
+mode.addEventListener("change", updateReference);
+bpm.addEventListener("input", () => {
+  stopMetronome();
+  updateReference();
 });
 
 document.addEventListener("preferenceschange", () => {
-  updateMetronomeButton();
-  elements.recordButton.setAttribute(
-    "aria-label",
-    t(recorder.isRecording ? "Kaydı durdur" : "Kaydı başlat"),
-  );
-  if (latestResult && !elements.results.classList.contains("hidden")) {
-    renderResults(latestResult, false);
-  }
+  renderLive(...lastLiveView);
 });
+
+window.addEventListener("pagehide", (event) => {
+  pageHidden = true;
+  recordAttempt++;
+  importAttempt++;
+  importPending = false;
+  importer.close();
+  imported = null;
+  find("referenceParts").hidden = true;
+  recorder.dispose();
+  session = null;
+  tuner.stop();
+  inputControls.stop();
+  pausePlayback();
+  if (!event.persisted) {
+    inputControls.dispose();
+    player.clear();
+    calibration.dispose();
+  }
+  metronome.dispose();
+});
+
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  pageHidden = false;
+  setState("idle");
+  status("Kayıt bekleniyor");
+  updateReference();
+});
+
+updateReference();

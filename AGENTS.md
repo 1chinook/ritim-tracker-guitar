@@ -11,3 +11,12 @@
    - **UI / integration flows:** Exercise both happy paths and likely failure paths; check accessibility, configuration, and interface contracts.
    - **AI / LLM features:** Evaluate typical and failure cases against explicit criteria; validate untrusted retrieved text and model outputs before triggering side effects.
 6. **Verification & Honest Reporting:** Review the final diff and run focused checks through the real entry point (broaden coverage for shared contracts and critical paths). Never claim a check passed unless you ran it after the final edit. Report observed results, skipped or failed checks, and material assumptions concisely.
+
+<!-- proje-takip-baslangic -->
+## Proje takibi
+
+- İşe başlamadan `TAKIP/PROJE_DURUMU.md` dosyasını ve `TAKIP/YAPILACAKLAR.md` ile `TAKIP/BILINEN_HATALAR.md` içindeki ilgili kayıtları oku. Mevcut kimlikleri kullan ve bağlı proje belgelerini izle.
+- Yapılan her proje çalışmasının tesliminde `TAKIP/PROJE_DURUMU.md` günlüğüne tarih, yapılan iş, gerçekten çalıştırılan kontrol ve kalan işi ekle. Aşama veya kilometre taşı değiştiyse üstteki özeti de güncelle.
+- Tamamlanan, engellenen ve yeni işleri `TAKIP/YAPILACAKLAR.md` içinde, ilgili bulguları `TAKIP/BILINEN_HATALAR.md` içinde güncelle. Mevcut kayıtları koru. Yeni işlere `IS-###`, hatalara `BUG-###` kimliği ver. Doğrulama tamamlanmadan kapalı olarak işaretleme.
+- Markdown güncellemelerinden sonra, proje kökünden `node ../.takip/GUNCELLE.mjs ritim-izi-gitar` çalıştır ve Excel yenilemesini kontrol et. Ortak betiğe erişilemiyorsa veya Excel dosyası kilitliyse Markdown kaydını tamamla ve yenileme engelini bildir.
+<!-- proje-takip-bitis -->

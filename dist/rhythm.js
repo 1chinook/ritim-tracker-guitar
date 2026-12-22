@@ -1,6 +1,6 @@
 export class AnalysisError extends Error {}
 
-function median(values) {
+export function median(values) {
   const sorted = [...values].sort((first, second) => first - second);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2
@@ -8,8 +8,8 @@ function median(values) {
     : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-function detectAttacks(samples, sampleRate) {
-  const frameSize = Math.round(sampleRate * 0.01);
+export function detectAttacks(samples, sampleRate) {
+  const frameSize = Math.max(1, Math.round(sampleRate * 0.01));
   const envelope = [];
   for (
     let offset = 0;
@@ -64,6 +64,10 @@ export function analyzeRhythm(
     throw new AnalysisError(
       "Yeterli belirgin nota başlangıcı bulunamadı. En az 5 notayı eşit aralıklarla çal.",
     );
+  return summarizeRhythm(attacks, targetBpm, notesPerBeat, duration);
+}
+
+export function summarizeRhythm(attacks, targetBpm, notesPerBeat, duration) {
   const intervals = attacks
     .slice(1)
     .map((time, index) => time - attacks[index]);

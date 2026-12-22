@@ -42,6 +42,7 @@ export function describePitch(frequency, selectedMidi = null) {
   if (!target) return null;
   return {
     frequency,
+    midi,
     note: `${names[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`,
     target,
     targetFrequency: midiToFrequency(target.midi),

@@ -12,8 +12,6 @@ import {
   convertImportedScore,
 } from "../dist/score-file-import.js";
 import { parseTuning, matchingTuning } from "../dist/guitar-tunings.js";
-import { ScoreSession } from "../dist/score-session.js";
-import { createEmptyScore } from "../dist/score-document.js";
 const bytes = readFileSync(
   new URL("./fixtures/import-guitar.musicxml", import.meta.url),
 );
@@ -74,17 +72,6 @@ test("Uzun dosyada 128 adım sınırı açık hata verir", () => {
     () => source.tracks[0].staves[0].bars[1],
   );
   assert.throws(() => convertImportedScore(source, "0/0/0", 1, 40), /128 adım/);
-});
-test("İçe aktarılan tüm belge ve akort tek adımda geri alınır", () => {
-  const original = createEmptyScore(120);
-  const session = new ScoreSession(original);
-  const imported = convert(load()).score;
-  session.change((draft) => Object.assign(draft, imported));
-  assert.deepEqual(session.document, imported);
-  session.undo();
-  assert.deepEqual(session.document, original);
-  session.redo();
-  assert.deepEqual(session.document, imported);
 });
 test("Özel akort oktavları, diyez ve bemolü okur; geçersiz girdi reddedilir", () => {
   assert.deepEqual(parseTuning("E4 B3 G3 D3 A2 D2"), [64, 59, 55, 50, 45, 38]);

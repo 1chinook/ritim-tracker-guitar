@@ -162,6 +162,7 @@ export function inputError(error) {
     "Ses girişi bu tarayıcıda kullanılamıyor. HTTPS veya yerel sunucu kullan.",
     "Ses girişi bağlantısı kesildi. Tekrar başlat.",
     "Ses kaydı bu tarayıcıda desteklenmiyor.",
+    "Canlı analiz bu tarayıcıda desteklenmiyor.",
   ];
   return ownMessages.includes(error.message)
     ? error.message

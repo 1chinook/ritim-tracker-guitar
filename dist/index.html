@@ -5,25 +5,27 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Gitar performansını tab ve ritimle karşılaştıran çalışma aracı"
+      content="Canlı gitar pratiği ve haftalık egzersiz koçu"
     />
-    <title>Ritim İzi — Gitar Performans Analizi</title>
+    <title>Ritim İzi — Gitar Koçu</title>
     <script src="theme-init.js"></script>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="practice.css" />
-    <link rel="stylesheet" href="input.css" />
     <link rel="stylesheet" href="themes.css" />
-    <link rel="stylesheet" href="tuner.css" />
     <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="input.css" />
+    <link rel="stylesheet" href="tuner.css" />
+    <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="index.html"
-        ><span class="brand-mark">R</span><span>RİTİM İZİ</span></a
+      <a class="brand" href="#calisma"
+        ><span class="brand-mark" aria-hidden="true">R</span
+        ><span>Ritim İzi</span></a
       >
       <nav class="page-navigation" aria-label="Sayfalar">
-        <a href="index.html#calisma">Çalışma alanı</a>
-        <a href="editor.html">Tab editörü</a>
+        <a href="#calisma">Çalışma</a>
+        <a href="#rapor">Koç raporu</a>
+        <a href="#plan">Haftalık plan</a>
       </nav>
       <div class="header-actions">
         <label class="preference-control"
@@ -42,379 +44,472 @@
         </label>
       </div>
     </header>
-
-    <main>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">GİTAR ÇALIŞMANIN YENİ RİTMİ</p>
-          <h1>Çaldığını duy.<br /><em>Zamanını gör.</em></h1>
-          <p class="lead">
-            Ses kartı veya mikrofonla çal ya da kaydını yükle. Eşit aralıklı
-            gitar egzersizlerinde tahmini temponu ve ritim tutarlılığını incele.
+    <main class="studio">
+      <section id="calisma" aria-labelledby="practiceHeading">
+        <div class="studio-intro">
+          <h1 id="practiceHeading">Gitar çalışma seansı</h1>
+          <p>
+            Çalarken ritmini izle, seans sonunda bir sonraki egzersizini öğren.
           </p>
-          <a class="primary" href="#calisma">Analize başla <span>→</span></a>
-          <span class="prototype-badge"
-            >İlkel ilk sürüm · Geliştirme aşamasında</span
-          >
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="orbit orbit-a"></div>
-          <div class="orbit orbit-b"></div>
-          <div class="pick">♪</div>
-          <div class="wave"></div>
-          <span class="metric m1">+12 ms<small>erken</small></span>
-          <span class="metric m2">92<small>ritim puanı</small></span>
-        </div>
-      </section>
-
-      <section class="tuner-section" id="akort" aria-labelledby="tunerHeading">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">ÖNCE AKORDUNU KONTROL ET</p>
-            <h2 id="tunerHeading">Canlı akort cihazı</h2>
+        <div class="studio-layout">
+          <div class="live-board">
+            <div class="board-heading">
+              <h2>Canlı ölçüm</h2>
+              <span id="timer" aria-label="Kayıt süresi">00:00</span>
+            </div>
+            <dl class="live-metrics">
+              <div>
+                <dt>Tahmini tempo</dt>
+                <dd id="liveBpm">—</dd>
+              </div>
+              <div>
+                <dt>Ritim tutarlılığı</dt>
+                <dd id="liveConsistency">—</dd>
+              </div>
+              <div>
+                <dt>Son duyulan nota</dt>
+                <dd id="liveNote">—</dd>
+              </div>
+            </dl>
+            <canvas
+              id="liveCanvas"
+              width="900"
+              height="132"
+              aria-hidden="true"
+              hidden
+            ></canvas>
+            <ol
+              id="noteTrail"
+              class="note-trail"
+              aria-label="Son vuruşlar"
+              hidden
+            ></ol>
+            <p id="livePositions" class="board-help">
+              Tek tek çal. Duyulan notanın olası tel ve perdeleri burada
+              görünür.
+            </p>
+            <div id="songLive" class="song-live" hidden>
+              <p id="songTarget"></p>
+              <p id="songProgress"></p>
+              <ol
+                id="referenceStrip"
+                class="reference-strip"
+                aria-label="Referans notaları"
+              ></ol>
+            </div>
+            <div class="record-actions">
+              <button class="primary" id="recordBtn" type="button">
+                Seansı başlat
+              </button>
+              <p id="recordStatus" role="status">Kayıt bekleniyor</p>
+            </div>
           </div>
-          <span class="tuner-reference">A4 = 440 Hz</span>
-        </div>
-        <div class="tuner-card">
-          <div class="tuner-controls">
+          <aside class="studio-controls" aria-labelledby="settingsHeading">
+            <h2 id="settingsHeading">Çalışma ayarları</h2>
             <label
-              ><span>Hedef tel</span>
-              <select id="tunerString">
-                <option value="auto">Otomatik (standart akort)</option>
-                <option value="40">6 · E2</option>
-                <option value="45">5 · A2</option>
-                <option value="50">4 · D3</option>
-                <option value="55">3 · G3</option>
-                <option value="59">2 · B3</option>
-                <option value="64">1 · E4</option>
+              >Çalışma türü
+              <select id="practiceMode">
+                <option value="free">Serbest ritim</option>
+                <option value="warmup">Tek tel ısınması</option>
+                <option value="song">Parça çalışması</option>
               </select>
             </label>
-            <button class="primary" id="tunerToggle" aria-pressed="false">
-              Akort cihazını başlat
+            <div id="referenceInputs" hidden>
+              <label
+                >Referans dosyası
+                <input
+                  id="referenceFile"
+                  type="file"
+                  accept=".gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.xml,.mxl,.json"
+                />
+              </label>
+              <p class="help">
+                Guitar Pro, MusicXML veya eski Ritim İzi JSON dosyası seç.
+              </p>
+              <button id="oldDraft" class="ghost" type="button" hidden>
+                Eski taslağı referans al
+              </button>
+              <div id="referenceParts" hidden>
+                <label>Gitar partisi<select id="referencePart"></select></label>
+                <div class="pair">
+                  <label
+                    >İlk ölçü<input
+                      id="referenceFirst"
+                      type="number"
+                      min="1"
+                      value="1"
+                  /></label>
+                  <label
+                    >Son ölçü<input
+                      id="referenceLast"
+                      type="number"
+                      min="1"
+                      value="1"
+                  /></label>
+                </div>
+                <button id="referenceApply" class="ghost" type="button">
+                  Bölümü kullan
+                </button>
+              </div>
+              <p id="referenceStatus" class="help" role="status"></p>
+            </div>
+            <div class="pair">
+              <label
+                >Hedef BPM<input
+                  id="bpmInput"
+                  type="number"
+                  min="30"
+                  max="240"
+                  value="80"
+                  required
+              /></label>
+              <label id="densityLabel"
+                >Vuruş başına nota
+                <select id="noteDensity">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+            </div>
+            <label class="check"
+              ><input type="checkbox" id="countIn" checked /> Dört vuruş geri
+              say</label
+            >
+            <p id="modeHint" class="help">
+              Tempo ölçümü için eşit aralıklarla en az beş nota çal.
+            </p>
+            <button
+              id="metronomeBtn"
+              class="ghost"
+              type="button"
+              aria-pressed="false"
+            >
+              Metronomu aç
+            </button>
+          </aside>
+        </div>
+        <p id="message" class="message" hidden role="alert"></p>
+        <details class="utility" id="sourceSettings">
+          <summary>Ses girişi ve akort</summary>
+          <div class="utility-grid">
+            <section class="input-setup" aria-labelledby="inputHeading">
+              <h4 id="inputHeading">Ses kartı ve giriş</h4>
+              <div class="input-selectors">
+                <label
+                  >Giriş cihazı
+                  <select id="inputDevice">
+                    <option value="">Sistem varsayılanı</option>
+                  </select>
+                </label>
+                <label
+                  >Giriş kanalı
+                  <select id="inputChannel">
+                    <option value="left">1 · Sol / Mono</option>
+                    <option value="right">2 · Sağ</option>
+                    <option value="mix">Tüm girişler · Mono karışım</option>
+                  </select>
+                </label>
+              </div>
+              <div class="input-actions">
+                <button class="ghost" id="inputRefresh">
+                  Girişleri yenile
+                </button>
+                <button class="ghost" id="inputTest" aria-pressed="false">
+                  Girişi test et
+                </button>
+              </div>
+              <div class="input-level-row">
+                <div
+                  id="inputLevel"
+                  class="input-level"
+                  role="meter"
+                  aria-label="Giriş seviyesi"
+                  aria-valuemin="-72"
+                  aria-valuemax="0"
+                  aria-valuenow="-72"
+                  data-level="idle"
+                >
+                  <span></span>
+                </div>
+                <output id="inputLevelValue">— dBFS</output>
+              </div>
+              <p id="inputLevelStatus" class="help" role="status">
+                Giriş kapalı
+              </p>
+              <p id="inputStatus" class="help" role="status">
+                Cihaz adlarını görmek için girişi test et ve tarayıcı iznini
+                ver.
+              </p>
+              <p id="inputConnection" class="help"></p>
+              <p id="inputProcessing" class="help"></p>
+              <p class="help">
+                Gitarın bağlı olduğu kanalı seç. Aynı seçim kayıt ve akort
+                cihazında kullanılır. Test sesi kaydedilmez ve hoparlöre
+                verilmez. Tarayıcı yalnızca ses kartının sunduğu girişleri
+                gösterir.
+              </p>
+            </section>
+            <div class="tuner-card">
+              <div class="tuner-controls">
+                <label
+                  ><span>Hedef tel</span>
+                  <select id="tunerString">
+                    <option value="auto">Otomatik (standart akort)</option>
+                    <option value="40">6 · E2</option>
+                    <option value="45">5 · A2</option>
+                    <option value="50">4 · D3</option>
+                    <option value="55">3 · G3</option>
+                    <option value="59">2 · B3</option>
+                    <option value="64">1 · E4</option>
+                  </select>
+                </label>
+                <button class="primary" id="tunerToggle" aria-pressed="false">
+                  Akort cihazını başlat
+                </button>
+              </div>
+              <div class="tuner-readout">
+                <strong id="tunerNote">—</strong>
+                <div>
+                  <span id="tunerFrequency">— Hz</span
+                  ><span id="tunerCents">— cent</span>
+                </div>
+              </div>
+              <p id="tunerTarget" class="help">Hedef tel otomatik seçilir</p>
+              <div
+                id="tunerMeter"
+                class="tuner-meter"
+                role="meter"
+                aria-label="Akort sapması"
+                aria-valuemin="-50"
+                aria-valuemax="50"
+                aria-valuenow="0"
+                data-tuning="waiting"
+              >
+                <span class="tuner-center"></span
+                ><span class="tuner-needle"></span>
+              </div>
+              <div class="tuner-scale">
+                <span>−50 cent · pes</span><span>0</span
+                ><span>+50 cent · tiz</span>
+              </div>
+              <p id="tunerStatus" class="tuner-status" role="status">
+                Akort cihazı kapalı
+              </p>
+              <p class="help">
+                Tek bir açık teli çal ve sesin oturmasını bekle. Standart akort:
+                E2–A2–D3–G3–B3–E4. Otomatik mod en yakın standart teli seçer;
+                gerekirse hedef teli elle seç. Yeşil alan ±5 cent'tir. Mikrofon
+                sesi kaydedilmez.
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="utility">
+          <summary>Mevcut ses kaydını analiz et</summary>
+          <div class="file-actions">
+            <label
+              >Ses dosyası
+              <input
+                id="fileInput"
+                type="file"
+                accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac"
+            /></label>
+            <button id="analyzeBtn" class="ghost" disabled type="button">
+              Kaydı analiz et
             </button>
           </div>
-          <div class="tuner-readout">
-            <strong id="tunerNote">—</strong>
-            <div>
-              <span id="tunerFrequency">— Hz</span
-              ><span id="tunerCents">— cent</span>
-            </div>
-          </div>
-          <p id="tunerTarget" class="help">Hedef tel otomatik seçilir</p>
-          <div
-            id="tunerMeter"
-            class="tuner-meter"
-            role="meter"
-            aria-label="Akort sapması"
-            aria-valuemin="-50"
-            aria-valuemax="50"
-            aria-valuenow="0"
-            data-tuning="waiting"
-          >
-            <span class="tuner-center"></span><span class="tuner-needle"></span>
-          </div>
-          <div class="tuner-scale">
-            <span>−50 cent · pes</span><span>0</span><span>+50 cent · tiz</span>
-          </div>
-          <p id="tunerStatus" class="tuner-status" role="status">
-            Akort cihazı kapalı
-          </p>
           <p class="help">
-            Tek bir açık teli çal ve sesin oturmasını bekle. Standart akort:
-            E2–A2–D3–G3–B3–E4. Otomatik mod en yakın standart teli seçer;
-            gerekirse hedef teli elle seç. Yeşil alan ±5 cent'tir. Mikrofon sesi
-            kaydedilmez.
+            Serbest ritim ayarları kullanılır. 3 saniye–3 dakika, en fazla 30
+            MB.
           </p>
-        </div>
+        </details>
       </section>
-
-      <div id="analysisWorkspace">
-        <section class="workspace" id="calisma">
-          <div class="section-head">
+      <section
+        id="rapor"
+        class="studio-section"
+        aria-labelledby="reportHeading"
+      >
+        <h2 id="reportHeading" tabindex="-1">Koç raporu</h2>
+        <p id="reportEmpty" class="help">
+          Bir seansı bitirdiğinde sonuçların burada görünür.
+        </p>
+        <div id="report" hidden>
+          <dl class="report-metrics">
             <div>
-              <p class="eyebrow">PERFORMANS LABORATUVARI</p>
-              <h2>Yeni analiz</h2>
+              <dt>Tahmini tempo</dt>
+              <dd id="reportBpm">—</dd>
             </div>
-            <div class="steps">
-              <span class="active">1</span><i></i><span>2</span><i></i
-              ><span>3</span>
+            <div>
+              <dt>Ritim tutarlılığı</dt>
+              <dd id="reportConsistency">—</dd>
             </div>
+            <div>
+              <dt>Aralık dalgalanması</dt>
+              <dd id="reportVariation">—</dd>
+            </div>
+            <div>
+              <dt>Algılanan vuruş</dt>
+              <dd id="reportAttacks">—</dd>
+            </div>
+          </dl>
+          <div id="reportPlayback"></div>
+          <p id="songVerdict"></p>
+          <p id="songTotals"></p>
+          <ul id="coachNotes"></ul>
+          <details id="mistakes" hidden>
+            <summary>Nota ve zamanlama hataları</summary>
+            <ol id="mistakeList"></ol>
+          </details>
+        </div>
+        <details id="calibration" class="calibration">
+          <summary>Nota kalibrasyonu</summary>
+          <div class="calibration-toolbar">
+            <button id="calibrationLatest" class="ghost" type="button" hidden>
+              Son seansın vuruşları
+            </button>
+            <label class="ghost file-button"
+              >JSON aç
+              <input
+                id="calibrationFile"
+                type="file"
+                accept=".json,application/json"
+              />
+            </label>
+            <button id="calibrationExport" class="ghost" type="button" hidden>
+              JSON indir
+            </button>
           </div>
-
-          <div class="grid">
-            <article class="card tab-card">
-              <div class="card-title">
-                <span>01</span>
-                <div>
-                  <h3>Tabını ekle</h3>
-                  <p>Metin olarak yapıştır veya örneği kullan.</p>
-                </div>
-              </div>
-              <textarea
-                id="tabInput"
-                spellcheck="false"
-                aria-label="Gitar tabı"
-              >
-e|----------------5-7-8--7-5-----------|
-B|----------5-7-8------------8-7-5-----|
-G|----4-5-7------------------------7-5-|
-D|--7----------------------------------|
-A|-------------------------------------|
-E|-------------------------------------|</textarea
-              >
-              <p class="help">
-                Tab bu sürümde çalışma notu olarak saklanır; sesle nota
-                eşleştirmesi yapılmaz.
-              </p>
-              <div class="settings">
-                <label
-                  >Hedef BPM
-                  <input
-                    id="bpmInput"
-                    type="number"
-                    value="90"
-                    min="30"
-                    max="240"
-                    required
-                /></label>
-                <label
-                  >Vuruş başına nota
-                  <select id="noteDensity">
-                    <option value="1">1 (dörtlük)</option>
-                    <option value="2">2 (sekizlik)</option>
-                    <option value="4">4 (onaltılık)</option>
-                  </select></label
-                >
-              </div>
-              <div class="practice-tools">
-                <button class="ghost" id="metronomeBtn" aria-pressed="false">
-                  Metronomu aç
-                </button>
-                <label
-                  ><input id="countIn" type="checkbox" checked /> Kayıttan önce
-                  4 vuruş say</label
-                >
-              </div>
-              <p class="help">
-                Metronom alıştırma içindir; kayıt başlayınca susar. Analiz için
-                eşit aralıklarla en az 5 nota çal.
-              </p>
-            </article>
-
-            <article class="card audio-card">
-              <div class="card-title">
-                <span>02</span>
-                <div>
-                  <h3>Performansını ekle</h3>
-                  <p>Canlı kaydet veya mevcut ses dosyanı seç.</p>
-                </div>
-              </div>
-              <div class="source-tabs">
-                <button class="source active" data-mode="record">
-                  ● Ses girişi</button
-                ><button class="source" data-mode="upload">
-                  ↑ Dosya yükle
-                </button>
-              </div>
-              <div id="recordPanel" class="panel active">
-                <section class="input-setup" aria-labelledby="inputHeading">
-                  <h4 id="inputHeading">Ses kartı ve giriş</h4>
-                  <div class="input-selectors">
-                    <label
-                      >Giriş cihazı
-                      <select id="inputDevice">
-                        <option value="">Sistem varsayılanı</option>
-                      </select>
-                    </label>
-                    <label
-                      >Giriş kanalı
-                      <select id="inputChannel">
-                        <option value="left">1 · Sol / Mono</option>
-                        <option value="right">2 · Sağ</option>
-                        <option value="mix">Tüm girişler · Mono karışım</option>
-                      </select>
-                    </label>
-                  </div>
-                  <div class="input-actions">
-                    <button class="ghost" id="inputRefresh">
-                      Girişleri yenile
-                    </button>
-                    <button class="ghost" id="inputTest" aria-pressed="false">
-                      Girişi test et
-                    </button>
-                  </div>
-                  <div class="input-level-row">
-                    <div
-                      id="inputLevel"
-                      class="input-level"
-                      role="meter"
-                      aria-label="Giriş seviyesi"
-                      aria-valuemin="-72"
-                      aria-valuemax="0"
-                      aria-valuenow="-72"
-                      data-level="idle"
-                    >
-                      <span></span>
-                    </div>
-                    <output id="inputLevelValue">— dBFS</output>
-                  </div>
-                  <p id="inputLevelStatus" class="help" role="status">
-                    Giriş kapalı
-                  </p>
-                  <p id="inputStatus" class="help" role="status">
-                    Cihaz adlarını görmek için girişi test et ve tarayıcı iznini
-                    ver.
-                  </p>
-                  <p id="inputConnection" class="help"></p>
-                  <p id="inputProcessing" class="help"></p>
-                  <p class="help">
-                    Gitarın bağlı olduğu kanalı seç. Aynı seçim kayıt ve akort
-                    cihazında kullanılır. Test sesi kaydedilmez ve hoparlöre
-                    verilmez. Tarayıcı yalnızca ses kartının sunduğu girişleri
-                    gösterir.
-                  </p>
-                </section>
-
-                <div class="recorder">
-                  <canvas id="liveCanvas" width="600" height="120"></canvas>
-                  <div id="timer">00:00</div>
-                  <button
-                    id="recordBtn"
-                    class="record-btn"
-                    aria-label="Kaydı başlat"
-                  >
-                    <span></span>
-                  </button>
-                  <p id="recordStatus">Kaydı başlatmak için dokun</p>
-                </div>
-              </div>
-              <div id="uploadPanel" class="panel">
-                <label class="dropzone" id="dropzone"
-                  ><input
-                    id="fileInput"
-                    type="file"
-                    accept="audio/*"
-                    aria-label="Ses dosyası seç"
-                  /><b>Ses dosyanı buraya bırak</b
-                  ><span>veya seçmek için tıkla</span
-                  ><small>WAV, MP3, M4A, OGG</small></label
-                >
-              </div>
-              <div id="audioReady" class="audio-ready hidden">
-                <div>
-                  <b id="audioName">performans.wav</b
-                  ><small id="audioMeta">Ses hazır</small
-                  ><a id="downloadAudio" class="download">Kaydı indir ↓</a>
-                </div>
-                <audio id="audioPlayer" controls></audio>
-              </div>
-            </article>
-          </div>
-          <p class="help light">
-            Sesler bu sayfada işlenir; sunucuya yüklenmez. 3 sn–3 dk, en fazla
-            30 MB. İndirilmeyen kayıt sayfa kapatıldığında kaybolur.
-          </p>
-          <p id="message" class="message hidden" role="alert"></p>
-          <button id="analyzeBtn" class="analyze" disabled>
-            Performansı analiz et <span>↗</span>
+          <p id="calibrationStatus" class="help" role="status"></p>
+          <p id="learningStatus" class="help" role="status" hidden></p>
+          <button id="resetLearning" type="button" class="ghost" hidden>
+            Öğrenilen notaları sıfırla
           </button>
-        </section>
-
-        <section id="results" class="results hidden">
-          <div class="result-top">
-            <div>
-              <p class="eyebrow" id="resultLabel">ANALİZ TAMAMLANDI</p>
-              <h2>Performans özeti</h2>
+          <div id="calibrationContent" hidden>
+            <p id="calibrationSource" class="help"></p>
+            <label id="calibrationAudioLabel" class="ghost file-button" hidden
+              >Seans kaydını ekle
+              <input
+                id="calibrationAudio"
+                type="file"
+                accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac"
+              />
+            </label>
+            <div id="calibrationPlayback"></div>
+            <div class="calibration-toolbar">
+              <label for="calibrationFilter">Vuruşlar</label>
+              <select id="calibrationFilter">
+                <option value="all">Tümü</option>
+                <option value="review">İncelenecek</option>
+                <option value="corrected">Düzeltilenler</option>
+              </select>
+              <button id="calibrationAdd" class="ghost" type="button">
+                Eksik vuruş ekle
+              </button>
             </div>
-            <button id="resetBtn" class="ghost">Çalışmaya dön</button>
+            <ol id="calibrationRows" class="calibration-rows"></ol>
+            <div id="calibrationPages" class="calibration-toolbar" hidden>
+              <button id="calibrationPrev" class="ghost" type="button">
+                Önceki
+              </button>
+              <span id="calibrationPage"></span>
+              <button id="calibrationNext" class="ghost" type="button">
+                Sonraki
+              </button>
+            </div>
+            <form id="calibrationEdit" class="calibration-edit" hidden>
+              <h3 id="calibrationEditTitle" tabindex="-1">Vuruşu düzenle</h3>
+              <div class="calibration-fields">
+                <label
+                  >Düzeltme
+                  <select id="calibrationKind">
+                    <option value="note">Çalınan nota</option>
+                    <option value="false-attack">Vuruş yoktu</option>
+                  </select>
+                </label>
+                <div id="calibrationPosition">
+                  <label
+                    >Zaman (sn)<input
+                      id="calibrationTime"
+                      type="number"
+                      min="0"
+                      step="0.001"
+                      required
+                  /></label>
+                  <label
+                    >Tel<input
+                      id="calibrationString"
+                      type="number"
+                      min="1"
+                      max="6"
+                      required
+                  /></label>
+                  <label
+                    >Perde<input
+                      id="calibrationFret"
+                      type="number"
+                      min="0"
+                      max="24"
+                      required
+                  /></label>
+                </div>
+              </div>
+              <div class="calibration-toolbar">
+                <button class="primary" type="submit">Düzeltmeyi uygula</button>
+                <button
+                  id="calibrationReset"
+                  class="ghost"
+                  type="button"
+                  hidden
+                >
+                  Düzeltmeyi kaldır
+                </button>
+                <button id="calibrationCancel" class="ghost" type="button">
+                  İptal et
+                </button>
+              </div>
+            </form>
           </div>
-          <div class="score-grid">
-            <div class="score-card main-score">
-              <div class="ring">
-                <strong id="score">—</strong><small>/ 100</small>
-              </div>
-              <div>
-                <p>RİTİM TUTARLILIĞI</p>
-                <h3 id="verdict"></h3>
-                <span id="summary"></span>
-              </div>
-            </div>
-            <div class="score-card">
-              <p>TAHMİNİ TEMPO</p>
-              <strong id="tempoResult">—</strong><span id="tempoDelta"></span>
-            </div>
-            <div class="score-card">
-              <p>ARALIK DALGALANMASI</p>
-              <strong id="timingResult">—</strong
-              ><span>Tipik nota aralığına göre RMS sapması</span>
-            </div>
-            <div class="score-card">
-              <p>ALGILANAN VURUŞ</p>
-              <strong id="onsetResult">—</strong
-              ><span id="noteCompare">Ses içindeki belirgin başlangıçlar</span>
-            </div>
-          </div>
-          <div class="timeline-card">
-            <div class="timeline-head">
-              <div>
-                <h3>Tempo izi</h3>
-                <p>
-                  Çizgi, performans boyunca tahmini hız değişimini gösterir.
-                </p>
-              </div>
-              <div class="legend">
-                <span><i class="good"></i>Kararlı</span
-                ><span><i class="warn"></i>Sapma</span>
-              </div>
-            </div>
-            <canvas
-              id="resultCanvas"
-              width="1200"
-              height="260"
-              role="img"
-              aria-label="Tempo izi"
-            ></canvas>
-            <div class="insight" id="insight"></div>
-          </div>
-        </section>
-      </div>
-      <section id="nasil" class="how">
-        <p class="eyebrow">NASIL ÇALIŞIR?</p>
-        <h2>Üç adımda daha bilinçli pratik.</h2>
-        <div class="how-grid">
-          <article>
-            <b>01</b>
-            <h3>Egzersizini belirle</h3>
-            <p>
-              Hedef BPM'yi ve vuruş başına nota sayısını seç. Bu sürüm eşit
-              aralıklı egzersizler içindir; suslar ve değişen nota süreleri
-              tahmini etkiler.
-            </p>
-          </article>
-          <article>
-            <b>02</b>
-            <h3>Çal veya yükle</h3>
-            <p>
-              Mikrofonla kayıt yap ya da bir ses dosyası seç. Kayıttan önce dört
-              vuruşluk geri sayımı kullanabilirsin.
-            </p>
-          </article>
-          <article>
-            <b>03</b>
-            <h3>İzini incele</h3>
-            <p>
-              Tempo tahminini ve nota aralıklarının tutarlılığını incele.
-              Doğru/yanlış nota değerlendirmesi bu sürümde yapılmaz.
-            </p>
-          </article>
+        </details>
+      </section>
+      <section id="plan" class="studio-section" aria-labelledby="planHeading">
+        <h2 id="planHeading">Haftalık egzersiz planı</h2>
+        <p id="planEmpty" class="help">
+          Seans ölçümlerine göre üç çalışma önerisi alırsın.
+        </p>
+        <div id="weeklyPlan" hidden>
+          <p id="planDate" class="help"></p>
+          <ol id="planDays"></ol>
         </div>
       </section>
     </main>
-    <footer>
-      <span>RİTİM İZİ</span>
-      <p>Pratiğini duy, gelişimini gör.</p>
-      <small>Prototip sürüm · Analiz sonuçları yaklaşık değerlerdir.</small>
-    </footer>
+    <template id="recordingPlayer">
+      <div class="session-audio" hidden>
+        <audio preload="metadata"></audio>
+        <button class="play-button" type="button" aria-label="Kaydı oynat">
+          <span aria-hidden="true">▶</span>
+        </button>
+        <div class="audio-progress">
+          <span class="audio-title">Seans kaydı</span>
+          <input
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            step="0.01"
+            aria-label="Kayıt konumu"
+            disabled
+          />
+          <span class="audio-time" aria-hidden="true">0:00 / 0:00</span>
+        </div>
+        <button class="ghost audio-mute" type="button" aria-pressed="false">
+          Sesi kapat
+        </button>
+        <a class="audio-download" download>Kaydı indir</a>
+        <p class="help audio-error" role="status" hidden></p>
+      </div>
+    </template>
     <script type="module" src="app.js"></script>
   </body>
 </html>

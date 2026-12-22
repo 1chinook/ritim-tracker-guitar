@@ -184,6 +184,7 @@ export function initializeInputControls({ onStart, onStop }) {
     options,
     setLevel,
     showConnection,
+    stop,
     setDisabled(value) {
       blocked = value;
       sync();

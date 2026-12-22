@@ -1,5 +1,243 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  "Öğrenilen notaları sıfırla": "Reset learned notes",
+  "Bu tarayıcıdaki tüm öğrenilmiş nota örnekleri silinsin mi?":
+    "Clear all learned note examples in this browser?",
+  "Öğrenilen notalar sıfırlandı.": "Learned notes reset.",
+  "Tarayıcıdaki örnekler silinemedi.": "Could not clear browser examples.",
+  "Sonraki seanslar için bu tarayıcıda {count} nota örneği kayıtlı.":
+    "{count} note examples saved in this browser for future sessions.",
+  "Tarayıcıya kaydedilemedi. {count} örnek bu sayfa açıkken kullanılacak.":
+    "Browser storage unavailable. {count} examples will be used while this page is open.",
+  "Kalibrasyonla tanınan {note}": "Recognized using calibration: {note}",
+  "Duyulan {heard}": "Heard {heard}",
+  "Nota kalibrasyonu": "Note calibration",
+  "Son seansın vuruşları": "Latest session attacks",
+  "JSON aç": "Open JSON",
+  "JSON indir": "Download JSON",
+  "Seans kaydını ekle": "Attach session recording",
+  Vuruşlar: "Attacks",
+  Tümü: "All",
+  İncelenecek: "Needs review",
+  Düzeltilenler: "Corrected",
+  "Eksik vuruş ekle": "Add missed attack",
+  Önceki: "Previous",
+  Sonraki: "Next",
+  "Vuruşu düzenle": "Edit attack",
+  Düzeltme: "Correction",
+  "Çalınan nota": "Played note",
+  "Vuruş yoktu": "No attack",
+  "Zaman (sn)": "Time (s)",
+  Tel: "String",
+  Perde: "Fret",
+  "Düzeltmeyi uygula": "Apply correction",
+  "Düzeltmeyi kaldır": "Remove correction",
+  "Kaydı oynat": "Play recording",
+  "Kaydı duraklat": "Pause recording",
+  "Kayıt konumu": "Playback position",
+  "Sesi kapat": "Mute",
+  "Sesi aç": "Unmute",
+  "Kayıt oynatılamadı.": "Could not play the recording.",
+  Algılandı: "Detected",
+  "Doğru nota": "Correct note",
+  "Elle eklendi": "Added manually",
+  "{note} · {string}. tel / {fret}. perde":
+    "{note} · string {string}, fret {fret}",
+  "{time} sn · {label}": "{time} s · {label}",
+  "Duyulan {heard} · Hedef {expected}": "Heard {heard} · Target {expected}",
+  "Düzeltilen {position}": "Corrected to {position}",
+  Düzenle: "Edit",
+  "{time} sn vuruşunu düzenle": "Edit attack at {time} s",
+  "Buradan dinle": "Play from here",
+  "{name} · {count} vuruş kaydı": "{name} · {count} attack entries",
+  "Algılanan vuruş yok. Elle vuruş ekleyebilirsin.":
+    "No attacks detected. You can add one manually.",
+  "Bu görünümde vuruş yok.": "No attacks in this view.",
+  "Bu kalibrasyonda JSON olarak kaydedilmemiş düzeltmeler var. Başka bir dosya açılsın mı?":
+    "This calibration has corrections that have not been saved to JSON. Open a different file?",
+  "Kalibrasyon JSON dosyası boş olamaz ve en fazla 2 MB olabilir.":
+    "Choose a nonempty calibration JSON file up to 2 MB.",
+  "Kalibrasyon dosyası açıldı.": "Calibration file opened.",
+  "Kalibrasyon JSON dosyası indirildi.": "Calibration JSON downloaded.",
+  "Vuruş düzeltildi.": "Attack corrected.",
+  "Düzeltme kaldırıldı.": "Correction removed.",
+  "Geçerli bir Ritim İzi kalibrasyon JSON dosyası seç.":
+    "Choose a valid Ritim İzi calibration JSON file.",
+  "Kayıt içinde bir zaman, 1–6 arası tel ve 0–24 arası perde seç.":
+    "Choose a time within the recording, a string from 1–6, and a fret from 0–24.",
+  "Kalibrasyon dosyasının vuruş sınırına ulaşıldı.":
+    "The calibration file has reached its attack limit.",
+  Çalışma: "Practice",
+  "Koç raporu": "Coaching report",
+  "Haftalık plan": "Weekly plan",
+  "Gitar çalışma seansı": "Guitar practice session",
+  "Çalarken ritmini izle, seans sonunda bir sonraki egzersizini öğren.":
+    "Watch your rhythm as you play and get your next exercise after the session.",
+  "Canlı ölçüm": "Live feedback",
+  "Kayıt süresi": "Recording duration",
+  "Tahmini tempo": "Estimated tempo",
+  "Ritim tutarlılığı": "Rhythmic consistency",
+  "Son duyulan nota": "Last detected note",
+  "Son vuruşlar": "Recent attacks",
+  "Referans notaları": "Reference notes",
+  "Tek tek çal. Duyulan notanın olası tel ve perdeleri burada görünür.":
+    "Play one note at a time. Possible strings and frets will appear here.",
+  "Seansı başlat": "Start session",
+  "Seansı bitir": "Finish session",
+  "İptal et": "Cancel",
+  "Kayıt bekleniyor": "Ready to record",
+  "Çalışma ayarları": "Practice settings",
+  "Çalışma türü": "Practice mode",
+  "Serbest ritim": "Free rhythm",
+  "Tek tel ısınması": "Single-string warm-up",
+  "Parça çalışması": "Song practice",
+  "Referans dosyası": "Reference file",
+  "Guitar Pro, MusicXML veya eski Ritim İzi JSON dosyası seç.":
+    "Choose a Guitar Pro, MusicXML, or older Ritim İzi JSON file.",
+  "Eski taslağı referans al": "Use previous draft",
+  "Gitar partisi": "Guitar part",
+  "İlk ölçü": "First measure",
+  "Son ölçü": "Last measure",
+  "Bölümü kullan": "Use section",
+  "Hedef BPM": "Target BPM",
+  "Vuruş başına nota": "Notes per beat",
+  "Dört vuruş geri say": "Four-beat count-in",
+  "Tempo ölçümü için eşit aralıklarla en az beş nota çal.":
+    "Play at least five evenly spaced notes to measure tempo.",
+  "Dört vuruşu dinle. Parçaya bir sonraki vuruşta, varsa ilk susla başla.":
+    "Listen to the four-count. Start on the next beat, including any opening rests.",
+  "Seans kaydı": "Session recording",
+  "Kaydı indir": "Download recording",
+  "Ses girişi ve akort": "Audio input and tuner",
+  "Mevcut ses kaydını analiz et": "Analyze an existing recording",
+  "Ses dosyası": "Audio file",
+  "Kaydı analiz et": "Analyze recording",
+  "Serbest ritim ayarları kullanılır. 3 saniye–3 dakika, en fazla 30 MB.":
+    "Uses free-rhythm settings. 3 seconds to 3 minutes, up to 30 MB.",
+  "Bir seansı bitirdiğinde sonuçların burada görünür.":
+    "Your results will appear here after you finish a session.",
+  "Aralık dalgalanması": "Timing variation",
+  "Algılanan vuruş": "Detected attacks",
+  "Nota ve zamanlama hataları": "Note and timing errors",
+  "Haftalık egzersiz planı": "Weekly exercise plan",
+  "Seans ölçümlerine göre üç çalışma önerisi alırsın.":
+    "Get three exercises based on your session.",
+  "{string}. tel / {fret}. perde": "String {string}, fret {fret}",
+  "Olası konumlar · {positions}": "Possible positions · {positions}",
+  "Bu vuruşta gitar konumu belirlenemedi.":
+    "No guitar position could be identified for this attack.",
+  "Sıradaki · {note} · {position} · {time} sn":
+    "Next · {note} · {position} · {time} s",
+  "Referans bölümü sona erdi.": "Reference section complete.",
+  "{correct}/{total} doğru nota · {wrong} farklı · {missing} eksik":
+    "{correct}/{total} correct · {wrong} different · {missing} missing",
+  "Seans değerlendiriliyor…": "Evaluating session…",
+  "Seans tamamlandı.": "Session complete.",
+  Kaydediliyor: "Recording",
+  "Önce bir referans bölümü seç.": "Choose a reference section first.",
+  "{name} çalışmaya hazır.": "{name} is ready to practice.",
+  "Referans okunuyor…": "Reading reference…",
+  "Boş olmayan ve en fazla 1 MB bir JSON dosyası seç.":
+    "Choose a nonempty JSON file up to 1 MB.",
+  "Ritim İzi JSON dosyası okunamadı.":
+    "Could not read the Ritim İzi JSON file.",
+  "{name} · {count} ölçü. Parti ve bölüm seç.":
+    "{name} · {count} measures. Choose a part and section.",
+  "Geçerli bir ölçü aralığı seç.": "Choose a valid measure range.",
+  "Eski taslak": "Previous draft",
+  "Metronom başlatılamadı.": "Could not start the metronome.",
+  "Canlı analiz bu tarayıcıda desteklenmiyor.":
+    "This browser does not support live analysis.",
+  "En az iki ayrı vuruşlu tek ses seç. Nota başlangıçları en az 120 ms aralıklı olmalı.":
+    "Choose at least two separately picked, single notes with attacks at least 120 ms apart.",
+  "Parça bu tempoda çok uzun. Daha kısa bir bölüm seç.":
+    "This section is too long at this tempo. Choose a shorter section.",
+  "{day}. gün": "Day {day}",
+  "Hedeften {distance} BPM hızlısın. Dört vuruş sayıp daha rahat bir hızda tekrar çal.":
+    "You are {distance} BPM above target. Count four beats and play again at a comfortable pace.",
+  "Hedeften {distance} BPM yavaşsın. Her notayı metronomun vuruşuyla başlat.":
+    "You are {distance} BPM below target. Start each note with the metronome click.",
+  "Tempon {bpm} BPM hedefine yakın.":
+    "Your tempo is close to the {bpm} BPM target.",
+  "Nota aralıkların dalgalanıyor. Açık telde, vuruş başına bir nota ile kısa tekrarlar yap.":
+    "Your note spacing varies. Play short repetitions on an open string, one note per beat.",
+  "Nota aralıkların tutarlı. Aynı düzeni üç kısa kayıtta korumayı dene.":
+    "Your note spacing is consistent. Try to keep it steady across three short recordings.",
+  "Tempo için zamanında eşleşen en az dört vuruş gerekli. Sayımdan sonra daha kısa bir bölümle tekrar dene.":
+    "Tempo needs at least four matched attacks. Try a shorter section and start after the count-in.",
+  "Tempo için en az beş belirgin, eşit aralıklı vuruş gerekli. Giriş seviyesini ve nota sıklığını kontrol et.":
+    "Tempo needs at least five clear, evenly spaced attacks. Check the input level and notes per beat.",
+  "Nota doğruluğunu değerlendirmek için yeterli net ses yok.":
+    "There is too little clear sound to assess pitch accuracy.",
+  "Referans bölümündeki tüm notaları beklenen zamanda çaldın.":
+    "You played every reference note at its expected time.",
+  "Referans bölümündeki {total} notanın {correct} tanesi doğru ve eşleşti.":
+    "You matched {correct} of the {total} reference notes with the correct pitch.",
+  "{wrong} farklı nota · {uncertain} belirsiz · {missing} eksik · {extra} fazla · {early} erken · {late} geç":
+    "{wrong} different pitches · {uncertain} uncertain · {missing} missing · {extra} extra · {early} early · {late} late",
+  "Erken ve geç girişleri düzeltmek için zorlandığın vuruştan önce içinden say.":
+    "Count into the difficult beat to correct early and late entries.",
+  "Zorlandığın notayı tek başına temiz çal. Sonra bir önceki ve bir sonraki notayı ekle.":
+    "Play the difficult note cleanly by itself. Then add the previous and next notes.",
+  "Eksik veya fazla vuruşların olduğu ölçülerde notalarla birlikte susları da say.":
+    "Count both notes and rests in measures with missing or extra attacks.",
+  "Farklı nota": "Different pitch",
+  "Belirsiz nota": "Uncertain note",
+  "Eksik vuruş": "Missing attack",
+  "Fazla vuruş": "Extra attack",
+  "Erken vuruş": "Early attack",
+  "Geç vuruş": "Late attack",
+  "{time} sn · {issue} · hedef {expected} ({string}. tel / {fret}. perde) · duyulan {played}":
+    "{time} s · {issue} · target {expected} (string {string}, fret {fret}) · heard {played}",
+  "{time} sn · {issue} · duyulan {played}":
+    "{time} s · {issue} · heard {played}",
+  "5 dk · Giriş seviyesini kontrol et. Açık La telinde beş ayrı, temiz nota kaydet.":
+    "5 min · Check the input level. Record five distinct, clean notes on the open A string.",
+  "8 dk · {bpm} BPM’de her vuruşta bir nota çal. Üç kez 20 saniye kaydet.":
+    "8 min · Play one note per beat at {bpm} BPM. Record three 20-second takes.",
+  "8 dk · Aynı egzersizi tekrarla ve raporda tempo ile tutarlılığı kontrol et.":
+    "8 min · Repeat the exercise and check the report for tempo and consistency.",
+  "8 dk · {bpm} BPM’de açık bir tele vuruş başına bir kez vur. Üç tur 30 saniye çal.":
+    "8 min · Play an open string once per beat at {bpm} BPM. Repeat three times for 30 seconds.",
+  "10 dk · Dört vuruş metronomla hazır ol. Ardından 20 saniye tempoyu kendi içinde sayarak kaydet.":
+    "10 min · Count in for four beats with the metronome. Then record 20 seconds while counting the beat silently.",
+  "10 dk · Önceki bölümü aynı tempoda kaydet. Üç denemede de aralık sapmasını azaltmayı hedefle.":
+    "10 min · Record the same section at the same tempo. Aim to reduce timing variation over three takes.",
+  "8 dk · {bpm} BPM’de tek notayla metronoma eşlik et. Her tekrarın başında dört vuruş say.":
+    "8 min · Play one note along with the metronome at {bpm} BPM. Count four beats before each take.",
+  "10 dk · Metronom sustuktan sonra 30 saniye çal. Üç denemede hedefin 5 BPM yakınına gel.":
+    "10 min · Play for 30 seconds after the click stops. Aim to stay within 5 BPM of target over three takes.",
+  "10 dk · Aynı hızda iki kısa kayıt al. İkisinde de hedefe yakın kalmayı dene.":
+    "10 min · Record two short takes at the same tempo. Try to stay close to the target in both.",
+  "8 dk · Rapordaki ilk yanlış notayı bul. Hedef tel ve perdeyi kontrol edip temiz sesi beş kez tekrarla.":
+    "8 min · Find the first wrong note in your report. Check the target string and fret and play it cleanly five times.",
+  "10 dk · Hatalı notanın bir öncesi ve bir sonrasını {bpm} BPM’de küçük bir döngü hâlinde çalış.":
+    "10 min · Loop the difficult note with the notes before and after it at {bpm} BPM.",
+  "12 dk · Aynı parçayı yeniden kaydet. Doğru nota sayısını önceki raporla karşılaştır.":
+    "12 min · Record the same piece again. Compare the number of correct notes to the previous report.",
+  "8 dk · Eksik ya da fazla vuruş olan ilk ölçüyü bul. Çalmadan önce vuruşları ve susları say.":
+    "8 min · Find the first measure with a missing or extra attack. Count the attacks and rests before playing.",
+  "10 dk · Bölümü {bpm} BPM’de çalış. Her notayı ayrı vur ve suslarda yeni vuruş ekleme.":
+    "10 min · Practice the section at {bpm} BPM. Pick each note separately and leave the rests quiet.",
+  "12 dk · Bölümü baştan sona yeniden kaydet. Eksik, fazla ve belirsiz vuruşları karşılaştır.":
+    "12 min · Record the whole section again. Compare missing, extra, and uncertain attacks.",
+  "8 dk · {bpm} BPM’de son egzersizi tekrar et. İki temiz turu arka arkaya kaydet.":
+    "8 min · Repeat the last exercise at {bpm} BPM. Record two clean takes in a row.",
+  "10 dk · Hızı 5 BPM artır. Tutarlılık düşerse önceki tempoda bir tur daha çalış.":
+    "10 min · Increase the tempo by 5 BPM. If consistency drops, play another round at the previous tempo.",
+  "12 dk · İlk günkü tempoda ve yeni tempoda birer kayıt al. Sonuçları karşılaştır.":
+    "12 min · Record one take at Day 1 tempo and one at the new tempo. Compare the results.",
+  "Kayıtla tab taslağını karşılaştır": "Compare recording with tab draft",
+  "Önce tab editöründe bir taslak oluştur.":
+    "Create a draft in the tab editor first.",
+  "Tab taslağı okunamadı. Editörde taslağı kontrol et.":
+    "The tab draft could not be read. Check it in the editor.",
+  "Tab karşılaştırması için en az iki ayrı vuruşlu, tek sesli ve tekniksiz nota kullan.":
+    "Use at least two separately picked single notes without techniques for tab comparison.",
+  "Kayıtta belirgin bir nota başlangıcı bulunamadı.":
+    "No clear note onset was found in the recording.",
+  "{correct} doğru · {wrong} farklı perde · {uncertain} belirsiz · {missing} eksik · {extra} fazla vuruş":
+    "{correct} correct · {wrong} wrong pitch · {uncertain} uncertain · {missing} missing · {extra} extra attacks",
   "Ses kartı veya mikrofonla çal ya da kaydını yükle. Eşit aralıklı gitar egzersizlerinde tahmini temponu ve ritim tutarlılığını incele.":
     "Play through an audio interface or microphone, or upload your recording. Explore estimated tempo and rhythmic consistency in evenly spaced guitar exercises.",
   "Ses kartı ve giriş": "Audio interface and input",

@@ -49,17 +49,11 @@ function renderTranslations() {
   }
   document.documentElement.lang = language;
   document.title =
-    document.body.dataset?.page === "editor"
-      ? language === "en"
-        ? "Ritim İzi — Tab Editor"
-        : "Ritim İzi — Tab Editörü"
-      : language === "en"
-        ? "Ritim İzi — Guitar Practice Analysis"
-        : "Ritim İzi — Gitar Performans Analizi";
+    language === "en" ? "Ritim İzi — Guitar Coach" : "Ritim İzi — Gitar Koçu";
   document.querySelector('meta[name="description"]').content =
     language === "en"
-      ? "Record your guitar practice and explore estimated tempo and rhythmic consistency."
-      : "Gitar egzersizlerini kaydet, tahmini temponu ve ritim tutarlılığını incele.";
+      ? "Live guitar practice and a weekly exercise coach."
+      : "Canlı gitar pratiği ve haftalık egzersiz koçu.";
   updateThemeButton();
 }
 

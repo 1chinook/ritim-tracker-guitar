@@ -1,4 +1,4 @@
-/* Ortak üst menü: ana sayfa ve editör aynı dil/tema tercihlerini kullanır. */
+/* Çalışma ekranının dil ve tema tercihleri. */
 .topbar {
   height: auto;
   min-height: 84px;
@@ -48,30 +48,6 @@
   color: var(--ink);
   cursor: pointer;
   font-size: 13px;
-}
-.prototype-badge {
-  display: block;
-  width: fit-content;
-  margin-top: 18px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.editor-prototype {
-  margin: 0 6vw 36px;
-  color: var(--muted);
-  font-size: 12px;
-}
-body[data-page="editor"] main {
-  max-width: 1400px;
-  min-height: calc(100vh - 100px);
-  margin: auto;
-}
-body[data-page="editor"] .editor-section {
-  padding-top: 50px;
-}
-body[data-page="editor"] .page-navigation a[href="editor.html"] {
-  color: var(--ink);
-  border-bottom: 2px solid var(--green);
 }
 @media (max-width: 850px) {
   .topbar {

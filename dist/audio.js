@@ -70,7 +70,9 @@ export class Metronome {
   }
   dispose() {
     this.stop();
-    void this.context?.close();
+    if (this.context && this.context.state !== "closed")
+      void this.context.close();
+    this.context = null;
   }
 }
 
@@ -104,8 +106,43 @@ export class GuitarRecorder {
         mimeType ? { mimeType } : {},
       );
       this.analyser = this.input.analyser;
+      if (this.callbacks.onSamples) {
+        const context = this.input.context;
+        if (!context.audioWorklet || !globalThis.AudioWorkletNode)
+          throw new Error("Canlı analiz bu tarayıcıda desteklenmiyor.");
+        await context.audioWorklet.addModule(
+          new URL("./session-input-worklet.js", import.meta.url),
+        );
+        if (generation !== this.generation) return null;
+        const monitor = new AudioWorkletNode(context, "session-input");
+        this.monitor = monitor;
+        monitor.port.onmessage = ({ data }) => {
+          if (generation !== this.generation) return;
+          if (data.flushed) {
+            this.finishSamples?.();
+            return;
+          }
+          if (this.startFrame === undefined) return;
+          const start = Math.max(0, this.startFrame - data.frame);
+          const end = Math.min(
+            data.samples.length,
+            (this.endFrame ?? Infinity) - data.frame,
+          );
+          if (start < end)
+            this.callbacks.onSamples(
+              data.samples.subarray(start, end),
+              (data.frame + start - this.startFrame) / context.sampleRate,
+            );
+        };
+        monitor.onprocessorerror = () => {
+          if (generation === this.generation) this.fail();
+        };
+        // The monitor writes silence to its output. The recording keeps its mono route.
+        this.analyser.connect(monitor).connect(context.destination);
+      }
       return info;
     } catch (error) {
+      if (generation !== this.generation) return null;
       this.dispose();
       throw error;
     }
@@ -128,7 +165,9 @@ export class GuitarRecorder {
     recorder.onerror = () => {
       if (generation === this.generation) this.fail();
     };
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
+      if (generation !== this.generation) return;
+      if (this.samplesFlushed) await this.samplesFlushed;
       if (generation !== this.generation) return;
       const mimeType = recorder.mimeType;
       const extension = mimeType.includes("mp4")
@@ -142,6 +181,10 @@ export class GuitarRecorder {
         extension,
       );
     };
+    if (this.monitor)
+      this.startFrame = Math.round(
+        this.input.context.currentTime * this.input.context.sampleRate,
+      );
     recorder.start(1000);
     this.startedAt = performance.now();
     this.callbacks.onTime(0);
@@ -150,16 +193,18 @@ export class GuitarRecorder {
       this.callbacks.onTime(seconds);
       if (seconds >= 180) this.stop();
     }, 250);
-    this.drawWaveform();
+    if (this.callbacks.canvas) this.drawWaveform();
   }
   drawWaveform() {
     const canvas = this.callbacks.canvas;
+    this.animation = requestAnimationFrame(() => this.drawWaveform());
+    if (canvas.hidden) return;
     const context = canvas.getContext("2d");
     const samples = new Uint8Array(this.analyser.fftSize);
     this.analyser.getByteTimeDomainData(samples);
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.beginPath();
-    context.strokeStyle = "#20483a";
+    context.strokeStyle = "#80e4cb";
     context.lineWidth = 2;
     samples.forEach((value, index) => {
       const x = (index / samples.length) * canvas.width;
@@ -168,16 +213,37 @@ export class GuitarRecorder {
       else context.lineTo(x, y);
     });
     context.stroke();
-    this.animation = requestAnimationFrame(() => this.drawWaveform());
   }
   stop() {
-    if (this.isRecording) this.recorder.stop();
+    if (!this.isRecording) return;
+    if (this.monitor) {
+      const context = this.input.context;
+      this.endFrame = Math.round(context.currentTime * context.sampleRate);
+      this.samplesFlushed = new Promise((resolve) => {
+        const timeout = setTimeout(() => this.finishSamples?.(), 250);
+        this.finishSamples = () => {
+          clearTimeout(timeout);
+          this.finishSamples = null;
+          resolve();
+        };
+        this.monitor.port.postMessage("flush");
+      });
+    }
+    this.recorder.stop();
   }
   dispose() {
     this.generation++;
     clearInterval(this.clock);
     if (this.animation !== undefined) cancelAnimationFrame(this.animation);
     this.animation = undefined;
+    if (this.monitor) {
+      this.monitor.port.onmessage = this.monitor.onprocessorerror = null;
+      this.monitor.port.close();
+      this.monitor.disconnect();
+      this.monitor = null;
+    }
+    this.finishSamples?.();
+    this.samplesFlushed = this.startFrame = this.endFrame = undefined;
     if (this.recorder) {
       this.recorder.ondataavailable =
         this.recorder.onerror =

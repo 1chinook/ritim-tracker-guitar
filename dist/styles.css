@@ -340,12 +340,6 @@ textarea {
   align-content: center;
   position: relative;
 }
-#liveCanvas {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  opacity: 0.18;
-}
 .record-btn {
   position: relative;
   width: 70px;

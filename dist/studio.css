@@ -1,0 +1,621 @@
+:root {
+  --paper: #f2f5f7;
+  --card: #fff;
+  --ink: #172539;
+  --muted: #506073;
+  --line: #d7dfe7;
+  --green: #125e55;
+  --board: #17273b;
+  --board-text: #f4faff;
+  --board-secondary: #b8cadd;
+  --board-line: #426078;
+  --signal: #80e4cb;
+}
+
+:root[data-theme="dark"] {
+  --paper: #111b2a;
+  --card: #1c2a3c;
+  --ink: #f4faff;
+  --muted: #b8cadd;
+  --line: #425b73;
+  --green: #80e4cb;
+  --board: #142236;
+}
+
+.topbar,
+[data-theme="dark"] .topbar {
+  background: var(--paper);
+  padding-inline: max(24px, calc((100vw - 1216px) / 2));
+}
+
+.topbar .brand-mark,
+[data-theme="dark"] .topbar .brand-mark {
+  background: var(--board);
+  color: var(--signal);
+}
+
+.studio {
+  width: min(1216px, calc(100% - 48px));
+  margin: 0 auto;
+  padding-bottom: 60px;
+}
+
+.studio section[id] {
+  scroll-margin-top: 145px;
+}
+
+.studio-intro {
+  padding: 42px 0 22px;
+}
+
+.studio-intro h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 4.6rem);
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.studio-intro p {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.studio-layout,
+.utility-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 0.92fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.live-board {
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--board-line);
+  border-radius: 16px;
+  background: var(--board);
+  color: var(--board-text);
+}
+
+.studio h2 {
+  font-size: 1.3rem;
+  margin: 0 0 16px;
+}
+
+.board-heading,
+.record-actions,
+.file-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.board-heading {
+  justify-content: space-between;
+}
+
+.board-heading h2 {
+  margin: 0;
+}
+
+#timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--board-secondary);
+}
+
+.live-metrics,
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 12px;
+  gap: 10px;
+}
+
+.live-metrics > div {
+  border-top: 1px solid var(--board-line);
+  padding: 13px 0 10px;
+}
+
+.live-metrics dt,
+.board-help,
+.record-actions p {
+  color: var(--board-secondary);
+  font-size: 0.86rem;
+}
+
+.live-metrics dd,
+.report-metrics dd {
+  margin: 3px 0 0;
+  font-size: clamp(1.2rem, 3vw, 2.1rem);
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#liveNote {
+  color: var(--signal);
+}
+
+#liveCanvas {
+  display: block;
+  width: 100%;
+  height: clamp(78px, 10vw, 132px);
+  border-radius: 5px;
+  background-color: #101e30;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 49%,
+      var(--board-line) 50%,
+      transparent 51%
+    ),
+    repeating-linear-gradient(to right, transparent 0 24px, #2c4259 24px 25px);
+}
+
+.note-trail,
+.reference-strip {
+  min-height: 34px;
+  display: flex;
+  list-style: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 10px 0 0;
+  overflow: auto;
+  max-width: 100%;
+}
+
+.note-trail li,
+.reference-strip li {
+  white-space: nowrap;
+  padding: 5px 8px;
+  border: 1px solid var(--board-line);
+  border-radius: 4px;
+}
+
+.reference-strip {
+  position: relative;
+  padding-bottom: 5px;
+}
+
+.reference-strip li[aria-current="step"] {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.reference-strip small {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.song-live {
+  border-top: 1px solid var(--board-line);
+  margin: 16px 0;
+}
+
+.song-live p {
+  margin: 9px 0;
+}
+
+#songProgress {
+  color: var(--board-secondary);
+  font-size: 0.85rem;
+}
+
+.record-actions {
+  margin-top: 20px;
+}
+
+.record-actions .primary,
+[data-theme="dark"] .record-actions .primary {
+  background: var(--signal);
+  color: #102438;
+  padding: 12px 16px;
+}
+
+.record-actions .primary[data-recording="true"] {
+  background: #ffd3c1;
+}
+
+.studio-controls,
+.studio-section,
+.utility {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.studio-controls label,
+.file-actions label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+
+.studio-controls label.check {
+  display: flex;
+  align-items: center;
+}
+
+.studio-controls :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.utility,
+.studio-section {
+  margin-top: 14px;
+}
+
+.utility-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.utility :is(.tuner-card, .input-setup) {
+  padding: 16px;
+  margin: 0;
+}
+
+.utility summary,
+.studio-section summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.file-actions {
+  margin-top: 12px;
+}
+
+.file-actions label {
+  margin: 0;
+  max-width: 100%;
+}
+
+.file-actions input {
+  max-width: 100%;
+}
+
+.studio-controls,
+.studio-section,
+.utility {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.audio-download {
+  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.audio-download::before {
+  content: "↓";
+  border-bottom: 2px solid currentColor;
+  line-height: 1;
+  font-size: 1rem;
+}
+
+.audio-download:hover {
+  text-decoration: underline;
+}
+
+.session-audio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 13px 16px;
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.session-audio audio {
+  display: none;
+}
+
+.play-button {
+  width: 42px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--card);
+  cursor: pointer;
+}
+
+.audio-progress {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.audio-title {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.audio-progress input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.audio-time {
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-audio .ghost {
+  padding: 8px 12px;
+  border-color: var(--line);
+  font-size: 0.84rem;
+}
+
+.audio-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.calibration {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.calibration-toolbar,
+.calibration-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.calibration-toolbar {
+  margin-top: 12px;
+}
+
+.calibration-toolbar .ghost,
+.calibration-row-actions .ghost,
+#calibrationAudioLabel {
+  padding: 8px 12px;
+  border-color: var(--line);
+  font-size: 0.87rem;
+}
+
+.file-button {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-button:focus-within {
+  outline: 3px solid #347ed0;
+  outline-offset: 3px;
+}
+
+#calibrationStatus:empty {
+  display: none;
+}
+
+.calibration-rows {
+  margin: 12px 0;
+  list-style: none;
+  padding: 0;
+}
+
+.calibration-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.calibration-rows p {
+  margin: 4px 0 0;
+}
+
+.calibration-corrected {
+  color: var(--green);
+  font-size: 0.88rem;
+}
+
+.calibration-edit {
+  width: 100%;
+  margin-top: 12px;
+  scroll-margin-top: 140px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+#calibrationEditTitle {
+  scroll-margin-top: 160px;
+}
+
+.calibration-edit h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.calibration-fields,
+#calibrationPosition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.calibration-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.calibration-fields :is(input, select),
+#calibrationFilter {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--card);
+}
+
+.calibration-fields input {
+  width: 11ch;
+}
+
+#calibrationTime {
+  width: 14ch;
+}
+
+.calibration-toolbar .primary,
+[data-theme="dark"] .calibration-toolbar .primary {
+  padding: 9px 12px;
+  background: var(--green);
+  color: var(--card);
+}
+
+@media (max-width: 570px) {
+  .session-audio {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .session-audio .audio-download {
+    justify-self: end;
+  }
+
+  .calibration-rows li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.report-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.report-metrics > div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+#coachNotes,
+#mistakeList {
+  padding-left: 1.5rem;
+}
+
+#coachNotes li,
+#mistakeList li {
+  margin-bottom: 7px;
+}
+
+#planDays {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#planDays label {
+  display: grid;
+  grid-template-columns: auto minmax(70px, auto) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.studio [hidden] {
+  display: none !important;
+}
+
+:is(a, button, select, input, summary):focus-visible {
+  outline: 3px solid #347ed0;
+  outline-offset: 3px;
+}
+
+.live-board :focus-visible {
+  outline-color: var(--signal);
+}
+
+@media (max-width: 760px) {
+  .studio-layout,
+  .utility-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio {
+    width: calc(100% - 28px);
+  }
+
+  .studio-intro {
+    padding-top: 24px;
+  }
+
+  .studio section[id] {
+    scroll-margin-top: 12px;
+  }
+
+  .topbar,
+  [data-theme="dark"] .topbar {
+    position: static;
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .report-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #planDays label {
+    grid-template-columns: auto 1fr;
+  }
+
+  #planDays label span {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
