@@ -1,5 +1,11 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  Araçlar: "Tools",
+  "Kayıt analizi": "Recording analysis",
+  "Notaları incele": "Review notes",
+  "{done} / {total} tamamlandı": "{done} / {total} complete",
+  "Tempoyu azalt": "Decrease tempo",
+  "Tempoyu artır": "Increase tempo",
   "Öğrenilen notaları sıfırla": "Reset learned notes",
   "Bu tarayıcıdaki tüm öğrenilmiş nota örnekleri silinsin mi?":
     "Clear all learned note examples in this browser?",

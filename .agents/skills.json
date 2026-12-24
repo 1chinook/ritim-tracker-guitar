@@ -1,10 +1,8 @@
 {
-    "entries":  [
-                    {
-                        "path":  "~/.gemini/skill-library",
-                        "include_only":  [
-                                             ""
-                                         ]
-                    }
-                ]
+  "entries": [
+    {
+      "path": "~/.gemini/skill-library",
+      "include_only": []
+    }
+  ]
 }

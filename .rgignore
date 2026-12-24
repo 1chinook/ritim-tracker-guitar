@@ -1,0 +1,4 @@
+dist/vendor/
+TAKIP/*.xlsx
+package-lock.json
+node_modules/

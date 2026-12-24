@@ -29,6 +29,7 @@ const calibration = createCalibrationView(player, learning);
 const canvas = find("liveCanvas");
 const mode = find("practiceMode");
 const bpm = find("bpmInput");
+const dial = find("tempoDial");
 const density = find("noteDensity");
 const countIn = find("countIn");
 const metronome = new Metronome();
@@ -63,7 +64,7 @@ function sync() {
   inputControls.setDisabled(busy);
   document
     .querySelectorAll(
-      "#practiceMode, #bpmInput, #noteDensity, #metronomeBtn, #fileInput, #referenceFile, #oldDraft, #referencePart, #referenceFirst, #referenceLast",
+      "#practiceMode, #bpmInput, #tempoDial, #tempoDown, #tempoUp, #noteDensity, #metronomeBtn, #fileInput, #referenceFile, #oldDraft, #referencePart, #referenceFirst, #referenceLast",
     )
     .forEach((control) => {
       control.disabled = busy;
@@ -84,6 +85,7 @@ function sync() {
         : "Seansı başlat",
   );
   record.dataset.recording = String(state === "recording");
+  document.querySelector(".studio-layout").dataset.state = state;
 }
 
 function setState(next) {
@@ -105,7 +107,52 @@ function referenceForMode() {
   return null;
 }
 
+function updateDeck() {
+  find("tapeMode").textContent = mode.selectedOptions[0].textContent;
+  find("tapeTempo").textContent = bpm.checkValidity()
+    ? bpm.value + " BPM"
+    : "—";
+  if (!bpm.checkValidity()) return;
+  dial.value = bpm.value;
+  dial.parentElement.style.setProperty(
+    "--angle",
+    -135 + ((Number(dial.value) - 30) / 210) * 270 + "deg",
+  );
+}
+
+function setTempo(value) {
+  if (bpm.disabled) return;
+  const next = Math.min(240, Math.max(30, Math.round(value)));
+  if (Number(bpm.value) === next) return;
+  bpm.value = String(next);
+  bpm.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+find("tempoDown").addEventListener("click", () =>
+  setTempo(Number(bpm.value) - 1),
+);
+find("tempoUp").addEventListener("click", () =>
+  setTempo(Number(bpm.value) + 1),
+);
+dial.addEventListener("input", () => setTempo(Number(dial.value)));
+let drag;
+dial.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || dial.disabled || !event.isPrimary) return;
+  event.preventDefault();
+  dial.focus({ preventScroll: true });
+  dial.setPointerCapture(event.pointerId);
+  drag = { x: event.clientX, y: event.clientY, bpm: Number(dial.value) };
+});
+dial.addEventListener("pointermove", (event) => {
+  if (!drag || !dial.hasPointerCapture(event.pointerId)) return;
+  setTempo(drag.bpm + event.clientX - drag.x + drag.y - event.clientY);
+});
+dial.addEventListener("lostpointercapture", () => {
+  drag = null;
+});
+
 function updateReference() {
+  updateDeck();
   find("referenceInputs").hidden = mode.value !== "song";
   find("densityLabel").hidden = mode.value !== "free";
   let reference = null;
@@ -242,6 +289,7 @@ function renderLive(report, reference = session?.reference, finished = false) {
 }
 
 function resetLive() {
+  find("timer").closest(".live-board").style.setProperty("--travel", "0%");
   find("timer").textContent = "00:00";
   lastWaveformSignal = -Infinity;
   canvas.hidden = true;
@@ -282,6 +330,13 @@ const recorder = new GuitarRecorder({
       state !== "recording" || !level || now - lastWaveformSignal > 500;
   },
   onTime(seconds) {
+    const total = session.reference?.duration ?? 180;
+    find("timer")
+      .closest(".live-board")
+      .style.setProperty(
+        "--travel",
+        Math.min(24, (24 * seconds) / total) + "%",
+      );
     find("timer").textContent =
       String(Math.floor(seconds / 60)).padStart(2, "0") +
       ":" +
@@ -342,6 +397,31 @@ const tuner = initializeTuner({
   onStop() {
     setState("idle");
   },
+});
+
+const toolKeys = document.querySelectorAll("#tools button");
+function selectTool(selected) {
+  if (selected !== find("sourceKey")) {
+    if (state === "testing") inputControls.stop();
+    if (state === "tuning") tuner.stop();
+  }
+  if (!find("calibration").hidden && selected !== find("calibrationKey"))
+    pausePlayback();
+  for (const key of toolKeys) {
+    const active = key === selected;
+    key.setAttribute("aria-expanded", String(active));
+    find(key.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+for (const key of toolKeys) {
+  key.addEventListener("click", () => {
+    selectTool(key.getAttribute("aria-expanded") === "true" ? null : key);
+  });
+}
+find("reviewNotes").addEventListener("click", () => {
+  selectTool(find("calibrationKey"));
+  find("calibrationKey").focus({ preventScroll: true });
+  find("tools").scrollIntoView({ block: "start" });
 });
 
 record.addEventListener("click", async () => {
@@ -627,6 +707,7 @@ bpm.addEventListener("input", () => {
 });
 
 document.addEventListener("preferenceschange", () => {
+  updateDeck();
   renderLive(...lastLiveView);
 });
 

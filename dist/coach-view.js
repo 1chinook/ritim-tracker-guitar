@@ -55,10 +55,17 @@ export function createCoachView() {
     }
   }
 
+  function showProgress() {
+    setText("#weekProgress", "{done} / {total} tamamlandı", {
+      done: new Set(plan.done).size,
+      total: days.length,
+    });
+  }
   function renderPlan() {
     find("weeklyPlan").hidden = !plan;
-    find("planEmpty").hidden = Boolean(plan);
+    find("plan").hidden = find("planLink").hidden = !plan;
     if (!plan) return;
+    showProgress();
     const date = new Date(plan.created);
     const last = new Date(date);
     last.setDate(date.getDate() + 6);
@@ -82,6 +89,7 @@ export function createCoachView() {
         checkbox.addEventListener("change", () => {
           plan.done = plan.done.filter((day) => day !== index);
           if (checkbox.checked) plan.done.push(index);
+          showProgress();
           savePlan();
         });
         setText(title, "{day}. gün", { day: days[index] });
@@ -94,7 +102,7 @@ export function createCoachView() {
   }
 
   function renderReport({ bpm, rhythm, attackCount, song }) {
-    find("reportEmpty").hidden = true;
+    find("rapor").hidden = find("reportLink").hidden = false;
     find("report").hidden = false;
     find("reportBpm").textContent = rhythm
       ? Math.round(rhythm.estimatedBpm) + " BPM"

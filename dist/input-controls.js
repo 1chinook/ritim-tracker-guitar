@@ -88,7 +88,10 @@ export function initializeInputControls({ onStart, onStop }) {
     const wasActive = active;
     active = false;
     preview.close();
-    if (wasActive) onStop();
+    if (wasActive) {
+      setText("#inputStatus", "Giriş testi durduruldu.");
+      onStop();
+    }
     sync();
   }
   async function listDevices() {
@@ -149,7 +152,6 @@ export function initializeInputControls({ onStart, onStop }) {
   toggle.addEventListener("click", async () => {
     if (active) {
       stop();
-      setText("#inputStatus", "Giriş testi durduruldu.");
       return;
     }
     if (blocked || disposed) return;

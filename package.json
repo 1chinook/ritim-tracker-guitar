@@ -8,6 +8,7 @@
     "test": "node --test",
     "format": "prettier --write dist scripts test README.md package.json",
     "format:check": "prettier --check dist scripts test README.md package.json",
+    "smoke:ui": "node scripts/ui-smoke.mjs",
     "vendor:alphatab": "node scripts/vendor-alphatab.mjs"
   },
   "devDependencies": {

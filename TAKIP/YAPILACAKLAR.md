@@ -11,3 +11,5 @@
 | IS-023 | P1 | Tamamlandı | Rapor oynatıcısını tasarıma uyarla | Oynatma, duraklatma, konum seçme ve indirme çalışır. Boş grafik gizlidir. | ../dist/recording-player.js |
 | IS-024 | P1 | Tamamlandı | Kalibrasyon kaydı ve dosya aktarımı ekle | Vuruşlar, hedef ve düzeltmeler ayrı saklanır. Eksik vuruş eklenir ve indirilen JSON tekrar açılır. | ../test/calibration.test.js |
 | IS-025 | P1 | Tamamlandı | Kalibrasyondaki doğrulanmış notaları sonraki seanslara uygula | Aynı tını ve akortta düzeltme uygulanır. JSON tekrarında örnekler çoğalmaz, çelişkide ilk ölçüm korunur ve düzeltme geri alınabilir. | ../test/practice-session.test.js |
+| IS-026 | P2 | Tamamlandı | Çalışma ekranına retro kayıt cihazı görünümü ver | Etiket ve kadran hedef tempoyu takip eder. Kayıtta makaralar döner. Mobil ve masaüstünde kayıt ile rapor kullanılabilir. | ../dist/deck.css |
+| IS-027 | P2 | Tamamlandı | Alt araçları kasetçalar tuşlarına ve planı çalışma föyüne dönüştür | Tek araç açık kalır, veri yokken rapor ve plan gizlenir. İşaretler ve sayaç yenilemede korunur. | ../dist/deck.css |
