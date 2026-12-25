@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bench:pitch": "node scripts/bench-pitch.mjs",
+    "build:yin": "node scripts/build-yin.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test",
     "format": "prettier --write dist scripts test README.md package.json",
@@ -13,7 +15,8 @@
     "vendor:alphatab": "node scripts/vendor-alphatab.mjs"
   },
   "devDependencies": {
-    "prettier": "3.6.2"
+    "prettier": "3.6.2",
+    "wabt": "1.0.37"
   },
   "dependencies": {
     "@coderline/alphatab": "1.9.0",

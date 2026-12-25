@@ -228,7 +228,7 @@ function prepareReferenceStrip(reference) {
 function renderLive(report, reference = session?.reference, finished = false) {
   lastLiveView = [report, reference, finished];
   const rhythm = report?.rhythm;
-  const current = report?.latest;
+  const current = report?.preview ?? report?.latest;
   const detected = current?.midi != null;
   find("pitchTrust").textContent = current
     ? Math.round(current.confidence * 100) + "%"
@@ -370,8 +370,15 @@ const recorder = new GuitarRecorder({
   },
   onSamples(samples, time) {
     if (!session || !["recording", "finishing"].includes(state)) return;
+    const previous = session.preview;
+    const pending = session.pending;
     session.push(samples, time);
-    if (state === "recording" && session.time - lastRender >= 0.12) {
+    if (
+      state === "recording" &&
+      (previous !== session.preview ||
+        (pending && pending !== session.pending) ||
+        session.time - lastRender >= 0.12)
+    ) {
       lastRender = session.time;
       renderLive(session.report());
     }
@@ -490,6 +497,7 @@ record.addEventListener("click", async () => {
     if (!info || attempt !== recordAttempt) return;
     inputControls.showConnection(info);
     session = new PracticeSession(info.sampleRate, {
+      live: true,
       threshold: profile.noise?.threshold,
       predictPitch: learning.forSession(reference?.tuning),
       bpm: target,

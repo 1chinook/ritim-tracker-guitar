@@ -50,6 +50,10 @@ Tarayıcı en son 4.096 örneği saklar. Bir düzeltmeyi kaldırarak örneğini 
 
 Akort ve tek sesli nota analizinde YIN ilk frekans adayını bulur. İkinci harmonik baskınsa ve iki kat uzun periyot daha iyi eşleşiyorsa [Pitchy 4.1.0](https://github.com/ianprime0509/pitchy) McLeod yöntemiyle oktavı kontrol eder. Yalnızca net ve bir oktav aşağıdaki ölçümler düzeltme için kabul edilir. Akor ayrıştırma yapılmaz.
 
+Akort göstergesi 60 ms aralıklarla güncellenir. Canlı kayıtta 40 ms sonunda güveni yüksek ve nota sınırından uzak sesler önizlenebilir. Kesin rapor ve öğrenme için 80 ms analiz penceresi korunur. Akort analizi Web Worker içinde çalışır. Worker kullanılamazsa ana iş parçacığı, WebAssembly SIMD kullanılamazsa JavaScript devreye girer.
+
+`npm run bench:pitch` 96 sentetik örneği doğrular ve 15 tekrarın ortanca toplam süresini milisaniye cinsinden verir. Mikrofon ve ekran gecikmesi bu süreye dahil değildir. `scripts/yin.wat` değişirse `npm run build:yin` ile tarayıcı modülünü yeniden üret.
+
 Pitchy ve [fft.js 4.0.4](https://github.com/indutny/fft.js) tarayıcıda yerel olarak çalışır. MIT lisansları `dist/vendor/pitchy/LICENSE.txt` içinde. Paket kilidinden tarayıcı modüllerini yeniden üretmek için `npm ci` ardından `npm run vendor:pitchy` çalıştır.
 
 Temiz ve ayrı vurulmuş tek gitar notaları kullan. Akorlar, arka plan müziği, yoğun efektler ve çok yakın vuruşlar ölçümü bozabilir. Referans karşılaştırması yaklaşık 65–1.200 Hz arasındaki tek sesli notaları ve en az 120 ms aralığı destekler. Parça tanıma, akor/teknik doğrulama ve eş sesli tel-perde konumlarının ayrıştırılması desteklenmez. Arayüz duyulan notanın olası konumlarını, referans varsa beklenen konumu gösterir. Parça temposu eşleşen en az dört vuruştan hesaplanır. Erken veya geç etiketi için eşleşen vuruş yaklaşık 55 ms’den fazla sapmalıdır.

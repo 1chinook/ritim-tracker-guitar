@@ -1,4 +1,9 @@
-import { describePitch, detectPitch, midiToFrequency } from "./pitch.js";
+import {
+  describePitch,
+  detectPitch,
+  reliablePreview,
+  midiToFrequency,
+} from "./pitch.js";
 import { AnalysisError, median, summarizeRhythm } from "./rhythm.js";
 import {
   createEmptyScore,
@@ -89,9 +94,18 @@ export function fretPositions(midi, tuning = standardTuning) {
 export class PracticeSession {
   constructor(
     sampleRate,
-    { bpm, density, reference = null, threshold = 0.006, predictPitch },
+    {
+      bpm,
+      density,
+      reference = null,
+      threshold = 0.006,
+      predictPitch,
+      live = false,
+    },
   ) {
     this.threshold = threshold;
+    this.live = live;
+    this.preview = null;
     this.predictPitch = predictPitch;
     this.sampleRate = sampleRate;
     this.bpm = bpm;
@@ -135,7 +149,8 @@ export class PracticeSession {
 
   readFrame() {
     let squared = 0;
-    for (const sample of this.frame) squared += sample * sample;
+    for (let i = 0; i < this.frame.length; i++)
+      squared += this.frame[i] * this.frame[i];
     const level = Math.sqrt(squared / this.frame.length);
     this.envelope[Math.round(this.time * 100)] = level;
     this.peak = Math.max(level, this.peak * 0.985);
@@ -157,6 +172,19 @@ export class PracticeSession {
     } else if (this.pending) {
       this.pitchWindow.set(this.frame, this.pitchSize);
       this.pitchSize += this.frame.length;
+      if (this.live && this.pitchSize === 4 * this.frame.length) {
+        const pitch = reliablePreview(
+          detectPitch(
+            this.pitchWindow.subarray(0, this.pitchSize),
+            this.sampleRate,
+          ),
+        );
+        if (pitch)
+          this.preview = {
+            midi: Math.round(69 + 12 * Math.log2(pitch.frequency / 440)),
+            confidence: pitch.confidence,
+          };
+      }
       if (this.pitchSize === this.pitchWindow.length) this.finishPitch();
     }
     this.older = this.previous;
@@ -165,6 +193,7 @@ export class PracticeSession {
 
   finishPitch() {
     if (!this.pending) return;
+    this.preview = null;
     const samples = this.pitchWindow.subarray(0, this.pitchSize);
     let pitch = detectPitch(samples, this.sampleRate);
     // A pick transient can spill past the onset frame. Retry on the last
@@ -228,6 +257,7 @@ export class PracticeSession {
       bpm: this.bpm,
       duration: this.time,
       attackCount: this.attacks.length,
+      ...(this.preview && { preview: this.preview }),
       latest: attacks.at(-1),
       attacks: attacks.slice(-12),
       ...(finished && { allAttacks: [...attacks], envelope: this.envelope }),

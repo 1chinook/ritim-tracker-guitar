@@ -2,6 +2,44 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { LiveTuner } from "../dist/live-tuner.js";
 
+test("Akort işçisi sırayı büyütmez, hata alınca yerel analize döner ve geç yanıtları yok sayar", async (context) => {
+  const previous = globalThis.Worker;
+  context.after(() => {
+    if (previous) globalThis.Worker = previous;
+    else delete globalThis.Worker;
+  });
+  let sent = 0,
+    stopped = false;
+  globalThis.Worker = class {
+    postMessage() {
+      sent++;
+    }
+    terminate() {
+      stopped = true;
+    }
+  };
+  let tick;
+  context.mock.method(globalThis, "setInterval", (callback, ms) => {
+    if (ms === 60) tick = callback;
+  });
+  const mic = mockMicrophone(context);
+  const pitches = [];
+  mic.tuner.onPitch = (value) => pitches.push(value);
+  mic.grant();
+  await mic.tuner.start();
+  const worker = mic.tuner.worker;
+  tick();
+  tick();
+  assert.equal(sent, 1);
+  worker.onerror({ preventDefault() {} });
+  assert.equal(stopped, true);
+  tick();
+  assert.deepEqual(pitches, [null]);
+  mic.tuner.stop();
+  worker.onmessage({ data: { frequency: 110 } });
+  assert.deepEqual(pitches, [null]);
+});
+
 function mockMicrophone(context) {
   const oldNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   const oldContext = globalThis.AudioContext;

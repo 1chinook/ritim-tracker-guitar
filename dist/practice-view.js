@@ -201,7 +201,11 @@ export function createPracticeView() {
   const track = find("pulseTrack");
   return {
     render(report, reference, target) {
-      neck(report?.latest?.midi, reference?.tuning, target);
+      neck(
+        report?.preview?.midi ?? report?.latest?.midi,
+        reference?.tuning,
+        target,
+      );
       if (!report) origin = undefined;
       origin ??= report?.attacks[0]?.time;
       const { ticks, attacks, start, span, offset } = pulseData(

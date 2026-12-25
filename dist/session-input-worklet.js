@@ -1,7 +1,7 @@
 class SessionInput extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.samples = new Float32Array(Math.round(sampleRate * 0.04));
+    this.samples = new Float32Array(Math.round(sampleRate * 0.02));
     this.used = 0;
     this.port.onmessage = () => {
       this.send();

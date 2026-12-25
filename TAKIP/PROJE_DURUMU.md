@@ -3,7 +3,7 @@
 | Alan | Değer |
 | --- | --- |
 | Aşama | Canlı gitar koçu v0.4.0 · yerel prototip |
-| Son doğrulama | 101/101 test, biçim ve Chrome kontrolleri geçti. Harmonik testinde 96/96 doğru frekans. |
+| Son doğrulama | 104/104 test, biçim ve Chrome kontrolleri geçti. Harmonik testinde 96/96 doğru frekans. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -27,5 +27,7 @@
 | 2026-12-25 | IS-030 ve IS-031 ile ortam ve gecikme kalibrasyonu, nota güveni, analog göstergeler, kasetler, kasa seçenekleri, tuş sesleri ve etkileşimli kayıt raporu eklendi. BUG-005 düzeltildi. | 100/100 test, biçim ve Chrome kontrolleri geçti. 320 pikselde dört kasa, ölçüm iptali, 96 ms sentetik dönüş, A2 ve klavyeyle kayıt konumu sınandı. | Fiziksel girişlerle IS-020 bekliyor. |
 | 2026-12-25 | IS-032 ve BUG-006 için Pitchy ile fft.js yerel olarak eklendi. | 101/101 test, biçim, altı ekran genişliği ve Chrome sentetik A2 geçti. Seçili 96 sinyalde doğru sonuç 24’ten 96’ya, 15 tekrarın ortanca toplam süresi 38,34 ms’den 50,73 ms’ye çıktı. | IS-020. |
 | 2026-12-25 | v0.4.0 için 32 dosyanın GitHub gönderimi öncesi son incelemesi yapıldı. | 101/101 test, biçim, altı genişlikte Chrome ve Git fark kontrolü geçti. Pitchy dosyaları aynı içerikle yeniden üretildi. | IS-020. |
+| 2026-12-25 | IS-033 kapsamında YIN, SIMD, tamponlar, akort işçisi ve canlı önizleme iyileştirildi. | 104/104 test, biçim, yeniden üretim ve altı genişlikte Chrome geçti. 12e2126 ile dönüşümlü 15 tekrarda 96/96 doğru, ortanca 53,22 → 21,65 ms. 1.000 sentetik girdide sonuçlar aynı. Chrome sentetik A2 ile 7 tekrarda akort 134,6 → 69,8 ms, ilk güven 181,4 → 98,9 ms. | IS-020 fiziksel ölçüm. |
+| 2026-12-25 | IS-033 için GitHub gönderimi öncesinde 19 dosya incelendi. | 104/104 test, biçim, altı genişlikte Chrome ve SIMD modülünün yeniden üretimi geçti. 96/96 doğru, ortanca 21,93 ms. 1.000 sentetik girdide 12e2126 ile fark yok. | IS-020. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

@@ -18,3 +18,4 @@
 | IS-030 | P1 | Tamamlandı | v0.3 ortam ve gecikme ölçümü ile nota güvenini ekle | Gürültü eşiği ve üç test sesinin tutarlı dönüşü uygulanır. Sentetik ölçümler doğrulanır. Fiziksel kabul IS-020 kapsamındadır. | ../dist/sound-check.js |
 | IS-031 | P2 | Tamamlandı | v0.4 retro stüdyo ve kayıt incelemesini geliştir | Analog VU ve akort, spektrum, mod kasetleri, dört kasa, isteğe bağlı tuş sesleri ve işaretli dalga formu kullanılabilir. | ../dist/studio-instruments.js |
 | IS-032 | P2 | Tamamlandı | Pitchy ve fft.js ile şüpheli oktavları doğrula | İki örnekleme hızında 96 sentetik sinyal ve 24 saf üst nota kontrolü geçer. | ../test/pitch.test.js |
+| IS-033 | P2 | Tamamlandı | Canlı ses analizini ve akort yanıtını hızlandır | 96/96 doğruluğu koruyarak ortanca analiz süresi en az %20 azalır. JS yedeği ve kesin rapor doğrulanır. | ../scripts/bench-pitch.mjs |

@@ -1,4 +1,4 @@
-import { detectPitch } from "./pitch.js";
+import { detectPitch, reliablePreview } from "./pitch.js";
 import { GuitarInput, measureInput } from "./guitar-input.js";
 
 export class LiveTuner {
@@ -30,16 +30,53 @@ export class LiveTuner {
       const analyser = this.input.analyser;
       analyser.fftSize = 8192;
       const samples = new Float32Array(analyser.fftSize);
-      this.timer = setInterval(() => {
-        if (generation !== this.generation) return;
-        analyser.getFloatTimeDomainData(samples);
-        this.onPitch(
-          options?.threshold &&
-            measureInput(samples).db < 20 * Math.log10(options.threshold)
-            ? null
-            : detectPitch(samples, this.context.sampleRate),
+      const rate = this.context.sampleRate;
+      let first = true,
+        busy = false,
+        preview = false;
+      const deliver = (pitch) => {
+        busy = false;
+        if (generation === this.generation)
+          this.onPitch(preview ? reliablePreview(pitch) : pitch);
+      };
+      try {
+        const worker = new Worker(
+          new URL("./tuner-worker.js", import.meta.url),
+          { type: "module" },
         );
-      }, 120);
+        this.worker = worker;
+        worker.onmessage = ({ data }) => {
+          if (this.worker === worker) deliver(data);
+        };
+        worker.onerror = (event) => {
+          event.preventDefault();
+          if (this.worker === worker) {
+            worker.terminate();
+            this.worker = null;
+            busy = false;
+          }
+        };
+      } catch {
+        this.worker = null;
+      }
+      this.timer = setInterval(() => {
+        if (generation !== this.generation || busy) return;
+        analyser.getFloatTimeDomainData(samples);
+        preview = first;
+        first = false;
+        const windowSamples = preview
+          ? samples.subarray(-Math.round(rate * 0.04))
+          : samples;
+        if (
+          options?.threshold &&
+          measureInput(windowSamples).db < 20 * Math.log10(options.threshold)
+        )
+          return deliver(null);
+        if (this.worker) {
+          busy = true;
+          this.worker.postMessage({ samples: windowSamples, rate });
+        } else deliver(detectPitch(windowSamples, rate));
+      }, 60);
     } catch (error) {
       if (generation === this.generation) {
         this.stop();
@@ -51,6 +88,8 @@ export class LiveTuner {
     this.running = false;
     this.generation++;
     clearInterval(this.timer);
+    this.worker?.terminate();
+    this.worker = null;
     this.input.close();
     this.context = null;
   }
