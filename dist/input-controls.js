@@ -1,7 +1,9 @@
 import { GuitarInput, inputError } from "./guitar-input.js";
+
+import { collectCheck } from "./sound-check.js";
 import { setText } from "./preferences.js";
 
-export function initializeInputControls({ onStart, onStop }) {
+export function initializeInputControls({ onStart, onStop, onMeter }) {
   const find = (id) => document.querySelector(`#${id}`);
   const device = find("inputDevice");
   const channel = find("inputChannel");
@@ -9,6 +11,24 @@ export function initializeInputControls({ onStart, onStop }) {
   const refresh = find("inputRefresh");
   const meter = find("inputLevel");
   const levelText = find("inputLevelValue");
+  const noise = find("noiseCheck"),
+    latency = find("delayCheck"),
+    clear = find("resetCheck");
+  let profile = {},
+    check = null;
+  function summary() {
+    setText("#checkSummary", "Ortam {floor} · Gecikme {delay}", {
+      floor: profile.noise ? profile.noise.db + " dBFS" : "—",
+      delay: profile.delay == null ? "—" : profile.delay + " ms",
+    });
+  }
+  function reset() {
+    profile = {};
+    summary();
+    setText("#checkStatus", "");
+  }
+  clear.onclick = reset;
+  summary();
   let active = false;
   let blocked = false;
   let disposed = false;
@@ -28,6 +48,7 @@ export function initializeInputControls({ onStart, onStop }) {
     channel: channel.value,
   });
   function setLevel(level) {
+    onMeter?.(level);
     const db = Math.min(0, level?.db ?? -72);
     meter.style.setProperty("--input-level", `${((db + 72) / 72) * 100}%`);
     meter.setAttribute("aria-valuenow", String(Math.round(db)));
@@ -58,9 +79,13 @@ export function initializeInputControls({ onStart, onStop }) {
   function sync() {
     device.disabled = channel.disabled = blocked || active;
     refresh.disabled = blocked || active;
+    noise.disabled = latency.disabled = clear.disabled = blocked || active;
     toggle.disabled = blocked && !active;
     toggle.setAttribute("aria-pressed", String(active));
-    setText(toggle, active ? "Giriş testini durdur" : "Girişi test et");
+    setText(
+      toggle,
+      check ? "İptal et" : active ? "Giriş testini durdur" : "Girişi test et",
+    );
   }
   function showConnection(info) {
     if (!info) return;
@@ -86,6 +111,11 @@ export function initializeInputControls({ onStart, onStop }) {
   });
   function stop() {
     const wasActive = active;
+    if (check) {
+      check.abort();
+      check = null;
+      setText("#checkStatus", "Ölçüm iptal edildi.");
+    }
     active = false;
     preview.close();
     if (wasActive) {
@@ -138,6 +168,7 @@ export function initializeInputControls({ onStart, onStop }) {
   }
   for (const element of [device, channel])
     element.addEventListener("change", () => {
+      reset();
       if (element === device) delete device.dataset.saved;
       try {
         localStorage.setItem("ritim-audio-input-v1", JSON.stringify(options()));
@@ -149,6 +180,50 @@ export function initializeInputControls({ onStart, onStop }) {
       setText("#inputStatus", "Seçimi doğrulamak için girişi test et.");
       setLevel(null);
     });
+  async function runCheck(isDelay) {
+    if (blocked || active || disposed) return;
+    const controller = new AbortController();
+    check = controller;
+    delete profile[isDelay ? "delay" : "noise"];
+    summary();
+    active = true;
+    onStart();
+    sync();
+    setText(
+      "#checkStatus",
+      isDelay
+        ? "Üç kısa test sesi bekleniyor…"
+        : "Sessiz kal. Ortam ölçülüyor…",
+    );
+    let message;
+    try {
+      const info = await preview.open(options());
+      if (!info || check !== controller) return;
+      showConnection(info);
+      const result = await collectCheck(preview, isDelay, controller.signal);
+      if (check !== controller) return;
+      if (result == null)
+        message = isDelay
+          ? "Üç tutarlı dönüş alınamadı. Hoparlör ve mikrofonu kontrol et."
+          : "Ortam çok gürültülü, değişken veya giriş sessiz. Tekrar dene.";
+      else {
+        profile[isDelay ? "delay" : "noise"] = result;
+        summary();
+        message = "Ölçüm uygulandı.";
+      }
+    } catch (error) {
+      message = inputError(error);
+    } finally {
+      if (check === controller) {
+        check = null;
+        stop();
+        setText("#inputStatus", "");
+        setText("#checkStatus", message);
+      }
+    }
+  }
+  noise.onclick = () => runCheck(false);
+  latency.onclick = () => runCheck(true);
   toggle.addEventListener("click", async () => {
     if (active) {
       stop();
@@ -176,6 +251,8 @@ export function initializeInputControls({ onStart, onStop }) {
     void listDevices();
   });
   const deviceChange = () => {
+    if (check) stop();
+    reset();
     void listDevices();
   };
   navigator.mediaDevices?.addEventListener?.("devicechange", deviceChange);
@@ -184,6 +261,7 @@ export function initializeInputControls({ onStart, onStop }) {
   void listDevices();
   return {
     options,
+    profile: () => profile,
     setLevel,
     showConnection,
     stop,

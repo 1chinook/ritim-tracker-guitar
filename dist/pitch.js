@@ -1,3 +1,5 @@
+import { PitchDetector } from "./vendor/pitchy/index.js";
+
 // Standart gitar akordu: en kalın telden en ince tele, A4 = 440 Hz.
 export const guitarStrings = [
   { number: 6, note: "E2", midi: 40 },
@@ -50,6 +52,27 @@ export function describePitch(frequency, selectedMidi = null) {
   };
 }
 
+// Baskın ikinci harmonik YIN'in ilk çukurunu yarım periyoda taşıyabilir.
+// Daha güçlü bir çift periyot varsa bağımsız McLeod ölçümüyle doğrula.
+let detector;
+function checkOctave(samples, rate, frequency, difference, center) {
+  const period = Math.round((2 * rate) / frequency);
+  if (period >= difference.length || difference[period] + 0.025 >= center)
+    return null;
+  if (detector?.inputLength !== samples.length) {
+    detector = PitchDetector.forFloat32Array(samples.length);
+    detector.clarityThreshold = 0.98;
+  }
+  const [fundamental, clarity] = detector.findPitch(samples, rate);
+  if (
+    fundamental >= 65 &&
+    clarity >= 0.92 &&
+    Math.abs(1200 * Math.log2((2 * fundamental) / frequency)) < 35
+  )
+    return { frequency: fundamental, confidence: 1 - difference[period] };
+  return null;
+}
+
 // YIN: periyodun fark fonksiyonunu kümülatif ortalamayla normalize ederiz.
 // İlk güvenilir çukur temel periyodu seçer; parabolik ara değer hassasiyeti artırır.
 export function detectPitch(input, sampleRate) {
@@ -98,7 +121,12 @@ export function detectPitch(input, sampleRate) {
     const offset = curvature === 0 ? 0 : (left - right) / (2 * curvature);
     const frequency = rate / (lag + Math.max(-1, Math.min(1, offset)));
     if (frequency < 65 || frequency > 1200) return null;
-    return { frequency, confidence: 1 - center };
+    return (
+      checkOctave(samples, rate, frequency, difference, center) ?? {
+        frequency,
+        confidence: 1 - center,
+      }
+    );
   }
   return null;
 }

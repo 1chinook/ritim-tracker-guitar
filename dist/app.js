@@ -8,6 +8,7 @@ import { parseScore } from "./score-document.js";
 import { ScoreImportClient } from "./score-import-client.js";
 import { loadScoreDraft } from "./score-storage.js";
 import {
+  maximumSessionSeconds,
   createReference,
   createWarmup,
   fretPositions,
@@ -19,11 +20,19 @@ import { createCalibration } from "./calibration.js";
 import { createCalibrationView } from "./calibration-view.js";
 import { createPitchLearning } from "./pitch-learning.js";
 import { createRecordingPlayer } from "./recording-player.js";
+import { createPracticeView } from "./practice-view.js";
 
+import { alignReference } from "./sound-check.js";
+import {
+  initializeStudio,
+  showWaveform,
+  displayLevel,
+} from "./studio-instruments.js";
 initializePreferences();
 const find = (id) => document.getElementById(id);
 const record = find("recordBtn");
 const player = createRecordingPlayer(find("reportPlayback"));
+initializeStudio();
 const learning = createPitchLearning();
 const calibration = createCalibrationView(player, learning);
 const canvas = find("liveCanvas");
@@ -35,6 +44,7 @@ const countIn = find("countIn");
 const metronome = new Metronome();
 const importer = new ScoreImportClient();
 const coach = createCoachView();
+const practiceView = createPracticeView();
 let state = "idle";
 let session = null;
 let loadedReference = null;
@@ -84,6 +94,9 @@ function sync() {
         ? "İptal et"
         : "Seansı başlat",
   );
+  document
+    .querySelectorAll("[data-mode]")
+    .forEach((button) => (button.disabled = busy));
   record.dataset.recording = String(state === "recording");
   document.querySelector(".studio-layout").dataset.state = state;
 }
@@ -108,6 +121,14 @@ function referenceForMode() {
 }
 
 function updateDeck() {
+  document.querySelector(".studio-layout").dataset.tape = mode.value;
+  document.querySelectorAll("[data-mode]").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.mode === mode.value),
+    );
+    button.disabled = mode.disabled;
+  });
   find("tapeMode").textContent = mode.selectedOptions[0].textContent;
   find("tapeTempo").textContent = bpm.checkValidity()
     ? bpm.value + " BPM"
@@ -209,12 +230,11 @@ function renderLive(report, reference = session?.reference, finished = false) {
   const rhythm = report?.rhythm;
   const current = report?.latest;
   const detected = current?.midi != null;
-  find("liveBpm").textContent = rhythm
-    ? Math.round(rhythm.estimatedBpm) + " BPM"
+  find("pitchTrust").textContent = current
+    ? Math.round(current.confidence * 100) + "%"
     : "—";
-  find("liveConsistency").textContent = rhythm
-    ? rhythm.consistencyScore + " / 100"
-    : "—";
+  find("liveBpm").textContent = rhythm ? Math.round(rhythm.estimatedBpm) : "—";
+  find("liveConsistency").textContent = rhythm ? rhythm.consistencyScore : "—";
   find("liveNote").textContent = detected ? noteName(current.midi) : "—";
   const positions = detected
     ? fretPositions(current.midi, reference?.tuning)
@@ -244,12 +264,16 @@ function renderLive(report, reference = session?.reference, finished = false) {
     );
   }
   find("songLive").hidden = !reference;
-  if (!reference) return;
+  if (!reference) {
+    practiceView.render(report);
+    return;
+  }
   const elapsed = report?.duration ?? 0;
   const targetIndex = reference.notes.findIndex(
     (note) => elapsed <= note.time + note.tolerance,
   );
   const target = !finished && reference.notes[targetIndex];
+  practiceView.render(report, reference, target);
   if (target) {
     setText("#songTarget", "Sıradaki · {note} · {position} · {time} sn", {
       note: noteName(target.midi),
@@ -298,6 +322,7 @@ function resetLive() {
 }
 
 function showSession(report, blob, filename, tuning) {
+  const screenClosed = practiceView.complete(report);
   if (blob.size) player.setSource(blob, filename, report.duration);
   else player.clear();
   calibration.setLatest(
@@ -305,7 +330,8 @@ function showSession(report, blob, filename, tuning) {
     blob,
   );
   coach.show(report);
-  find("reportHeading").focus();
+  showWaveform(report);
+  Promise.resolve(screenClosed).then(() => find("reportHeading").focus());
 }
 
 function pausePlayback() {
@@ -375,6 +401,7 @@ const recorder = new GuitarRecorder({
 });
 
 const inputControls = initializeInputControls({
+  onMeter: displayLevel,
   onStart() {
     pausePlayback();
     stopMetronome();
@@ -386,7 +413,10 @@ const inputControls = initializeInputControls({
 });
 
 const tuner = initializeTuner({
-  getInputOptions: () => inputControls.options(),
+  getInputOptions: () => ({
+    ...inputControls.options(),
+    threshold: inputControls.profile().noise?.threshold,
+  }),
   onLevel: (level) => inputControls.setLevel(level),
   onInputReady: (info) => inputControls.showConnection(info),
   onStart() {
@@ -445,6 +475,12 @@ record.addEventListener("click", async () => {
     const reference = referenceForMode();
     if (mode.value === "song" && !reference)
       throw new AnalysisError("Önce bir referans bölümü seç.");
+    const profile = inputControls.profile();
+    const aligned = alignReference(reference, profile.delay);
+    if (aligned && aligned.duration + 0.2 > maximumSessionSeconds)
+      throw new AnalysisError(
+        "Parça bu tempoda çok uzun. Daha kısa bir bölüm seç.",
+      );
     setState("preparing");
     showMessage();
     pausePlayback();
@@ -454,10 +490,11 @@ record.addEventListener("click", async () => {
     if (!info || attempt !== recordAttempt) return;
     inputControls.showConnection(info);
     session = new PracticeSession(info.sampleRate, {
+      threshold: profile.noise?.threshold,
       predictPitch: learning.forSession(reference?.tuning),
       bpm: target,
       density: Number(density.value),
-      reference,
+      reference: aligned,
     });
     lastRender = -Infinity;
     prepareReferenceStrip(reference);

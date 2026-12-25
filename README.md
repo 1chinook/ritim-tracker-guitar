@@ -8,12 +8,33 @@ Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştı
 
 ## Çalışma seansı
 
+**Tam ekran** canlı göstergeleri büyütür. Esc veya **Ekranı küçült** ile dön. Tarayıcı tam ekranı desteklemiyorsa çalışma alanı sekmeyi kaplar. Mobilde **Çalışma ayarları** başlığı ayarları açıp kapatır.
+
+**Vuruş çizgisi** üzerinde çizgiler hedef zamanları, turuncu noktalar çaldığın vuruşları gösterir. Son vuruşun en yakın hedefe uzaklığı milisaniye cinsindendir. Serbest ritimde ilk vuruşun, hedef tempo ve nota yoğunluğu başlangıç çizelgesini belirler. Referanslı çalışmada parçanın nota başlangıçları kullanılır.
+
+**Gitar klavyesi** üzerinde bir perde seç veya ok tuşlarıyla dolaş. Yeşil alanlar duyulan notanın olası konumlarını, turuncu çerçeve sıradaki hedefi, alt çizgi seçimini gösterir. 0 açık teldir.
+
+**Geçmiş** vuruş içeren son 30 seansın ve dosya analizinin sayısal özetlerini bu tarayıcıda saklar. Grafikte en yeni sonuç sağdadır. Çizgi ölçümün hesaplanamadığını gösterir. **Seans ayrıntıları** altında özetleri silebilirsin. Bu işlem haftalık planı ve nota kalibrasyonunu etkilemez.
+
 - **Serbest ritim** için hedef BPM’yi ve vuruş başına nota sayısını seç. Eşit aralıklarla en az beş nota çal. Puan, tempo hedeften farklı olsa bile vuruş aralıklarının ne kadar düzenli olduğunu gösterir.
 - **Tek tel ısınması** sekiz notalık bir egzersizdir. Sıradaki hedef nota, tel ve perde ekranda ilerler.
 - **Parça çalışması** için Guitar Pro, MusicXML veya Ritim İzi JSON dosyanı seç. Guitar Pro ve MusicXML için gitar partisini ve ölçü aralığını seçip **Bölümü kullan** düğmesine bas. Varsa önceki yerel taslak da referans olarak açılabilir. Dört vuruşluk sayım bittikten sonra ilk vuruşa gir ve referanstaki susları say. Referans bölümünün sonunda seans otomatik biter. Daha erken bitirirsen çalınmamış referans notaları eksik sayılır.
 - **Koç raporu** tahmini tempoyu, aralık dalgalanmasını ve algılanan vuruşları gösterir. Referanslı seanslarda doğru, farklı, belirsiz, eksik ve fazla notaları ve yaklaşık erken/geç girişleri ayrıca gösterir. Hataların zamanını ve referans konumlarını raporda açabilirsin. Haftalık planda 1., 3. ve 5. gün için ölçümlere göre üç egzersiz önerilir. Tamamladığın günleri işaretleyebilirsin.
 
 **Ses girişi ve akort** bölümünden cihazı ve kanalı seç, seviyeyi kontrol et ve gitarını akort et. Kayıt süresi en fazla üç dakikadır. Kayıt bittiğinde dinleyebilir ve indirebilirsin. **Mevcut ses kaydını analiz et** bölümünde 3 saniye–3 dakika arası ve en fazla 30 MB bir kaydı serbest ritim ölçümüne alabilirsin. Ses ve referans dosyaları tarayıcıda işlenir. Son haftalık plan ve işaretli günler tarayıcıda saklanır. Ses kaydını saklamak için indir.
+
+## Stüdyo ve ses kontrolü · v0.3 / v0.4
+
+- Giriş panelinde cihaz ve kanalı seç. Telleri susturup **Ortamı ölç** ile yaklaşık iki saniye bekle. Geçerli ölçüm akort ve kayıt için algılama eşiğini ayarlar.
+- **Gecikmeyi ölç** hoparlörden üç kısa test sesi verir. Mikrofonun duyduğu toplam gidiş dönüş süresini referansla karşılaştırmada kullanır. Kayıt dosyası değişmez. Kulaklıkta veya doğrudan gitar girişinde dönüş duyulmayabilir. Tutarlı dönüş yoksa düzeltme uygulanmaz.
+- Yeniden ölçmek ilgili değeri temizler. **Sıfırla**, cihaz veya kanal değişimi ve sayfa yenileme iki ölçümü de siler. Ses çıkışını değiştirirsen yeniden ölç.
+- VU kadranı giriş seviyesini, 14 bantlı ekran frekans dağılımını gösterir. Nota güveni sesin ne kadar düzenli tekrarlandığına dayalı bir göstergedir. Doğru çalma olasılığı değildir.
+- Kasetlerden çalışma modunu seç. **Stüdyo görünümü** altında klasik kasa ile 70’ler, 80’ler ve 90’lar seçenekleri bulunur. Mekanik tuş sesleri başlangıçta kapalıdır. Kasa ve ses tercihleri bu tarayıcıda saklanır.
+- Raporda dalga formuna dokunarak veya odaklayıp ok tuşlarıyla kayıtta gez. Turuncu çizgiler referanslı seansta nota ve zamanlama sorunlarını, serbest çalışmada belirsiz notaları işaretler.
+
+### Gerçek gitarla kabul · IS-020
+
+Mikrofon ve ses kartıyla ayrı ayrı giriş seviyesini ve sessizlikte yanlış algılamayı kontrol et. Akort cihazında açık telleri, ardından bilinen tempoda tek sesli bir pasajı dene. Canlı nota ve tempo ile raporu karşılaştır. Kaydı dinle, indir ve dosya analizinde yeniden aç. Cihaz, kanal, örnekleme hızı, kalibrasyon ve sapmaları kaydet. Sentetik kontroller bu kabulü kapsamıyor.
 
 ## Nota kalibrasyonu
 
@@ -26,6 +47,10 @@ Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştı
 Tarayıcı en son 4.096 örneği saklar. Bir düzeltmeyi kaldırarak örneğini geri alabilirsin. **Öğrenilen notaları sıfırla** ile bu tarayıcıdaki örnekleri temizleyebilirsin. Güncel bir dosyayı yeniden açmak o dosyadaki düzeltmeleri tekrar öğretir.
 
 ## Ölçüm sınırları
+
+Akort ve tek sesli nota analizinde YIN ilk frekans adayını bulur. İkinci harmonik baskınsa ve iki kat uzun periyot daha iyi eşleşiyorsa [Pitchy 4.1.0](https://github.com/ianprime0509/pitchy) McLeod yöntemiyle oktavı kontrol eder. Yalnızca net ve bir oktav aşağıdaki ölçümler düzeltme için kabul edilir. Akor ayrıştırma yapılmaz.
+
+Pitchy ve [fft.js 4.0.4](https://github.com/indutny/fft.js) tarayıcıda yerel olarak çalışır. MIT lisansları `dist/vendor/pitchy/LICENSE.txt` içinde. Paket kilidinden tarayıcı modüllerini yeniden üretmek için `npm ci` ardından `npm run vendor:pitchy` çalıştır.
 
 Temiz ve ayrı vurulmuş tek gitar notaları kullan. Akorlar, arka plan müziği, yoğun efektler ve çok yakın vuruşlar ölçümü bozabilir. Referans karşılaştırması yaklaşık 65–1.200 Hz arasındaki tek sesli notaları ve en az 120 ms aralığı destekler. Parça tanıma, akor/teknik doğrulama ve eş sesli tel-perde konumlarının ayrıştırılması desteklenmez. Arayüz duyulan notanın olası konumlarını, referans varsa beklenen konumu gösterir. Parça temposu eşleşen en az dört vuruştan hesaplanır. Erken veya geç etiketi için eşleşen vuruş yaklaşık 55 ms’den fazla sapmalıdır.
 

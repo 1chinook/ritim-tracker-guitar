@@ -103,13 +103,20 @@ export class GuitarInput {
           this.onEnded();
         };
       const samples = new Float32Array(2048);
+      const spectrum = new Uint8Array(1024);
       let clipUntil = 0;
       this.timer = setInterval(() => {
         if (generation !== this.generation) return;
         this.analyser.getFloatTimeDomainData(samples);
         const level = measureInput(samples);
         if (level.peak >= 0.98) clipUntil = performance.now() + 1000;
-        this.onLevel({ ...level, clipped: performance.now() < clipUntil });
+        this.analyser.getByteFrequencyData?.(spectrum);
+        this.onLevel({
+          ...level,
+          spectrum,
+          binHz: context.sampleRate / this.analyser.fftSize,
+          clipped: performance.now() < clipUntil,
+        });
       }, 80);
       return {
         label: track.label,

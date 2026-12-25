@@ -2,6 +2,9 @@
 
 | Kimlik | Tür | Öncelik | Durum | Bulgu | Kapanış ölçütü | Kaynak |
 | --- | --- | --- | --- | --- | --- | --- |
-| BUG-001 | Canlı ölçüm | P2 | Doğrulanacak | Chrome sentetik girişinde aynı sekiz notalık örnek için 7 ve 6 doğru eşleşme gözlendi. | Ses giriş zamanlamasını ve belirsiz vuruşları tekrarlı deneylerle incele. | ../dist/practice-session.js |
+| BUG-001 | Canlı ölçüm | P2 | Kapatıldı | Chrome sentetik girişinde aynı sekiz notalık örnek için 7 ve 6 doğru eşleşme gözlendi. | Pena gürültülü sentetik örnekte başlangıç kaymasıyla 4–7/8 gözlendi. IS-028 sonrası 24 Chrome denemesinde 8/8. Özgün kayıt ve gerçek donanım kapsam dışı kaldı. | ../dist/practice-session.js |
 | BUG-002 | Araç geçişi | P2 | Kapatıldı | Araç değişince durmuş giriş testi açık görünüyordu. | Chrome’da girişten analize geçince düğmenin ve mesajın durduğunu doğrula. | ../dist/input-controls.js |
 | BUG-003 | Oynatma | P2 | Kapatıldı | Kalibrasyonda dinlenen son seans panel kapanınca sürüyordu. | Chrome’da panel kapatıldığında rapor sesinin durakladığını doğrula. | ../dist/app.js |
+| BUG-004 | Tam ekran | P2 | Kapatıldı | Seans bitince odak kayıt düğmesinde kalıyor ve tam ekran etiketi dil değişimini izlemiyordu. | Seans sonunda rapor odağını ve çıkış sonrası İngilizce ve Türkçe etiketleri doğrula. | ../dist/practice-view.js |
+| BUG-005 | Stüdyo | P2 | Kapatıldı | Stüdyo oynatıcı oluşturulmadan başlatıldığında sayfa açılışı kesiliyordu. | Chrome açılışında hata olmadığını ve kayıt sonrasında dalga formu üzerinden oynatıcıya erişildiğini doğrula. | ../dist/app.js |
+| BUG-006 | Nota ölçümü | P2 | Kapatıldı | Baskın ikinci harmonikte YIN yarım periyodu seçerek üst oktavı bildiriyordu. | 44,1 ve 48 kHz sentetik girişlerde Pitchy ile 96/96 doğru sonuç ve Chrome A2 doğrulandı. | ../dist/pitch.js |

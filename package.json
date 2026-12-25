@@ -1,6 +1,6 @@
 {
   "name": "ritim-tracker-guitar",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,12 +9,14 @@
     "format": "prettier --write dist scripts test README.md package.json",
     "format:check": "prettier --check dist scripts test README.md package.json",
     "smoke:ui": "node scripts/ui-smoke.mjs",
+    "vendor:pitchy": "node scripts/vendor-pitchy.mjs",
     "vendor:alphatab": "node scripts/vendor-alphatab.mjs"
   },
   "devDependencies": {
     "prettier": "3.6.2"
   },
   "dependencies": {
-    "@coderline/alphatab": "1.9.0"
+    "@coderline/alphatab": "1.9.0",
+    "pitchy": "4.1.0"
   }
 }

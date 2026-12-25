@@ -16,6 +16,8 @@
     <link rel="stylesheet" href="tuner.css" />
     <link rel="stylesheet" href="studio.css" />
     <link rel="stylesheet" href="deck.css" />
+    <link rel="stylesheet" href="practice-view.css" />
+    <link rel="stylesheet" href="instruments.css" />
   </head>
   <body>
     <header class="topbar">
@@ -29,6 +31,7 @@
         <a href="#tools">Araçlar</a>
         <a id="reportLink" href="#rapor" hidden>Koç raporu</a>
         <a id="planLink" href="#plan" hidden>Haftalık plan</a>
+        <a href="#history">Geçmiş</a>
       </nav>
       <div class="header-actions">
         <label class="preference-control"
@@ -54,44 +57,68 @@
           <div class="live-board">
             <div class="board-heading">
               <h2><i class="indicator" aria-hidden="true"></i>Canlı ölçüm</h2>
+              <button type="button" id="expandBoard" aria-pressed="false">
+                Tam ekran
+              </button>
               <span id="timer" aria-label="Kayıt süresi">00:00</span>
             </div>
-            <div class="tape-well" aria-hidden="true">
-              <div class="cassette">
-                <i class="screw"></i><i class="screw"></i><i class="screw"></i
-                ><i class="screw"></i>
-                <div class="tape-label">
-                  <div class="tape-title">
-                    <b>A</b><span id="tapeMode"></span><i></i>
-                  </div>
-                  <div class="tape-stripe">
-                    <div class="spool-bay">
-                      <div class="reel"></div>
-                      <div class="window"><i></i></div>
-                      <div class="reel"></div>
+            <div class="console-bay">
+              <div class="tape-well" aria-hidden="true">
+                <div class="cassette">
+                  <i class="screw"></i><i class="screw"></i><i class="screw"></i
+                  ><i class="screw"></i>
+                  <div class="tape-label">
+                    <div class="tape-title">
+                      <b>A</b><span id="tapeMode"></span><i></i>
+                    </div>
+                    <div class="tape-stripe">
+                      <div class="spool-bay">
+                        <div class="reel"></div>
+                        <div class="window"><i></i></div>
+                        <div class="reel"></div>
+                      </div>
+                    </div>
+                    <div class="tape-footer">
+                      <strong>Ritim İzi</strong><span id="tapeTempo"></span>
                     </div>
                   </div>
-                  <div class="tape-footer">
-                    <strong>Ritim İzi</strong><span id="tapeTempo"></span>
-                  </div>
+                  <div class="tape-base"><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="tape-base"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="monitor-stack" aria-hidden="true">
+                <div id="vuFace"></div>
+                <div class="spectrum">
+                  <div id="bands"></div>
+                  <small>80　 320　 1k　 4k</small>
+                </div>
               </div>
             </div>
             <dl class="live-metrics">
               <div>
-                <dt>Tahmini tempo</dt>
+                <dt>Tempo · BPM</dt>
                 <dd id="liveBpm">—</dd>
               </div>
               <div>
-                <dt>Ritim tutarlılığı</dt>
+                <dt>Tutarlılık · %</dt>
                 <dd id="liveConsistency">—</dd>
               </div>
               <div>
-                <dt>Son duyulan nota</dt>
+                <dt>Son nota</dt>
                 <dd id="liveNote">—</dd>
               </div>
             </dl>
+            <div class="trust">
+              <span>Nota güveni</span> <b id="pitchTrust">—</b>
+            </div>
+            <div class="pulse-display">
+              <div class="pulse-label">
+                <span>Vuruş çizgisi</span><span id="pulseOffset"></span>
+              </div>
+              <div id="pulseTrack" aria-hidden="true"></div>
+              <p class="sr-only">
+                Çizgiler hedefleri, noktalar çaldığın vuruşları gösterir.
+              </p>
+            </div>
             <canvas
               id="liveCanvas"
               width="900"
@@ -118,109 +145,157 @@
                 aria-label="Referans notaları"
               ></ol>
             </div>
+            <details id="neck">
+              <summary>Gitar klavyesi</summary>
+              <p id="neckGuide">Bir perde seç veya ok tuşlarını kullan.</p>
+              <div
+                id="frets"
+                role="group"
+                aria-label="Gitar klavyesi"
+                aria-describedby="neckGuide"
+              ></div>
+              <output id="selectedFret"></output>
+              <p class="neck-key">
+                <span>Duyulan</span><span>Hedef</span><span>Seçilen</span>
+              </p>
+            </details>
           </div>
           <aside class="studio-controls" aria-labelledby="settingsHeading">
             <h2 id="settingsHeading">Çalışma ayarları</h2>
-            <label
-              >Çalışma türü
-              <select id="practiceMode">
-                <option value="free">Serbest ritim</option>
-                <option value="warmup">Tek tel ısınması</option>
-                <option value="song">Parça çalışması</option>
-              </select>
-            </label>
-            <div id="referenceInputs" hidden>
+            <button
+              type="button"
+              id="settingsToggle"
+              aria-expanded="true"
+              aria-controls="settingsBody"
+            >
+              Çalışma ayarları
+            </button>
+            <div id="settingsBody">
               <label
-                >Referans dosyası
-                <input
-                  id="referenceFile"
-                  type="file"
-                  accept=".gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.xml,.mxl,.json"
-                />
+                >Çalışma türü
+                <select id="practiceMode">
+                  <option value="free">Serbest ritim</option>
+                  <option value="warmup">Tek tel ısınması</option>
+                  <option value="song">Parça çalışması</option>
+                </select>
               </label>
-              <p class="help">
-                Guitar Pro, MusicXML veya eski Ritim İzi JSON dosyası seç.
-              </p>
-              <button id="oldDraft" class="ghost" type="button" hidden>
-                Eski taslağı referans al
-              </button>
-              <div id="referenceParts" hidden>
-                <label>Gitar partisi<select id="referencePart"></select></label>
-                <div class="pair">
-                  <label
-                    >İlk ölçü<input
-                      id="referenceFirst"
-                      type="number"
-                      min="1"
-                      value="1"
-                  /></label>
-                  <label
-                    >Son ölçü<input
-                      id="referenceLast"
-                      type="number"
-                      min="1"
-                      value="1"
-                  /></label>
-                </div>
-                <button id="referenceApply" class="ghost" type="button">
-                  Bölümü kullan
-                </button>
+              <div class="shelf" role="group" aria-label="Kaset koleksiyonu">
+                <button data-mode="free"><i></i><span>Ritim</span></button
+                ><button data-mode="warmup"><i></i><span>Isınma</span></button
+                ><button data-mode="song"><i></i><span>Parça</span></button>
               </div>
-              <p id="referenceStatus" class="help" role="status"></p>
-            </div>
-            <div class="tempo-module">
-              <div class="dial">
-                <div class="dial-face" aria-hidden="true"></div>
-                <input
-                  id="tempoDial"
-                  type="range"
-                  min="30"
-                  max="240"
-                  value="80"
-                  aria-label="Hedef BPM"
-                />
-              </div>
-              <div class="tempo-readout">
-                <label for="bpmInput">Hedef BPM</label>
-                <div class="tempo-stepper">
-                  <button
-                    type="button"
-                    id="tempoDown"
-                    aria-label="Tempoyu azalt"
-                  >
-                    −
-                  </button>
+              <div id="referenceInputs" hidden>
+                <label
+                  >Referans dosyası
                   <input
-                    id="bpmInput"
-                    type="number"
+                    id="referenceFile"
+                    type="file"
+                    accept=".gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.xml,.mxl,.json"
+                  />
+                </label>
+                <p class="help">
+                  Guitar Pro, MusicXML veya eski Ritim İzi JSON dosyası seç.
+                </p>
+                <button id="oldDraft" class="ghost" type="button" hidden>
+                  Eski taslağı referans al
+                </button>
+                <div id="referenceParts" hidden>
+                  <label
+                    >Gitar partisi<select id="referencePart"></select
+                  ></label>
+                  <div class="pair">
+                    <label
+                      >İlk ölçü<input
+                        id="referenceFirst"
+                        type="number"
+                        min="1"
+                        value="1"
+                    /></label>
+                    <label
+                      >Son ölçü<input
+                        id="referenceLast"
+                        type="number"
+                        min="1"
+                        value="1"
+                    /></label>
+                  </div>
+                  <button id="referenceApply" class="ghost" type="button">
+                    Bölümü kullan
+                  </button>
+                </div>
+                <p id="referenceStatus" class="help" role="status"></p>
+              </div>
+              <div class="tempo-module">
+                <div class="dial">
+                  <div class="dial-face" aria-hidden="true"></div>
+                  <input
+                    id="tempoDial"
+                    type="range"
                     min="30"
                     max="240"
                     value="80"
-                    required
+                    aria-label="Hedef BPM"
                   />
-                  <button type="button" id="tempoUp" aria-label="Tempoyu artır">
-                    +
-                  </button>
+                </div>
+                <div class="tempo-readout">
+                  <label for="bpmInput">Hedef BPM</label>
+                  <div class="tempo-stepper">
+                    <button
+                      type="button"
+                      id="tempoDown"
+                      aria-label="Tempoyu azalt"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="bpmInput"
+                      type="number"
+                      min="30"
+                      max="240"
+                      value="80"
+                      required
+                    />
+                    <button
+                      type="button"
+                      id="tempoUp"
+                      aria-label="Tempoyu artır"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
+              <div class="beat-settings">
+                <label id="densityLabel"
+                  >Vuruş başına nota
+                  <select id="noteDensity">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="4">4</option>
+                  </select>
+                </label>
+                <label class="check"
+                  ><input type="checkbox" id="countIn" checked /> Dört vuruş
+                  geri say</label
+                >
+              </div>
+              <details class="finish">
+                <summary>Stüdyo görünümü</summary>
+                <label
+                  >Kasa<select id="finish">
+                    <option value="classic">Klasik</option>
+                    <option value="wood">70’ler · Ceviz</option>
+                    <option value="black">80’ler · Siyah</option>
+                    <option value="silver">90’lar · Gümüş</option>
+                  </select></label
+                ><label class="check"
+                  ><input id="clicks" type="checkbox" /> Mekanik tuş sesi</label
+                >
+              </details>
+              <p id="modeHint" class="help">
+                Tempo ölçümü için eşit aralıklarla en az beş nota çal.
+              </p>
             </div>
-            <div class="beat-settings">
-              <label id="densityLabel"
-                >Vuruş başına nota
-                <select id="noteDensity">
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="4">4</option>
-                </select>
-              </label>
-              <label class="check"
-                ><input type="checkbox" id="countIn" checked /> Dört vuruş geri
-                say</label
-              >
-            </div>
-            <p id="modeHint" class="help">
-              Tempo ölçümü için eşit aralıklarla en az beş nota çal.
-            </p>
           </aside>
           <div class="transport">
             <div class="record-actions">
@@ -326,6 +401,20 @@
               </p>
               <p id="inputConnection" class="help"></p>
               <p id="inputProcessing" class="help"></p>
+              <div class="sound-check">
+                <h3>Giriş kalibrasyonu</h3>
+                <p class="help">
+                  Ortam için iki saniye sessiz kal. Gecikme için hoparlörü düşük
+                  sesle aç. Mikrofon üç kısa sesi duymalı.
+                </p>
+                <div>
+                  <button class="ghost" id="noiseCheck">Ortamı ölç</button
+                  ><button class="ghost" id="delayCheck">Gecikmeyi ölç</button
+                  ><button class="ghost" id="resetCheck">Sıfırla</button>
+                </div>
+                <strong id="checkSummary"></strong>
+                <p class="help" id="checkStatus" role="status"></p>
+              </div>
               <p class="help">
                 Gitarın bağlı olduğu kanalı seç. Aynı seçim kayıt ve akort
                 cihazında kullanılır. Test sesi kaydedilmez ve hoparlöre
@@ -369,8 +458,8 @@
                 aria-valuenow="0"
                 data-tuning="waiting"
               >
-                <span class="tuner-center"></span
-                ><span class="tuner-needle"></span>
+                <div id="tuningFace"></div>
+                <i class="tuning-led"></i>
               </div>
               <div class="tuner-scale">
                 <span>−50 cent · pes</span><span>0</span
@@ -556,6 +645,27 @@
               <dd id="reportAttacks">—</dd>
             </div>
           </dl>
+          <p class="help" id="confidenceSummary"></p>
+          <div id="scope" hidden>
+            <div class="scope-box">
+              <canvas
+                id="envelope"
+                width="1600"
+                height="160"
+                aria-hidden="true"
+              ></canvas
+              ><input
+                id="waveSeek"
+                type="range"
+                min="0"
+                max="1"
+                step=".01"
+                value="0"
+                aria-label="Dalga formunda gezin"
+              />
+            </div>
+            <p id="scopeInfo" class="help"></p>
+          </div>
           <div id="reportPlayback"></div>
           <p id="songVerdict"></p>
           <p id="songTotals"></p>
@@ -579,6 +689,31 @@
         </div>
         <div id="weeklyPlan" hidden>
           <ol id="planDays"></ol>
+        </div>
+      </section>
+      <section
+        class="studio-section"
+        id="history"
+        aria-labelledby="historyTitle"
+      >
+        <h2 id="historyTitle">Seans geçmişi</h2>
+        <p id="historyNotice"></p>
+        <div id="historyData" hidden>
+          <label
+            >Gelişim grafiği
+            <select id="trendMetric">
+              <option value="score">Ritim tutarlılığı</option>
+              <option value="tempo">Tahmini tempo</option>
+            </select></label
+          >
+          <div id="trend"></div>
+          <details>
+            <summary>Seans ayrıntıları</summary>
+            <ol id="pastSessions"></ol>
+            <button type="button" class="ghost" id="clearSessions">
+              Geçmişi temizle
+            </button>
+          </details>
         </div>
       </section>
     </main>

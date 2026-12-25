@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Aşama | Canlı gitar koçu · yerel prototip |
-| Son doğrulama | 90/90 test, biçim ve diff kontrolü geçti. Chrome’da altı genişlikte araçlar, rapor ve haftalık föy doğrulandı. |
+| Aşama | Canlı gitar koçu v0.4.0 · yerel prototip |
+| Son doğrulama | 101/101 test, biçim ve Chrome kontrolleri geçti. Harmonik testinde 96/96 doğru frekans. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -22,5 +22,10 @@
 | 2026-12-22 | IS-026 ile çalışma ekranı retro kayıt cihazı olarak tasarlandı. Kaset, kayıt durumu, tempo kadranı ve mobil tuşlar eklendi. | 90/90 test, biçim ve diff kontrolü geçti. Chrome’da altı genişlik, açık/koyu görünüm, kadran sürükleme, izin reddi, sentetik kayıt, WAV, kalibrasyon ve JSON akışı kontrol edildi. | IS-020 ve BUG-001. |
 | 2026-12-23 | IS-027 ile üç kasetçalar tuşu, koşullu rapor ve işaretlenebilir haftalık föy tamamlandı. BUG-002 ve BUG-003 düzeltildi. | 90/90 test, biçim ve diff kontrolü. Chrome 320–1280 px, iki tema ve dil, klavye, geçersiz dosya, sentetik WAV ve kayıt, JSON indirme ve plan kalıcılığı doğrulandı. | IS-020 ve BUG-001. |
 | 2026-12-23 | Token optimizasyonu: `.rgignore` eklendi, `.agents/skills.json` düzeltildi ve ekran görüntüsüz metin tabanlı `npm run smoke:ui` betiği (`scripts/ui-smoke.mjs`) eklendi. | `npm test` 90/90, `npm run format:check` ve `npm run smoke:ui` (6 genişlik, iki tema/dil) geçti. | IS-020 ve BUG-001. |
+| 2026-12-24 | BUG-001 ve IS-028 kapsamında düşük güvenli ölçüm son 60 ms ile yeniden sınandı. | 92/92 test, biçim kontrolü, Chrome 44,1 ve 48 kHz sentetik girişte 20 çevrimdışı ve 4 gerçek zamanlı koşuda 8/8. | IS-020. Özgün kayıt olmadan eski sapmanın aynı nedenden kaynaklandığı kesinleşmedi. |
+| 2026-12-24 | IS-029 kapsamında retro çalışma ekranı, vuruş çizgisi, etkileşimli gitar klavyesi ve yerel geçmiş eklendi. BUG-004 düzeltildi. | 95/95 test, biçim kontrolü, Chrome’da altı genişlik ve simüle seans sonunda rapor odağı doğrulandı. | Gerçek gitarla IS-020. |
+| 2026-12-25 | IS-030 ve IS-031 ile ortam ve gecikme kalibrasyonu, nota güveni, analog göstergeler, kasetler, kasa seçenekleri, tuş sesleri ve etkileşimli kayıt raporu eklendi. BUG-005 düzeltildi. | 100/100 test, biçim ve Chrome kontrolleri geçti. 320 pikselde dört kasa, ölçüm iptali, 96 ms sentetik dönüş, A2 ve klavyeyle kayıt konumu sınandı. | Fiziksel girişlerle IS-020 bekliyor. |
+| 2026-12-25 | IS-032 ve BUG-006 için Pitchy ile fft.js yerel olarak eklendi. | 101/101 test, biçim, altı ekran genişliği ve Chrome sentetik A2 geçti. Seçili 96 sinyalde doğru sonuç 24’ten 96’ya, 15 tekrarın ortanca toplam süresi 38,34 ms’den 50,73 ms’ye çıktı. | IS-020. |
+| 2026-12-25 | v0.4.0 için 32 dosyanın GitHub gönderimi öncesi son incelemesi yapıldı. | 101/101 test, biçim, altı genişlikte Chrome ve Git fark kontrolü geçti. Pitchy dosyaları aynı içerikle yeniden üretildi. | IS-020. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

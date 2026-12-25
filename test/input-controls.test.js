@@ -35,6 +35,11 @@ test("Giriş seçimi saklanır, aygıt listesi geç gelse de korunur ve izin bek
     }
   }
   const ids = [
+    "noiseCheck",
+    "delayCheck",
+    "resetCheck",
+    "checkStatus",
+    "checkSummary",
     "inputDevice",
     "inputChannel",
     "inputTest",

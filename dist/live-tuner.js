@@ -1,5 +1,5 @@
 import { detectPitch } from "./pitch.js";
-import { GuitarInput } from "./guitar-input.js";
+import { GuitarInput, measureInput } from "./guitar-input.js";
 
 export class LiveTuner {
   running = false;
@@ -33,7 +33,12 @@ export class LiveTuner {
       this.timer = setInterval(() => {
         if (generation !== this.generation) return;
         analyser.getFloatTimeDomainData(samples);
-        this.onPitch(detectPitch(samples, this.context.sampleRate));
+        this.onPitch(
+          options?.threshold &&
+            measureInput(samples).db < 20 * Math.log10(options.threshold)
+            ? null
+            : detectPitch(samples, this.context.sampleRate),
+        );
       }, 120);
     } catch (error) {
       if (generation === this.generation) {

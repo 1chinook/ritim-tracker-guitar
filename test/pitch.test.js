@@ -60,6 +60,38 @@ test("Güçlü ikinci harmonikte temel E2 periyodunu korur", () => {
   assert.ok(Math.abs(1200 * Math.log2(result.frequency / frequency)) < 5);
 });
 
+test("Baskın ikinci harmonikte oktavı korur, saf üst notayı aşağı çekmez", () => {
+  for (const rate of [44100, 48000]) {
+    for (const length of [8192, Math.round(rate * 0.08)]) {
+      for (const { midi, note } of guitarStrings) {
+        const f = midiToFrequency(midi);
+        for (const amplitude of [0.15, 0.2, 0.25, 1]) {
+          const samples = Float32Array.from({ length }, (_, i) => {
+            const phase = (2 * Math.PI * f * i) / rate;
+            return (
+              0.2 *
+              (amplitude * Math.sin(phase) +
+                Math.sin(2 * phase) +
+                0.06 * Math.sin(3 * phase))
+            );
+          });
+          const pitch = detectPitch(samples, rate);
+          assert.ok(
+            pitch?.confidence >= 0.85 &&
+              Math.abs(1200 * Math.log2(pitch.frequency / f)) < 5,
+            [rate, length, note, amplitude, pitch?.frequency].join(" "),
+          );
+        }
+        const upper = detectPitch(
+          signal(2 * f, rate).subarray(0, length),
+          rate,
+        );
+        assert.equal(describePitch(upper.frequency).midi, midi + 12);
+      }
+    }
+  }
+});
+
 test("Manuel tel hedefini en yakın başka tele değiştirmez", () => {
   const result = describePitch(110, 40);
   assert.equal(result.note, "A2");

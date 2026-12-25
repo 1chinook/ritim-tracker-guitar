@@ -87,7 +87,11 @@ export function fretPositions(midi, tuning = standardTuning) {
 }
 
 export class PracticeSession {
-  constructor(sampleRate, { bpm, density, reference = null, predictPitch }) {
+  constructor(
+    sampleRate,
+    { bpm, density, reference = null, threshold = 0.006, predictPitch },
+  ) {
+    this.threshold = threshold;
     this.predictPitch = predictPitch;
     this.sampleRate = sampleRate;
     this.bpm = bpm;
@@ -98,6 +102,7 @@ export class PracticeSession {
     this.frameSize = 0;
     this.time = 0;
     this.attacks = [];
+    this.envelope = [];
     this.peak = this.previous = this.older = 0;
     this.pending = null;
     this.pitchSize = 0;
@@ -132,13 +137,19 @@ export class PracticeSession {
     let squared = 0;
     for (const sample of this.frame) squared += sample * sample;
     const level = Math.sqrt(squared / this.frame.length);
+    this.envelope[Math.round(this.time * 100)] = level;
     this.peak = Math.max(level, this.peak * 0.985);
     const baseline = (this.previous + this.older) / 2;
     const last = this.attacks.at(-1);
     const attack =
       this.time - (last?.time ?? -Infinity) >= minimumAttackSpacing - 1e-8 &&
       level >
-        Math.max(0.006, this.peak * 0.14, baseline * 1.8, this.previous * 1.3);
+        Math.max(
+          this.threshold,
+          this.peak * 0.14,
+          baseline * 1.8,
+          this.previous * 1.3,
+        );
     if (attack) {
       this.finishPitch();
       this.pending = { time: this.time, midi: null };
@@ -154,19 +165,26 @@ export class PracticeSession {
 
   finishPitch() {
     if (!this.pending) return;
-    const pitch = detectPitch(
-      this.pitchWindow.subarray(0, this.pitchSize),
-      this.sampleRate,
-    );
+    const samples = this.pitchWindow.subarray(0, this.pitchSize);
+    let pitch = detectPitch(samples, this.sampleRate);
+    // A pick transient can spill past the onset frame. Retry on the last
+    // 60 ms without delaying the report or changing the attack timestamp.
+    if (
+      this.pitchSize === this.pitchWindow.length &&
+      (pitch?.confidence ?? 0) < 0.97
+    ) {
+      const tail = detectPitch(
+        samples.subarray(2 * this.frame.length),
+        this.sampleRate,
+      );
+      if (tail && tail.confidence > (pitch?.confidence ?? 0)) pitch = tail;
+    }
+    this.pending.confidence = Math.min(1, Math.max(0, pitch?.confidence ?? 0));
     if (pitch?.confidence >= 0.85) {
       const midi = 69 + 12 * Math.log2(pitch.frequency / 440);
       this.pending.midi = Math.round(midi);
       this.pending.cents = Math.round(100 * (midi - this.pending.midi));
-      this.pending.shape = toneShape(
-        this.pitchWindow.subarray(0, this.pitchSize),
-        this.sampleRate,
-        pitch.frequency,
-      );
+      this.pending.shape = toneShape(samples, this.sampleRate, pitch.frequency);
       if (this.predictPitch) {
         const prediction = this.predictPitch(this.pending);
         const alreadyMatches =
@@ -212,7 +230,7 @@ export class PracticeSession {
       attackCount: this.attacks.length,
       latest: attacks.at(-1),
       attacks: attacks.slice(-12),
-      ...(finished && { allAttacks: [...attacks] }),
+      ...(finished && { allAttacks: [...attacks], envelope: this.envelope }),
       rhythm,
       song,
     };

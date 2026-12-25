@@ -1,5 +1,75 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  "Ortam {floor} · Gecikme {delay}": "Room {floor} · Delay {delay}",
+  "Ölçüm iptal edildi.": "Measurement cancelled.",
+  "Üç kısa test sesi bekleniyor…": "Listening for three test pulses…",
+  "Sessiz kal. Ortam ölçülüyor…": "Stay quiet. Measuring room noise…",
+  "Üç tutarlı dönüş alınamadı. Hoparlör ve mikrofonu kontrol et.":
+    "No consistent return. Check your speaker and microphone.",
+  "Ortam çok gürültülü, değişken veya giriş sessiz. Tekrar dene.":
+    "Noise is high, unstable or the input is silent. Try again.",
+  "Ölçüm uygulandı.": "Calibration applied.",
+  "Kaset koleksiyonu": "Tape collection",
+  "Nota güveni": "Pitch confidence",
+  Ritim: "Rhythm",
+  Isınma: "Warm-up",
+  Parça: "Song",
+  "Stüdyo görünümü": "Studio appearance",
+  Kasa: "Case",
+  Klasik: "Classic",
+  "70’ler · Ceviz": "70s · Walnut",
+  "80’ler · Siyah": "80s · Black",
+  "90’lar · Gümüş": "90s · Silver",
+  "Mekanik tuş sesi": "Mechanical key sounds",
+  "Giriş kalibrasyonu": "Input calibration",
+  "Ortam için iki saniye sessiz kal. Gecikme için hoparlörü düşük sesle aç. Mikrofon üç kısa sesi duymalı.":
+    "Stay quiet for two seconds to measure noise. To check delay, use a low speaker volume. The microphone must hear three short pulses.",
+  "Ortamı ölç": "Measure noise",
+  "Gecikmeyi ölç": "Measure delay",
+  Sıfırla: "Reset",
+  "Dalga formunda gezin": "Seek in waveform",
+  "Ortalama nota güveni {value}% · Belirsiz {count} / {total}":
+    "Average pitch confidence {value}% · Uncertain {count} / {total}",
+  "Nota güveni için yeterli vuruş yok.":
+    "Not enough attacks for pitch confidence.",
+  "Turuncu çizgiler nota ve zamanlama hatalarını gösterir.":
+    "Orange marks show note and timing errors.",
+  "Turuncu çizgiler belirsiz notaları gösterir.":
+    "Orange marks show uncertain notes.",
+  Geçmiş: "History",
+  "Tam ekran": "Full screen",
+  "Ekranı küçült": "Exit full screen",
+  "Tempo · BPM": "Tempo · BPM",
+  "Tutarlılık · %": "Consistency · %",
+  "Son nota": "Last note",
+  "Vuruş çizgisi": "Beat timeline",
+  "Çizgiler hedefleri, noktalar çaldığın vuruşları gösterir.":
+    "Lines mark targets and dots show your attacks.",
+  "Gitar klavyesi": "Fretboard",
+  "Bir perde seç veya ok tuşlarını kullan.":
+    "Select a fret or use the arrow keys.",
+  Duyulan: "Heard",
+  Hedef: "Target",
+  Seçilen: "Selected",
+  "Seans geçmişi": "Session history",
+  "Gelişim grafiği": "Progress chart",
+  "Seans ayrıntıları": "Session details",
+  "Geçmişi temizle": "Clear history",
+  "Tüm seans özetleri silinsin mi?": "Clear all session summaries?",
+  "Depolama kullanılamıyor. Değişiklikler kaydedilemeyebilir.":
+    "Storage unavailable. Changes may not persist.",
+  "Son 30 seansın özeti bu tarayıcıda tutulur. Ses saklanmaz.":
+    "This browser keeps summaries of the last 30 sessions. No audio is stored.",
+  "İlk vuruşlu seansından sonra gelişimini burada görebilirsin.":
+    "Play a session to see your progress here.",
+  vuruş: "attacks",
+  Tutarlılık: "Consistency",
+  "{string}. tel · {fret}. perde · {note}":
+    "String {string} · fret {fret} · {note}",
+  Referans: "Reference",
+  "İlk vuruşa göre": "From first attack",
+  Zamanında: "On time",
+  geç: "late",
   Araçlar: "Tools",
   "Kayıt analizi": "Recording analysis",
   "Notaları incele": "Review notes",

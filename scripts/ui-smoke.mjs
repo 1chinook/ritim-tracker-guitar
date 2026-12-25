@@ -1,4 +1,5 @@
 import http from "node:http";
+import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
@@ -127,8 +128,141 @@ try {
 
   await page.selectOption("#languageSelect", "en");
   const enLang = await page.evaluate(() => document.documentElement.lang);
+  assert.equal(await page.textContent("#historyTitle"), "Session history");
   await page.selectOption("#languageSelect", "tr");
+  page.setDefaultTimeout(5000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.selectOption("#practiceMode", "warmup");
+  await page.click("#settingsToggle");
+  assert.equal(await page.isVisible("#settingsBody"), false);
+  await page.click("#neck summary");
+  await page.waitForSelector("#frets .aim");
+  assert.equal(await page.textContent("#frets .aim"), "A2");
+  await page.focus("#frets button");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator('#frets [aria-pressed="true"]').count(), 1);
+  assert.match(await page.textContent("#selectedFret"), /F4/);
+  await page.click("#expandBoard");
+  await page.waitForSelector("#calisma.expanded");
+  assert.ok(await page.isVisible("#recordBtn"));
+  await page.click("#expandBoard");
+  await page.waitForSelector("#calisma:not(.expanded)");
+  await page.evaluate(() => {
+    document.querySelector("#calisma").requestFullscreen = () =>
+      Promise.reject(new Error("unsupported"));
+    localStorage.setItem(
+      "ritim-sessions-v1",
+      JSON.stringify([
+        {
+          date: Date.now(),
+          target: 80,
+          score: 92,
+          tempo: 83,
+          count: 6,
+          duration: 5,
+        },
+      ]),
+    );
+  });
+  await page.click("#expandBoard");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#calisma:not(.expanded)");
+  await page.selectOption("#languageSelect", "en");
+  assert.equal((await page.textContent("#expandBoard")).trim(), "Full screen");
+  await page.selectOption("#languageSelect", "tr");
+  assert.equal((await page.textContent("#expandBoard")).trim(), "Tam ekran");
+  await page.reload();
+  assert.equal(await page.textContent("#trend"), "92");
+  await page.selectOption("#trendMetric", "tempo");
+  assert.equal(await page.textContent("#trend"), "83");
+  await page.click("#history summary");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.click("#clearSessions");
+  assert.equal(await page.isVisible("#historyData"), false);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("ritim-sessions-v1")),
+    null,
+  );
 
+  // Keep the probe inside Web Audio and feed a known 96 ms echo to the input.
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.click(".finish summary");
+  for (const f of ["black", "wood", "silver", "classic"]) {
+    await page.selectOption("#finish", f);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await page.click("[data-mode=warmup]");
+  assert.equal(await page.inputValue("#practiceMode"), "warmup");
+  await page.click("[data-mode=free]");
+  await page.uncheck("#countIn");
+  await page.evaluate(() => {
+    const Native = AudioContext;
+    const streamContext = new Native();
+    navigator.mediaDevices.getUserMedia = async () =>
+      streamContext.createMediaStreamDestination().stream;
+    window.AudioContext = class extends Native {
+      createMediaStreamSource() {
+        const bus = (this.bus = this.createGain());
+        const osc = this.createOscillator(),
+          gain = this.createGain();
+        osc.frequency.value = 110;
+        // A2 with a second harmonic five times stronger than the fundamental.
+        if (window.strong)
+          osc.setPeriodicWave(
+            this.createPeriodicWave(
+              new Float32Array(4),
+              new Float32Array([0, 0.2, 1, 0.06]),
+            ),
+          );
+        gain.gain.value = window.strong ? 0.16 : 0.002;
+        osc.connect(gain).connect(bus);
+        osc.start();
+        return bus;
+      }
+      createBufferSource() {
+        const src = super.createBufferSource();
+        const delay = this.createDelay();
+        delay.delayTime.value = 0.096;
+        delay.connect(this.bus);
+        const connect = src.connect.bind(src);
+        src.connect = () => connect(delay);
+        return src;
+      }
+    };
+  });
+  await page.click("#sourceKey");
+  await page.click("#noiseCheck");
+  await page.click("#inputTest");
+  assert.match(await page.textContent("#checkStatus"), /iptal/);
+  await page.click("#noiseCheck");
+  await page.waitForSelector("#noiseCheck:enabled");
+  assert.match(await page.textContent("#checkSummary"), /dBFS/);
+  await page.click("#delayCheck");
+  await page.waitForSelector("#delayCheck:enabled");
+  assert.match(await page.textContent("#checkSummary"), /96 ms/);
+  await page.evaluate(() => (window.strong = true));
+  await page.click("#tunerToggle");
+  await page.waitForSelector('#tunerMeter[data-tuning="in-tune"]');
+  assert.equal(await page.textContent("#tunerNote"), "A2");
+  await page.click("#tunerToggle");
+  await page.click("#sourceKey");
+  await page.click("#recordBtn");
+  await page.waitForFunction(() =>
+    document.querySelector("#pitchTrust").textContent.includes("%"),
+  );
+  await page.waitForTimeout(650);
+  await page.click("#recordBtn");
+  await page.waitForSelector("#waveSeek:enabled");
+  await page.locator("#waveSeek").focus();
+  await page.keyboard.press("ArrowRight");
+  assert.ok(Number(await page.inputValue("#waveSeek")) > 0);
+  await page.waitForFunction(
+    () => document.querySelector("#reportPlayback audio").currentTime > 0,
+  );
   const ok =
     errors.length === 0 &&
     overflows.length === 0 &&

@@ -48,6 +48,7 @@ export function initializeTuner({
     document.querySelector("#tunerFrequency").textContent = "— Hz";
     document.querySelector("#tunerCents").textContent = "— cent";
     meter.style.setProperty("--needle-position", "50%");
+    meter.style.setProperty("--swing", "0deg");
     meter.dataset.tuning = "waiting";
     meter.setAttribute("aria-valuenow", "0");
     meter.setAttribute("aria-valuetext", t("Nota bekleniyor"));
@@ -69,6 +70,10 @@ export function initializeTuner({
         ? "Pes · teli biraz sık"
         : "Tiz · teli biraz gevşet";
     showStatus(status);
+    meter.style.setProperty(
+      "--swing",
+      Math.max(-50, Math.min(50, cents)) + "deg",
+    );
     meter.dataset.tuning = inTune ? "in-tune" : "off";
     meter.style.setProperty(
       "--needle-position",

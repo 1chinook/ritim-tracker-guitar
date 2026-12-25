@@ -13,6 +13,47 @@ import {
 } from "../dist/practice-session.js";
 
 const rate = 48000;
+
+test("Pena gürültüsünde kare hizası ve paket boyutu nota sonucunu değiştirmez", () => {
+  const reference = createReference(createWarmup(83));
+  for (const sampleRate of [44100, 48000]) {
+    const signal = new Float32Array(sampleRate * 6);
+    for (const note of reference.notes) {
+      const start = Math.round(note.time * sampleRate);
+      for (let i = 0; i < sampleRate * 0.16; i++) {
+        const transient = i < sampleRate * 0.014 ? 0.25 * Math.sin(i * i) : 0;
+        signal[start + i] =
+          transient +
+          0.2 * Math.sin((2 * Math.PI * note.frequency * i) / sampleRate);
+      }
+    }
+    for (let ms = 0; ms < 10; ms++) {
+      const session = new PracticeSession(sampleRate, { bpm: 83, reference });
+      const delay = Math.round((ms * sampleRate) / 1000);
+      session.push(new Float32Array(delay), 0);
+      const packet = ms % 2 ? 1973 : sampleRate * 0.04;
+      for (let i = 0; i < signal.length; i += packet)
+        session.push(signal.subarray(i, i + packet), (i + delay) / sampleRate);
+      const live = session.report();
+      assert.equal(live.song.correct, 8, `${sampleRate} Hz, ${ms} ms`);
+      assert.equal(live.attackCount, 8);
+      assert.equal(session.report(true).song.correct, 8);
+    }
+  }
+});
+
+test("Tek başına pena gürültüsü hedef notaya dönüşmez", () => {
+  const reference = createReference(createWarmup(83));
+  const session = new PracticeSession(rate, { bpm: 83, reference });
+  session.push(
+    Float32Array.from({ length: rate / 5 }, (_, i) =>
+      i < rate * 0.014 ? 0.25 * Math.sin(i * i) : 0,
+    ),
+    0,
+  );
+  assert.equal(session.report(true).song.uncertain, 1);
+});
+
 test("Düzeltilen nota yeni seansta ve raporda uygulanır, ham ölçüm korunur", () => {
   const values = new Map();
   const storage = () => ({
