@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="tape.css" />
     <link rel="stylesheet" href="song.css" />
     <link rel="stylesheet" href="adaptive.css" />
+    <link rel="stylesheet" href="academy.css" />
   </head>
   <body>
     <header class="topbar">
@@ -207,6 +208,7 @@
                 ><button id="takeTab" type="button">REC</button
                 ><span id="nextFret"></span><strong id="hitInfo"></strong>
               </div>
+              <div id="neckDock"></div>
               <div id="studioNeck" aria-hidden="true"></div>
               <div id="tabWindow"><div id="tabTrack"></div></div>
               <div class="tabButtons">
@@ -252,6 +254,25 @@
                 <button type="button" id="halfSpeed">%50 → %100</button>
                 <output id="mastery"></output>
               </div>
+              <div class="studioStrip">
+                <button type="button" id="focusTab">Odak</button
+                ><button type="button" id="smartLesson">Egzersiz üret</button
+                ><button type="button" id="exitLesson" hidden>
+                  Şarkıya dön</button
+                ><output id="lessonName"></output>
+              </div>
+              <details class="academy">
+                <summary>Backing Track Studio</summary>
+                <label
+                  ><input type="checkbox" id="useBand" /> Eşliği
+                  etkinleştir</label
+                >
+                <div id="bandDesk"></div>
+              </details>
+              <details class="academy">
+                <summary>Tape Coach 3.0</summary>
+                <div id="mentor"></div>
+              </details>
               <div id="barHeat"></div>
               <p id="songAdvice"></p>
               <div class="studioStrip">
@@ -270,6 +291,29 @@
                 aria-label="Referans notaları"
               ></ol>
             </div>
+            <div id="neckHome">
+              <details class="academy" id="neckPanel">
+                <summary>Guitar Academy · Klavye</summary>
+                <div id="academyNeck"></div>
+              </details>
+            </div>
+            <details class="academy" id="reviewPanel">
+              <summary>Tape Review</summary>
+              <label
+                ><input type="checkbox" id="saveTakes" /> Kayıtları bu cihazda
+                sakla ve kesintide kurtar</label
+              >
+              <p>
+                En fazla 12 kayıt · 150 MB. Yer açmak için en eski kayıtlar
+                silinir.
+              </p>
+              <div id="reviewStatus" role="status"></div>
+              <div id="reviewDesk"></div>
+            </details>
+            <details class="academy">
+              <summary>MIDI &amp; kısayollar</summary>
+              <div id="remoteDesk"></div>
+            </details>
             <details id="neck">
               <summary>Gitar klavyesi</summary>
               <p id="neckGuide">Bir perde seç veya ok tuşlarını kullan.</p>

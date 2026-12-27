@@ -1,3 +1,4 @@
+import { createAcademy } from "./academy.js";
 import { analyzeRhythm, AnalysisError } from "./rhythm.js";
 import { GuitarRecorder, Metronome } from "./audio.js";
 import { createTapeCoach } from "./tape-coach.js";
@@ -83,6 +84,7 @@ const desk = createSongDesk(
   setTempo,
 );
 
+const academy = createAcademy(desk, () => state === "idle");
 function showMessage(message = "") {
   setText("#message", message);
   find("message").hidden = !message;
@@ -130,6 +132,9 @@ function sync() {
 
 function setState(next) {
   state = next;
+  find("saveTakes").disabled = next !== "idle";
+  find("reviewDesk").inert = next !== "idle";
+  if (next !== "idle") window.dispatchEvent(new Event("academy-stop"));
   tape.setBusy(next !== "idle");
   desk.setBusy(next !== "idle");
   sync();
@@ -434,8 +439,12 @@ const recorder = new GuitarRecorder({
     if (session.reference && session.time >= session.reference.duration + 0.18)
       stopRecording();
   },
+  onChunk(blob) {
+    academy.draft(blob);
+  },
   onComplete(blob, extension) {
     const report = session.report(true);
+    academy.complete(blob, report);
     renderLive(report, session.reference, true);
     setState("idle");
     status("Seans tamamlandı.");
@@ -566,6 +575,7 @@ record.addEventListener("click", async () => {
     }
     setState("recording");
     recorder.start();
+    academy.begin(target, session.reference);
     status("Kaydediliyor");
   } catch (error) {
     if (attempt !== recordAttempt) return;

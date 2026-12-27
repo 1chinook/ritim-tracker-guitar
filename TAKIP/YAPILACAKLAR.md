@@ -26,3 +26,5 @@
 | IS-038 | P1 | Tamamlandı | Song Studio v0.5 ile bölüm ve ton eşleştirme, A–B takibi, hız ayarı ve ölçüye göre tekrar | Yerel kayıt, çevrimdışı tab, bölüm tonu, döngü ve sentetik performansla tempo artışı Chrome’da doğrulandı. | ../scripts/song-smoke.mjs |
 | IS-039 | P1 | Tamamlandı | Adaptive Practice Studio v0.6 | Adaptif tempo, zor ölçü döngüsü, Highway, koç planları, kaset rafı ve simüle Live kanalında izinli ton değişimi doğrulandı. | ../scripts/song-smoke.mjs |
 | IS-040 | P1 | Bekliyor | Gerçek Ableton Live kanalında bölüm geçişini doğrula | İzin öncesi kanal değişmemeli, izinle Solo tonu uygulanmalı ve kanal değişince işlem durmalı. | ../scripts/stage.mjs |
+| IS-041 | P1 | Tamamlandı | Guitar Academy v0.7 | Retro görünüm ve ses analizi korundu. 22 perde varsayılanı, egzersizler, kayıt, eşlik, koç ve MIDI akışları Chrome’da sınandı. | ../scripts/song-smoke.mjs |
+| IS-042 | P2 | Bekliyor | Fiziksel MIDI pedalı ve cihaz kesintisiyle prova | Pedal komutlarını, kulaklıkla eşlik zamanlamasını ve kesintiden sonra ara kaydın çalınmasını gerçek donanımla doğrula. | ../dist/academy.js |

@@ -89,6 +89,12 @@ try {
     .on("page", (p) => p.on("pageerror", (e) => errors.push(e.message)));
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(url);
+  assert(await page.isHidden("#tabPlayer"));
+  const initialLoop = await page.isChecked("#repeatTab");
+  await page.keyboard.press("Alt+p");
+  await page.keyboard.press("Alt+l");
+  assert.equal(await page.isChecked("#repeatTab"), initialLoop);
+  assert.deepEqual(errors, []);
   async function prepare(name) {
     await page.fill("#songSearch", name);
     await Promise.all([
@@ -178,6 +184,9 @@ try {
   await page.selectOption("#passages", "all");
   await page.fill("#bpmInput", "60");
   await page.click("#saveTab");
+  await page.locator("#cassetteShelf .cover").first().focus();
+  await page.keyboard.press("Enter");
+  assert(await page.evaluate(() => document.activeElement.matches(".cover")));
   await page.click("#cassetteShelf button+button");
   assert.equal(
     await page.getAttribute("#cassetteShelf button+button", "aria-pressed"),
@@ -250,6 +259,55 @@ try {
   );
   await page.selectOption("#passages", "s1");
   assert(await page.isEnabled("#recordBtn"));
+  await page.click("#neckPanel summary");
+  const fret = "[data-k=frets]";
+  assert.equal(await page.inputValue(fret), "22");
+
+  assert.equal(await page.locator(".rg-hit").count(), 138);
+  await page.focus(".rg-hit");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  assert(await page.isVisible(".rg-pulse"));
+  await page.selectOption(fret, "24");
+  assert.equal(await page.locator(".rg-hit").count(), 150);
+  assert.equal(await page.inputValue(fret), "24");
+  await page.selectOption(fret, "22");
+  await page.click("#focusTab");
+  assert(await page.isVisible("#tabPlayer.academyFocus"));
+  await page.keyboard.press("Escape");
+  await page.click("#tabPlayer details:has(#useBand) summary");
+  await page.check("#useBand");
+  await page.click("#tabPlay");
+  await page.click("#tabReset");
+  await page.uncheck("#useBand");
+
+  await page.click("details:has(> #remoteDesk) summary");
+  await page.evaluate(() => {
+    const p = (window.pedal = { state: "connected" });
+    Object.defineProperty(navigator, "requestMIDIAccess", {
+      value: async () => ({ inputs: new Map([["p", p]]) }),
+    });
+  });
+  await page.click(".remote-midi-btn");
+  const repeat = await page.isChecked("#repeatTab");
+  await page.evaluate(() =>
+    window.pedal.onmidimessage({ data: [176, 67, 32] }),
+  );
+  assert.equal(await page.isChecked("#repeatTab"), repeat);
+  await page.evaluate(() => {
+    for (const v of [127, 127, 0])
+      window.pedal.onmidimessage({ data: [176, 67, v] });
+  });
+  assert.equal(await page.isChecked("#repeatTab"), !repeat);
+  await page.click(".remote-midi-btn");
+  await page.click("#reviewPanel summary");
+  assert(!(await page.isChecked("#saveTakes")));
+  await page.check("#saveTakes");
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
   await page.fill("#barB", "4");
   await page.locator("#barB").blur();
   assert.equal(await page.inputValue("#barB"), "8");
@@ -302,6 +360,7 @@ try {
   assert.equal(await page.inputValue("#bpmInput"), "105");
   assert.match(await page.textContent("#mastery"), /100\/100/);
   assert.equal(await page.locator("#barHeat .good").count(), 1);
+  assert.match(await page.textContent("#mentor"), /Önceki öneri 90 BPM/);
   await page.click("#saveTab");
   await page.check("#adaptiveMode");
   await page.check("#smartLoop");
@@ -327,6 +386,92 @@ try {
   }
   assert.equal(await page.inputValue("#tcMinutes"), "30");
   assert.equal(await page.inputValue("#tcGoal"), "picking");
+  await page.click("#reviewPanel summary");
+  await page.waitForSelector(".ac-col.err");
+  assert.equal(await page.locator(".ac-item").count(), 3);
+  assert.equal(
+    await page.evaluate(async () => {
+      const { wav, listTakes } = await import("/academy-store.js");
+      const takes = await listTakes();
+      return (await wav(takes[0].blob)).slice(0, 4).text();
+    }),
+    "RIFF",
+  );
+
+  await page.click(".ac-col.err");
+  await page.click(".ac-ctl button:has-text('0.5x')");
+  await page.click(".ac-ctl button:nth-child(2)");
+  await page.click(".ac-ctl button:first-child");
+  await page.waitForSelector(".ac-rev.play");
+  await page.waitForFunction(
+    () => Number(document.querySelector(".ac-seek").value) > 0.1,
+  );
+  await page.click(".ac-ctl button:first-child");
+  await page.click("#smartLesson");
+  await page.waitForSelector("#exitLesson");
+  assert(await page.isDisabled("#saveTab"));
+  await page.click("#exitLesson");
+  assert.equal(await page.inputValue("#barA"), "5");
+  assert.equal(await page.inputValue("#bpmInput"), "100");
+  await page.click("#reviewDesk .ac-row button:first-child");
+  await page.click("#exitLesson");
+  assert.equal(await page.inputValue("#barB"), "5");
+  await page.click("summary:has-text('Backing Track Studio')");
+  await page.check("#useBand");
+  await page.fill("#barA", "1");
+  await page.locator("#barA").blur();
+  await page.getByLabel("Sayım", { exact: true }).uncheck();
+  await page.evaluate(async () => {
+    const { listTakes, wav } = await import("/academy-store.js");
+    const file = new File(
+      [await wav((await listTakes())[0].blob)],
+      "take.wav",
+      { type: "audio/wav" },
+    );
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    const input = document.querySelector("#bandDesk input[type=file]");
+    input.files = dt.files;
+    input.dispatchEvent(new Event("change"));
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      window.track = this;
+      return play.call(this);
+    };
+  });
+  await page.click("#tabReset");
+  await page.click("#tabPlay");
+  await page.waitForFunction(() => window.track?.currentTime > 0.05, null, {
+    timeout: 5000,
+  });
+  await page.click("#tabReset");
+  assert(await page.evaluate(() => window.track.paused));
+  await page.uncheck("#useBand");
+  await page.evaluate(() => {
+    const ctx = new AudioContext();
+    navigator.mediaDevices.getUserMedia = async () =>
+      ctx.createMediaStreamDestination().stream;
+    const start = MediaRecorder.prototype.start;
+    MediaRecorder.prototype.start = function (...args) {
+      window.rec = this;
+      return start.apply(this, args);
+    };
+  });
+  await page.click("#recordBtn");
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#reviewStatus").textContent.includes("Ara kayıt"),
+    null,
+    { timeout: 12000 },
+  );
+  await page.evaluate(() => window.rec.dispatchEvent(new Event("error")));
+  assert(await page.isEnabled("#saveTakes"));
+  await page.reload();
+  await page.click("#cassetteShelf button:first-child");
+  await page.click("#reviewPanel summary");
+  await page.waitForSelector(".ac-item:has-text('Kurtarılan')", {
+    timeout: 5000,
+  });
   await page.click("#forgetTab");
   await page.reload();
   await prepare(song);

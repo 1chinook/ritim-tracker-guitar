@@ -1,3 +1,6 @@
+import { neck } from "./academy-neck.js";
+import { band } from "./academy-band.js";
+import { mentor } from "./academy-coach.js";
 import { compileScore } from "./score-timeline.js";
 import { ticksPerBeat } from "./score-document.js";
 import { createReference } from "./practice-session.js";
@@ -59,6 +62,7 @@ export function createTabPlayer({
     return take ? " · " + take.mastery + "/100" : "";
   }
   function brief() {
+    mentor(find("mentor"), tr, history, bpm);
     find("mastery").textContent =
       tr("Ustalık", "Mastery") + (percent(+a.value, +b.value) || " · —");
     find("songAdvice").textContent = advice(history, tr);
@@ -252,7 +256,30 @@ export function createTabPlayer({
           ? "Duraklat"
           : "Tabı izle";
   }
+
+  const mixer = band(find("bandDesk"), tr),
+    use = find("useBand"),
+    panel = find("neckPanel"),
+    draw = neck(find("academyNeck"), tr);
+  let countUntil = 0,
+    current = [[]];
+  panel.ontoggle = () => {
+    if (panel.open) draw(...current);
+  };
+  use.onchange = () => {
+    if (use.checked) return mixer.unlock();
+    mixer.stop();
+    const now = performance.now();
+    if (now < countUntil) origin += now - countUntil;
+    countUntil = 0;
+  };
+  find("focusTab").onclick = () => root.classList.toggle("academyFocus");
+  window.addEventListener("review-start", () => {
+    if (frame) pause();
+  });
   function pause() {
+    mixer.stop();
+    countUntil = 0;
     cancelAnimationFrame(frame);
     frame = 0;
     label();
@@ -272,6 +299,11 @@ export function createTabPlayer({
       track.children[index].classList.add("current");
     }
     const e = events[index];
+    if (current[0] !== e.notes || current[1] !== score.tuning) {
+      current = [e.notes, score.tuning];
+      if (panel.open) draw(...current);
+    }
+    if (use.checked && (playing || frame)) mixer.sync(tick / rate(), bpm, true);
     lane.show(events, index, score.tuning, range.end, heard);
     if (playing || frame) {
       const bar = 1 + Math.floor(Math.min(tick, range.end - 1) / measureTicks);
@@ -291,6 +323,11 @@ export function createTabPlayer({
   }
   function animate() {
     const now = performance.now();
+    if (now < countUntil) {
+      if (use.checked) mixer.sync((now - countUntil) / 1000, bpm, true);
+      frame = requestAnimationFrame(animate);
+      return;
+    }
     let tick = ((now - origin) * rate()) / 1000;
     if (tick >= range.end && loop.checked) {
       tick = range.start + ((tick - range.start) % (range.end - range.start));
@@ -309,7 +346,14 @@ export function createTabPlayer({
       return;
     }
     if (+seek.value >= range.end) position(range.start);
-    origin = performance.now() - (Number(seek.value) * 1000) / rate();
+    window.dispatchEvent(new Event("academy-stop"));
+    if (use.checked) {
+      mixer.unlock();
+      if (mixer.counts) countUntil = performance.now() + 240000 / bpm;
+    }
+    origin =
+      Math.max(performance.now(), countUntil) -
+      (Number(seek.value) * 1000) / rate();
     frame = requestAnimationFrame(animate);
     label();
   };
@@ -364,6 +408,7 @@ export function createTabPlayer({
       if (completed) {
         history.push({
           ...take,
+          suggestedBpm: Number(find("mentor").dataset.target) || undefined,
           first: +a.value,
           last: +b.value,
           weak: result.weak,
@@ -418,6 +463,11 @@ export function createTabPlayer({
       pause();
       bpm = tempo;
       root.hidden = !next?.events.length || !tempo;
+      find(root.hidden ? "neckHome" : "neckDock").append(panel);
+      if (root.hidden) {
+        current = [[]];
+        draw([]);
+      }
       if (score === next && timeline) {
         if (tempo) {
           speedLabel();
@@ -518,12 +568,14 @@ export function createTabPlayer({
     setBusy(value) {
       cancelAnimationFrame(liveFrame);
       playing = false;
+      mixer.stop();
       heard = undefined;
       back.disabled = value;
       if (value) back.hidden = true;
       for (const control of root.querySelectorAll("input,select,button"))
         control.disabled = value;
       find("fullTab").disabled = false;
+      find("focusTab").disabled = false;
       if (value) {
         pause();
         if (timeline) position(0);

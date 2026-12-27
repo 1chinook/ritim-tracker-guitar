@@ -6,6 +6,15 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Guitar Academy · v0.7
+
+- **Klavye** açıldığında açık tel ve 22 perde görünür. 24 perde, solak görünümü, kapo, Drop D, DADGAD, gamlar ve akor şekilleri seçilebilir. Sarı işaretler tabı takip eder. Yön tuşları konumu seçer, Enter örnek sesi çalar. Parmak numaraları öneridir. Klavye ayarları ses analizinin referansını değiştirmez.
+- **Egzersiz üret** son denemenin sorununa göre sekiz notalık bir çalışma açar. Kayıt yoksa tabdaki akorlardan arpej veya temel ritim çalışması üretir. **Şarkıya dön** ile önceki bölüme dön. Analiz tek seslidir.
+- **Backing Track Studio** için eşliği aç, kendi ses dosyanı yükle, dosyanın BPM değerini ve başlangıç kaymasını gir. Davul, bas, metronom ve dosyanın seviyeleri ayrıdır. Hazır ritimler dört vuruşludur. Kayıtta kulaklık kullan.
+- **Tape Review** son kaydı bellekte tutar. Cihazda saklamayı açarsan tarayıcı en son 12 kaydı toplam 150 MB sınırında tutar. Yaklaşık ilk saniyeden itibaren beş saniye arayla ara kayıt alınır. Kurtarma, tarayıcının eksik ses dosyasını okuyabilmesine bağlıdır. Saklamayı kapatmak eski kayıtları silmez. Silmek için kaydı seçip iki kez onayla. Kayıt ve sentezlenen referans arasında geçiş yap, hatalı notaya tıkla, ölçüyü çalış veya WAV indir. En iyi kayıt aynı tab, bölüm ve BPM için seçilir.
+- **Tape Coach 3.0** bu parçanın son yedi günlük hedefini, seviyeye göre planı, eğilimi ve benzer denemeler arasındaki farkı yerel hesaplar. Yeni işlevler Gemini isteği göndermez. Kaset üzerindeki ◩ kapak rengini değiştirir.
+- **Alt+R/P/B/L/F** sırasıyla kayıt, oynatma, başa dönüş, döngü ve odak modudur. Esc odaktan çıkar. Web MIDI izninden sonra CC 64–67 veya nota 60–63 ilk dört işlemi tetikler.
+
 ## Adaptive Practice Studio · v0.6
 
 1. Şarkı hazırla ve kendi tabını aç. **%50 → %100** yarı hızdan başlatır. **Adaptif tempo** açıkken en az iki hedefli temiz turda özgün tempoya kadar 5 BPM eklenir. Ustalık 70’in altına düşerse yarı hıza kadar 5 BPM çıkarılır. Alt sınır 30 BPM’dir. Yarım kalan turlar hızı ve ustalığı değiştirmez.

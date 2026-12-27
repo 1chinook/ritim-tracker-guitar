@@ -64,6 +64,7 @@ function setupScreen() {
 function fretboard() {
   const neck = find("neck"),
     board = find("frets");
+  let columns = 23;
   let selected = 0,
     cache = "",
     previousTarget;
@@ -80,16 +81,19 @@ function fretboard() {
     if (e.target.matches("button")) select(Number(e.target.dataset.index));
   };
   board.onkeydown = (e) => {
-    const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -25, ArrowDown: 25 }[
-      e.key
-    ];
+    const move = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -columns,
+      ArrowDown: columns,
+    }[e.key];
     if (!move) return;
     e.preventDefault();
     const next = selected + move;
     if (
       !board.children[next] ||
       (Math.abs(move) === 1 &&
-        Math.floor(next / 25) !== Math.floor(selected / 25))
+        Math.floor(next / columns) !== Math.floor(selected / columns))
     )
       return;
     select(next);
@@ -105,18 +109,22 @@ function fretboard() {
   function render(midi, tuning = standardTuning, target) {
     last = [midi, tuning, target];
     if (!neck.open) return;
-    const key = tuning.join() + document.documentElement.lang;
+    columns =
+      document.querySelector("[data-k=frets]")?.value === "24" ? 25 : 23;
+    board.style.gridTemplateColumns = "repeat(" + columns + ",46px)";
+    const key = columns + "/" + tuning.join() + document.documentElement.lang;
     if (key !== cache) {
       cache = key;
       previousTarget = null;
       board.replaceChildren(
         ...tuning.flatMap((open, string) =>
-          Array.from({ length: 25 }, (_, fret) => {
+          Array.from({ length: columns }, (_, fret) => {
             const cell = document.createElement("button");
             cell.type = "button";
             cell.tabIndex = -1;
-            cell.dataset.index = string * 25 + fret;
+            cell.dataset.index = string * columns + fret;
             cell.dataset.fret = fret;
+            if (!string) cell.classList.add("firstString");
             cell.setAttribute("aria-pressed", "false");
             cell.dataset.midi = open + fret;
             cell.textContent = noteName(open + fret);
@@ -132,7 +140,10 @@ function fretboard() {
       );
       select(Math.min(selected, board.children.length - 1));
     }
-    const index = target ? (target.string - 1) * 25 + target.fret : -1;
+    const index =
+      target && target.fret < columns
+        ? (target.string - 1) * columns + target.fret
+        : -1;
     if (previousTarget === index && board.dataset.heard === String(midi))
       return;
     previousTarget = index;
@@ -151,6 +162,9 @@ function fretboard() {
         board.scrollLeft = Math.max(0, left - board.clientWidth / 2);
     }
   }
+  document.addEventListener("academy-frets", () => {
+    if (last) render(...last);
+  });
   neck.ontoggle = () => {
     if (last) render(...last);
   };

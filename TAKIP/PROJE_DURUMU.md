@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Aşama | Adaptive Practice Studio v0.6.0 · yerel prototip |
-| Son doğrulama | 119/119 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sentetik kayıt ve Live simülasyonu kullanıldı. |
+| Aşama | Guitar Academy v0.7.0 · yerel prototip |
+| Son doğrulama | 130/130 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sanal MIDI, sentetik ses ve Live simülasyonu kullanıldı. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -39,5 +39,7 @@
 | 2026-12-27 | IS-038 v0.5.0 gönderim öncesi son kontrol yapıldı. | 115/115 test, biçim, altı genişlikte arayüz, çevrimdışı tab ve iki sunuculu Song Studio testi yeniden geçti. | IS-020 ve gerçek Live kanalında ton kontrolü. |
 | 2026-12-27 | IS-039 ve BUG-009 · Adaptif tempo, ölçü döngüsü, Guitar Highway, yerel koç planı, kaset rafı ve onaylı ton geçişi eklendi. | 119/119 test, biçim ve Chrome geçti. Sentetik kayıtta 100 → 105 → 100 BPM, 15/30/60 dk planlar, kayıt geri yükleme ve simüle Live kanalına Solo parametresi doğrulandı. | IS-020 ve IS-040. |
 | 2026-12-27 | IS-039 v0.6.0 gönderim öncesi son kontrol yapıldı. | 119/119 test, biçim, altı genişlikte Chrome, çevrimdışı tab ve iki sunuculu Song Studio testi yeniden geçti. | IS-020 ve IS-040. |
+| 2026-12-27 | IS-041 · Guitar Academy v0.7 ile 22/24 perde, hataya göre egzersiz, eşlik, kayıt inceleme, yerel koç, MIDI ve aralıklı kayıt eklendi. | 128/128 test ve biçim geçti. Chrome’da altı genişlik, WAV, yarım hız, egzersizden dönüş, geçici kayıt kurtarma, eşlik dosyası, sanal MIDI ve çevrimdışı tab doğrulandı. | IS-020, IS-040 ve IS-042. |
+| 2026-12-27 | IS-041 ve BUG-010 · Antigravity incelemesi sonrası gizli TAB, MIDI, akor önerisi, klavye ve kayıt kontrolleri düzeltildi. | 130/130 test, biçim kontrolü, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. | IS-020, IS-040 ve IS-042. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

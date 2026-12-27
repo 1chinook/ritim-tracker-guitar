@@ -1,0 +1,157 @@
+import { remote } from "./academy-remote.js";
+import { review } from "./academy-review.js";
+import { lesson } from "./academy-coach.js";
+import { putTake } from "./academy-store.js";
+import { assess, verdict } from "./adaptive.js";
+import { migrateLegacyDraft, validateScore } from "./score-document.js";
+const find = (id) => document.getElementById(id);
+const tr = (x, y) => (document.documentElement.lang === "en" ? y : x);
+const kinds = {
+  strings: "Tel atlama",
+  early: "Erken giriş",
+  late: "Geç giriş",
+  speed: "Hız",
+  position: "Pozisyon geçişi",
+  chords: "Akor arpeji",
+  rhythm: "Ritim",
+};
+export function createAcademy(desk, idle) {
+  remote(find("remoteDesk"), tr);
+  const opt = find("saveTakes"),
+    status = find("reviewStatus");
+  try {
+    opt.checked = localStorage.getItem("academy-save") === "1";
+  } catch {}
+  opt.onchange = () => {
+    try {
+      localStorage.setItem("academy-save", opt.checked ? "1" : "0");
+    } catch {}
+  };
+  let current,
+    last,
+    queue = Promise.resolve();
+  const signature = () =>
+    JSON.stringify([desk.offset, desk.clip?.tuning, desk.clip?.events]);
+  function start(score, bpm, label) {
+    if (!idle()) return;
+    window.dispatchEvent(new Event("academy-stop"));
+    desk.exercise(validateScore(score, { song: true }), bpm, label);
+  }
+  const refresh = review(find("reviewDesk"), tr, (take, row) => {
+    if (!take.clip) return;
+    const m = (row?.measure ?? take.offset + 1) - take.offset;
+    const events = take.clip.events.filter((_, i) => take.measures[i] === m);
+    start(
+      {
+        ...take.clip,
+        events:
+          events.filter((e) => e.notes.length).length >= 2
+            ? events
+            : take.clip.events,
+      },
+      take.bpm,
+      tr("Ölçü ", "Measure ") + (m + take.offset),
+    );
+  });
+  refresh();
+  find("smartLesson").onclick = () => {
+    const clip = desk.clip;
+    if (!clip) return;
+    const rows =
+      last?.signature === signature()
+        ? last.rows
+        : clip.events.map((e) => ({
+            ...e,
+            status: e.notes.length > 1 ? "wrong" : "correct",
+          }));
+    const plan = lesson(rows, +find("bpmInput").value);
+    const score = migrateLegacyDraft({
+      version: 1,
+      bpm: plan.bpm,
+      notes: plan.notes.map((n) => ({ ...n, beats: 1 })),
+    });
+    score.tuning = clip.tuning;
+    start(score, plan.bpm, tr(kinds[plan.kind], plan.kind));
+  };
+  function write(take) {
+    queue = queue
+      .catch(() => {})
+      .then(async () => {
+        let memory = take;
+        if (take.persist)
+          try {
+            await putTake(take);
+            memory = null;
+            status.textContent = take.draft
+              ? tr("Ara kayıt alındı", "Draft saved")
+              : tr("Kayıt saklandı", "Take saved");
+          } catch {
+            status.textContent = tr(
+              "Kayıt saklanamadı. WAV olarak indir.",
+              "Storage unavailable. Download WAV.",
+            );
+          }
+        if (!take.draft) await refresh(take.id, memory);
+      });
+  }
+  return {
+    begin(bpm, ref) {
+      const clip = ref ? desk.clip : null;
+      let tick = 0;
+      const measures = clip?.events.map((e) => {
+        const bar =
+          1 +
+          Math.floor(
+            tick / ((clip.ppq * clip.meter.beats * 4) / clip.meter.unit),
+          );
+        tick += e.durationTicks;
+        return bar;
+      });
+      current = {
+        id: globalThis.crypto?.randomUUID?.() ?? String(Date.now()),
+        at: Date.now(),
+        bpm,
+        title: clip ? find("activeSong").textContent : tr("Serbest", "Free"),
+        clip,
+        measures,
+        offset: desk.offset,
+        signature: signature(),
+        persist: opt.checked,
+      };
+      status.textContent = "";
+      opt.disabled = true;
+    },
+    draft(blob) {
+      if (current?.persist)
+        write({
+          ...current,
+          blob,
+          draft: true,
+          duration: (Date.now() - current.at) / 1000,
+          rows: [],
+        });
+    },
+    complete(blob, report) {
+      opt.disabled = false;
+      if (!current) return;
+      const raw = report.song?.rows || [];
+      const rows = raw
+        .map(({ target, attack, ...r }) => ({
+          time: target?.time ?? attack?.time ?? 0,
+          measure: target?.measure,
+          notes: target ? [target] : [],
+          status: verdict(r),
+        }))
+        .sort((a, b) => a.time - b.time);
+      last = { ...current, rows };
+      write({
+        ...last,
+        duration: report.duration,
+        mastery: assess(raw, current.bpm, current.bpm, true).mastery,
+        blob,
+        draft: false,
+      });
+      current = null;
+    },
+  };
+}

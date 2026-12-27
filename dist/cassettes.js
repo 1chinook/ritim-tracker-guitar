@@ -49,18 +49,42 @@ export function shelf(prefix, open, tr) {
             draw();
             root
               .querySelectorAll("article")
-              [item.favorite ? tapes.length - 1 : 0]?.lastChild.focus();
+              [
+                item.favorite ? tapes.length - 1 : 0
+              ]?.querySelector("[aria-pressed]")
+              .focus();
           } catch {
             star.textContent = "!";
           }
         };
+        const colors = ["#f5b46d", "#86d6b6", "#e99c94", "#b7b5ed"];
         tape.style.setProperty(
           "--label",
-          ["#f5b46d", "#86d6b6", "#e99c94", "#b7b5ed"][
-            [...name].reduce((n, c) => n + c.codePointAt(0), 0) % 4
+          colors[
+            item.cover ??
+              [...name].reduce((n, c) => n + c.codePointAt(0), 0) % 4
           ],
         );
-        tape.append(button, star);
+        const cover = document.createElement("button");
+        cover.type = "button";
+        cover.className = "cover";
+        cover.textContent = "◩";
+        cover.title = tr("Kapak rengini değiştir", "Change cover color");
+        cover.onclick = () => {
+          try {
+            const latest = JSON.parse(localStorage.getItem(key));
+            latest.cover =
+              ((latest.cover ??
+                [...name].reduce((n, c) => n + c.codePointAt(0), 0)) +
+                1) %
+              4;
+            localStorage.setItem(key, JSON.stringify(latest));
+            tape.style.setProperty("--label", colors[latest.cover]);
+          } catch {
+            cover.textContent = "!";
+          }
+        };
+        tape.append(button, star, cover);
         root.append(tape);
       }
     } catch {

@@ -71,8 +71,27 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     tr,
   );
   window.addEventListener("pagehide", stage.close);
+  let prior = null;
+  function clearLesson() {
+    prior = null;
+    find("exitLesson").hidden = true;
+    find("lessonName").textContent = "";
+  }
+  find("exitLesson").onclick = () => {
+    if (!prior || busy) return;
+    const old = prior;
+    clearLesson();
+    title = old.title;
+    bound = old.bound;
+    saved = old.saved;
+    restoredMarks = old.marks;
+    restoredProgress = old.progress;
+    find("activeSong").textContent = title;
+    find("songMemory").hidden = !title;
+    openSong(old.score, title, old.bpm);
+  };
   function refresh() {
-    save.disabled = busy || !score || !bpm;
+    save.disabled = !!prior || busy || !score || !bpm;
     forget.hidden = !saved;
     forget.disabled = busy;
   }
@@ -108,9 +127,12 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
   save.onclick = () => {
     try {
       const stamp = crypto.randomUUID();
-      let favorite = false;
+      let favorite = false,
+        cover;
       try {
-        favorite = !!JSON.parse(localStorage.getItem(key()))?.favorite;
+        const old = JSON.parse(localStorage.getItem(key()));
+        favorite = !!old?.favorite;
+        cover = old?.cover;
       } catch {}
       localStorage.setItem(
         key(),
@@ -119,6 +141,7 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
           title,
           revision: stamp,
           favorite,
+          cover,
           progress: player.progress,
           tab: validateScore(score, { song: true }),
           bpm,
@@ -165,6 +188,7 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     event.preventDefault();
     if (busy || !input.value.trim()) return;
     stage.close();
+    clearLesson();
     const current = ++attempt;
     persist(player.progress);
     const retain = score && normalize(title) === normalize(input.value);
@@ -254,6 +278,32 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     }
   };
   return {
+    exercise(next, tempo, name) {
+      if (busy) return;
+      persist(player.progress);
+      prior ??= {
+        score,
+        bpm,
+        title,
+        saved,
+        bound,
+        marks: player.marks,
+        progress: player.progress,
+      };
+      stage.close();
+      attempt++;
+      bound = null;
+      saved = false;
+      title = "";
+      restoredMarks = [];
+      restoredProgress = undefined;
+      find("songMemory").hidden = true;
+      find("activeSong").textContent = name;
+      find("lessonName").textContent = name;
+      find("exitLesson").hidden = false;
+      openSong(next, name, tempo);
+      find("tabPlayer").scrollIntoView({ block: "nearest" });
+    },
     get hasTitle() {
       return !!title;
     },

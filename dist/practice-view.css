@@ -122,7 +122,7 @@
 #frets {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(25, 46px);
+  grid-template-columns: repeat(23, 46px);
   overflow-x: auto;
   background: #382c26;
   scrollbar-color: var(--signal) #111;
@@ -143,21 +143,21 @@
   box-shadow: none;
   cursor: pointer;
 }
-#frets button:nth-child(25n + 1) {
+#frets button[data-fret="0"] {
   background-color: #131414;
   position: sticky;
   left: 0;
   border-right: 4px solid #eee1bf;
   z-index: 1;
 }
-#frets button:nth-child(-n + 25) {
+#frets button.firstString {
   border-top: 24px solid var(--board);
   position: relative;
 }
 #frets button:first-child {
   position: sticky;
 }
-#frets button:nth-child(-n + 25)::before {
+#frets button.firstString::before {
   content: attr(data-fret);
   position: absolute;
   top: -22px;

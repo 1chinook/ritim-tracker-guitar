@@ -160,7 +160,13 @@ export class GuitarRecorder {
     const generation = this.generation;
     const chunks = [];
     recorder.ondataavailable = (event) => {
-      if (event.data.size) chunks.push(event.data);
+      if (event.data.size && generation === this.generation) {
+        chunks.push(event.data);
+        if (chunks.length % 5 === 1)
+          this.callbacks.onChunk?.(
+            new Blob(chunks, { type: recorder.mimeType }),
+          );
+      }
     };
     recorder.onerror = () => {
       if (generation === this.generation) this.fail();

@@ -1,0 +1,132 @@
+.academy {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  background: #18231f;
+  color: #f6e6bc;
+  border-block-end: 1px solid #45504a;
+  font: 14px/1.45 system-ui;
+  overflow-wrap: anywhere;
+}
+.academy summary {
+  cursor: pointer;
+  font: bold 13px/2 monospace;
+  color: #ffce83;
+  letter-spacing: 0.06em;
+}
+.academy[open] summary {
+  margin-bottom: 8px;
+  border-bottom: 1px solid #596056;
+}
+.academy :is(button, input, select) {
+  max-width: 100%;
+  min-width: 0;
+  accent-color: #fabe67;
+}
+.academy :is(button, select, input[type="number"]) {
+  background: #11201d;
+  color: #ffe4b9;
+  border: 1px solid #686554;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font: inherit;
+}
+.academy button:hover {
+  border-color: #ffce83;
+}
+.academy :focus-visible {
+  outline: 2px solid #86d6b6;
+  outline-offset: 1px;
+}
+#reviewDesk .ac-rev {
+  font-family: inherit;
+  max-width: none;
+  background: #111b19;
+  grid-template-columns: minmax(0, 1fr);
+}
+#reviewDesk .ac-decks {
+  background: #27322e;
+}
+#reviewDesk .ac-col {
+  padding: 3px;
+  min-width: 38px;
+  font: 13px/1.35 monospace;
+}
+#reviewDesk .ac-col.err {
+  color: #ffa48e;
+}
+#reviewDesk .ac-col.act {
+  background: #fabe67;
+  color: #171810;
+}
+#reviewDesk .ac-deck {
+  min-width: 0;
+}
+#reviewDesk .ac-tab,
+#reviewDesk .ac-list {
+  min-width: 0;
+  overflow-x: auto;
+}
+#neckDock,
+#neckHome,
+#remoteDesk,
+#bandDesk,
+#reviewDesk {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+}
+#tabPlayer.academyFocus {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  max-width: none;
+  background: #101a17;
+  padding: clamp(10px, 4vw, 60px);
+}
+#tabPlayer.academyFocus details:not(#neckPanel) {
+  display: none;
+}
+body:has(#tabPlayer.academyFocus) {
+  overflow: hidden;
+}
+#cassetteShelf button.cover {
+  top: auto;
+  bottom: 4px;
+}
+#mentor h3,
+#mentor h4 {
+  font: bold 15px monospace;
+  color: #99dfc8;
+}
+#mentor input {
+  width: 62px;
+}
+#lessonName {
+  color: #ffce83;
+}
+@media (prefers-reduced-motion: reduce) {
+  #reviewDesk .ac-reel,
+  #academyNeck .rg-pulse {
+    animation: none;
+  }
+}
+
+.rg-hit:focus-visible {
+  fill: #fabe6755;
+  stroke: #ffce83;
+}
+#reviewDesk .ac-btn.on {
+  background: #ffce83;
+  color: #11201d;
+}
+#reviewDesk .ac-item.on,
+#reviewDesk .ac-deck.on {
+  border-color: #ffce83;
+}
+#reviewDesk .ac-item {
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
