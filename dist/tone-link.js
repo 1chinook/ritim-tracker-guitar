@@ -1,3 +1,5 @@
+import { shelf } from "./cassettes.js";
+import { createStage } from "./stage.js";
 import { parseScore, validateScore } from "./score-document.js";
 import { createTabPlayer } from "./tab-player.js";
 
@@ -17,7 +19,26 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       select.onchange();
     }
   }
+  let bound = null,
+    restoredProgress;
+  const stage = createStage(find, tr, normalize);
+  function persist(progress) {
+    if (!saved || !bound || score !== bound || !bpm) return;
+    try {
+      const data = JSON.parse(localStorage.getItem(key()));
+      if (data?.version !== 2 || data.revision !== revision) return;
+      localStorage.setItem(key(), JSON.stringify({ ...data, bpm, progress }));
+      draw();
+    } catch {
+      feedback.textContent = tr(
+        "İlerleme kaydedilemedi.",
+        "Progress could not be saved.",
+      );
+    }
+  }
   const player = createTabPlayer({
+    persist,
+    switchTone: stage.play,
     refresh: refreshReference,
     setTempo,
     pickTone,
@@ -39,6 +60,17 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     busy = false,
     saved = false;
   const key = () => prefix + normalize(title);
+  let revision;
+  const draw = shelf(
+    prefix,
+    (name) => {
+      if (busy) return;
+      input.value = name;
+      form.requestSubmit();
+    },
+    tr,
+  );
+  window.addEventListener("pagehide", stage.close);
   function refresh() {
     save.disabled = busy || !score || !bpm;
     forget.hidden = !saved;
@@ -75,16 +107,28 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
   find("pickTab").onclick = () => find("referenceFile").click();
   save.onclick = () => {
     try {
+      const stamp = crypto.randomUUID();
+      let favorite = false;
+      try {
+        favorite = !!JSON.parse(localStorage.getItem(key()))?.favorite;
+      } catch {}
       localStorage.setItem(
         key(),
         JSON.stringify({
           version: 2,
+          title,
+          revision: stamp,
+          favorite,
+          progress: player.progress,
           tab: validateScore(score, { song: true }),
           bpm,
           marks: player.marks,
         }),
       );
       saved = true;
+      bound = score;
+      revision = stamp;
+      draw();
       refresh();
       suggestions();
       feedback.textContent = tr(
@@ -101,6 +145,8 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
   forget.onclick = () => {
     try {
       localStorage.removeItem(key());
+      bound = null;
+      draw();
       saved = false;
       refresh();
       suggestions();
@@ -111,13 +157,16 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
   };
   input.oninput = () => {
     ++attempt;
+    stage.close();
     link.hidden = select.hidden = true;
     status.textContent = "";
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (busy || !input.value.trim()) return;
+    stage.close();
     const current = ++attempt;
+    persist(player.progress);
     const retain = score && normalize(title) === normalize(input.value);
     title = input.value.trim();
     find("pickTab").hidden = false;
@@ -128,6 +177,8 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       let restored = null;
       let tempo;
       restoredMarks = [];
+      bound = null;
+      restoredProgress = undefined;
       saved = false;
       try {
         const raw = localStorage.getItem(key());
@@ -139,6 +190,8 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
             if (Number.isInteger(data.bpm) && data.bpm >= 30 && data.bpm <= 240)
               tempo = data.bpm;
             restoredMarks = data.marks;
+            restoredProgress = data.progress;
+            revision = data.revision;
           } else restored = parseScore(raw, { song: true });
         }
       } catch {
@@ -148,6 +201,8 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
         );
       }
       openSong(restored, title, tempo);
+      bound = restored;
+      restoredProgress = undefined;
       restoredMarks = [];
     }
     link.hidden = select.hidden = true;
@@ -155,7 +210,7 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     select.replaceChildren();
     status.textContent = tr("Ton aranıyor…", "Looking for tone…");
     try {
-      const { tones, port } = await library();
+      const { tones, port, previews } = await library();
       if (current !== attempt) return;
       if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error();
       const matches = tones.filter(
@@ -163,7 +218,9 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       );
       for (const p of matches) select.add(new Option(p.part, p.id));
       select.hidden = matches.length < 2;
+      stage.setup(title, matches, previews);
       select.onchange = () => {
+        stage.preview(select.value);
         const params = new URLSearchParams({ ritimSong: title });
         if (select.value) params.set("tone", select.value);
         link.href = "http://127.0.0.1:" + port + "/#" + params;
@@ -205,10 +262,12 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       score = next;
       bpm = tempo;
       refresh();
-      player.load(score, bpm, restoredMarks);
+      player.load(score, bpm, restoredMarks, restoredProgress);
     },
     setBusy(value) {
       busy = value;
+      for (const button of find("cassetteShelf").querySelectorAll("button"))
+        button.disabled = value;
       for (const control of form.elements) control.disabled = value;
       refresh();
       player.setBusy(value);

@@ -22,7 +22,7 @@ const contentTypes = {
 export const server = http
   .createServer(async (request, response) => {
     try {
-      if (request.url === "/api/tones")
+      if (request.url === "/api/tones" || request.url === "/api/stage")
         return await toneLibrary(request, response);
       if (request.url === "/api/coach")
         return await coachApi(request, response);

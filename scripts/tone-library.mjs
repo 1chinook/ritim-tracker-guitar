@@ -1,3 +1,4 @@
+import { stage } from "./stage.mjs";
 const clean = (value) =>
   typeof value === "string" &&
   value.trim() &&
@@ -14,7 +15,7 @@ export async function toneLibrary(req, res) {
   }
   const host = req.headers.host;
   if (
-    req.method !== "GET" ||
+    req.method !== (req.url === "/api/stage" ? "POST" : "GET") ||
     !["127.0.0.1", "localhost"].some(
       (name) => host === name + ":" + req.socket.localPort,
     ) ||
@@ -30,7 +31,7 @@ export async function toneLibrary(req, res) {
   )
     return send(503, { error: "port" });
   const origin = "http://127.0.0.1:" + port;
-  try {
+  async function readPresets() {
     const response = await fetch(origin + "/api/presets", {
       redirect: "error",
       signal: AbortSignal.timeout(3000),
@@ -45,10 +46,31 @@ export async function toneLibrary(req, res) {
     }
     const list = JSON.parse(Buffer.concat(chunks).toString());
     if (!Array.isArray(list)) throw Error();
-    const tones = list
-      .filter((p) => clean(p?.id) && clean(p.song) && clean(p.part))
-      .map(({ id, song, part }) => ({ id, song, part }));
-    send(200, { port, tones });
+    return list.filter((p) => clean(p?.id) && clean(p.song) && clean(p.part));
+  }
+  try {
+    if (req.url === "/api/stage") {
+      if (req.headers.origin !== "http://" + host)
+        return send(403, { error: "origin" });
+      return send(200, await stage(req, origin, readPresets));
+    }
+    const list = await readPresets();
+    const previews = Object.fromEntries(
+      list.map((p) => [
+        p.id,
+        [p.amp, ...(Array.isArray(p.chain) ? p.chain.map((d) => d?.name) : [])]
+          .filter(clean)
+          .slice(0, 12)
+          .concat(
+            ["drive", "bass", "mid", "treble"]
+              .filter((k) => Number.isFinite(p.values?.[k]))
+              .map((k) => k + " " + p.values[k]),
+          )
+          .join(" · "),
+      ]),
+    );
+    const tones = list.map(({ id, song, part }) => ({ id, song, part }));
+    send(200, { port, tones, previews });
   } catch {
     send(503, { error: "offline" });
   }

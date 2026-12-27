@@ -1,0 +1,185 @@
+#cassetteShelf {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-block: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+#cassetteShelf:empty,
+#stageDesk[hidden],
+#songAdvice:empty,
+#tcSong:empty {
+  display: none;
+}
+#cassetteShelf article {
+  flex: 0 0 216px;
+  position: relative;
+  background: #1c211f;
+  border: 2px solid #48483e;
+  box-shadow: inset 0 0 0 2px #101411;
+  border-radius: 7px;
+  padding: 6px;
+}
+#cassetteShelf button {
+  border: 0;
+  border-radius: 4px;
+  background: var(--label);
+  color: #161c19;
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  padding: 6px;
+  text-align: left;
+  font: bold 13px monospace;
+  box-shadow: none;
+}
+#cassetteShelf strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 156px;
+}
+#cassetteShelf i {
+  height: 28px;
+  background:
+    radial-gradient(
+      circle at 22% center,
+      #171e19 4px,
+      #eee6cb 5px 8px,
+      transparent 9px
+    ),
+    radial-gradient(
+      circle at 78% center,
+      #171e19 4px,
+      #eee6cb 5px 8px,
+      transparent 9px
+    ),
+    linear-gradient(#212921 40%, #454a3a 40% 60%, #212921 60%);
+  border-radius: 16px;
+  margin-inline: 12px;
+}
+#cassetteShelf button + button {
+  position: absolute;
+  width: 32px;
+  right: 5px;
+  top: 5px;
+  background: transparent;
+  font-size: 19px;
+  padding: 2px;
+}
+#stageDesk {
+  padding: 8px 12px;
+  color: #ffdfa1;
+  background: #18221e;
+  overflow-wrap: anywhere;
+}
+#stageDesk button,
+#tabPlayer button {
+  cursor: pointer;
+}
+#studioNeck {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 8px auto;
+  border: 1px solid #776a50;
+  background: #242420;
+}
+#studioNeck i {
+  font: bold 13px/15px monospace;
+  text-align: center;
+  height: 15px;
+  border-right: 2px solid #80765b;
+  background: linear-gradient(
+    transparent 45%,
+    #887957 45% 54%,
+    transparent 54%
+  );
+}
+#studioNeck .target {
+  background: #ffbb70;
+  color: #1a1914;
+}
+#studioNeck .heard {
+  box-shadow: inset 0 0 0 2px #74e4bd;
+}
+#tabTrack [data-hit] b,
+#barHeat .bad {
+  background: #ff907b;
+  color: #271610;
+}
+#tabTrack [data-hit="correct"] b,
+#barHeat .good {
+  background: #89edbb;
+  color: #132019;
+}
+#barHeat .mid {
+  background: #ffc57c;
+  color: #221d11;
+}
+#tabTrack [data-hit] b:after {
+  content: attr(data-sign);
+  font: 11px monospace;
+}
+#barHeat {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-height: 80px;
+  overflow: auto;
+}
+#barHeat span {
+  font: bold 12px monospace;
+  padding: 4px;
+  border-radius: 3px;
+}
+#songAdvice,
+#tcSong {
+  font: 14px/1.5 monospace;
+  color: #a2ebca;
+  background: #101914;
+  padding: 8px;
+  border-left: 3px solid #e6a45e;
+}
+#tabPlayer:fullscreen,
+#tabPlayer.expanded {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: auto;
+  padding: clamp(10px, 4vw, 60px);
+  border-radius: 0;
+}
+#tabPlayer.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+#tabPlayer:fullscreen #studioNeck i {
+  height: clamp(16px, 4vh, 40px);
+  line-height: clamp(16px, 4vh, 40px);
+}
+#tcSongPlan:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+#tcSongPlan button {
+  width: auto;
+  min-height: 38px;
+  padding: 6px;
+  background: #28342e;
+  color: #ffdfa1;
+  border: 1px solid #9d865b;
+}
+#takeTab {
+  color: #ffae99;
+  background: #43241f;
+}
+#mastery,
+#hitInfo {
+  color: #a7efc6;
+}

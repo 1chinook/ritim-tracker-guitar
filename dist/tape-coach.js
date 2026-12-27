@@ -28,7 +28,8 @@ const options = (values, caption = (x) => x) =>
     .join("");
 function panel() {
   return `
-<header><h2>TAPE COACH</h2><i aria-hidden="true"></i><b>TC–01</b></header>
+<header><h2>TAPE COACH</h2><i aria-hidden="true"></i><b>TC–02</b></header><p id="tcSong"></p>
+<div id="tcSongPlan" hidden>${tr("Şarkıya göre günlük plan", "Daily song plan")} ${[15, 30, 60].map((m) => '<button type="button" class="tc-song-start" data-minutes="' + m + '">' + m + tr(" dk", " min") + "</button>").join("")}</div>
 <div class="tc-profile">
 <label>${tr("Seviye", "Level")}<select id="tcLevel">${options(levels, (x) => tr(["Başlangıç", "Orta", "İleri"], ["Beginner", "Intermediate", "Advanced"])[levels.indexOf(x)])}</select></label>
 <label>${tr("Odak", "Focus")}<select id="tcGoal">${options(Object.keys(drills), title)}</select></label>
@@ -211,7 +212,7 @@ export function createTapeCoach(setTempo) {
   function updateControls() {
     $("tape")
       .querySelectorAll(
-        "[data-action],.tc-profile input,.tc-profile select,.tc-start,#tcQuestion",
+        "[data-action],.tc-profile input,.tc-profile select,.tc-start,.tc-song-start,#tcQuestion",
       )
       .forEach(
         (el) =>
@@ -219,7 +220,9 @@ export function createTapeCoach(setTempo) {
             busy ||
             !!controller ||
             (timer !== undefined &&
-              el.matches(".tc-start,.tc-profile *,[data-action=plan]")) ||
+              el.matches(
+                ".tc-start,.tc-song-start,.tc-profile *,[data-action=plan]",
+              )) ||
             (el.dataset.action === "review" && !rows.length)),
       );
   }
@@ -400,6 +403,40 @@ export function createTapeCoach(setTempo) {
     if (timer !== undefined) stopTimer();
     const draft = $("tcQuestion")?.value || "";
     $("tape").innerHTML = panel();
+    $("tcSong").textContent = $("songAdvice").textContent;
+    $("tcSongPlan").hidden = !$("tcSong").textContent;
+    for (const button of $("tcSongPlan").querySelectorAll("button")) {
+      button.onclick = () => {
+        if (rollover()) return;
+        const goal = $("songAdvice").dataset.goal;
+        const next = {
+          ...profile,
+          goal,
+          bpm: Number($("bpmInput").value),
+          minutes: Number(button.dataset.minutes),
+        };
+        if (!validProfile(next)) return;
+        if (
+          done.length &&
+          !confirm(
+            tr(
+              "Bugünkü plan ve işaretler yenilensin mi?",
+              "Replace today's plan and checkmarks?",
+            ),
+          )
+        )
+          return;
+        profile = next;
+        ids = null;
+        done = [];
+        cache = {};
+        context = "";
+        lastChat = null;
+        init();
+        save();
+        output(tr("YEREL", "LOCAL"), $("songAdvice").textContent);
+      };
+    }
     $("tcQuestion").value = draft;
     for (const field of ["level", "goal", "minutes", "bpm"]) {
       const control = $("tc" + field[0].toUpperCase() + field.slice(1));

@@ -10,3 +10,4 @@
 | BUG-006 | Nota ölçümü | P2 | Kapatıldı | Baskın ikinci harmonikte YIN yarım periyodu seçerek üst oktavı bildiriyordu. | 44,1 ve 48 kHz sentetik girişlerde Pitchy ile 96/96 doğru sonuç ve Chrome A2 doğrulandı. | ../dist/pitch.js |
 | BUG-007 | TAPE COACH | P2 | Kapatıldı | Gemini pena için 80 BPM ve 3 dk önerdi. Plan 70 BPM ve 4 dk hesapladı. | 80 BPM hedef, 74 ritim, 6 BPM hata ve 15 dk ile Chrome’da canlı plan, sohbet ve pena kartı 70 BPM ve 4 dk gösterdi. | ../scripts/coach-api.mjs |
 | BUG-008 | Entegrasyon testi | P2 | Kapatıldı | Test, Midnight Studio panellerini açmadan gizli ton ve yeni şarkı kontrollerini bekliyordu. | Şarkı yüklendikten sonra doğru paneli açan test iki kez geçti. | ../scripts/song-smoke.mjs |
+| BUG-009 | Adaptive Practice Studio | P2 | Kapatıldı | Yeni kayıt başlarken eski tur sonucu görünüyordu. | Kayıt sırasında önceki sonuç gizlendi. Ardışık sentetik kayıtlarla Chrome testi geçti. | ../scripts/song-smoke.mjs |

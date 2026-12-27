@@ -6,6 +6,10 @@ export const english = {
   "Çalışma bölümü": "Practice section",
   "Bölümü işaretle": "Mark section",
   "İşareti kaldır": "Remove marker",
+  "Adaptif tempo ±5 BPM": "Adaptive tempo ±5 BPM",
+  "Akıllı döngü": "Smart loop",
+  "Live durumunu kontrol et": "Check Live",
+  "Oturumda ton geçişi": "Session tone switching",
   "Temiz turda +5 BPM": "Clean take +5 BPM",
   "Zor ölçüyü çalış": "Practice tricky bar",
   "Yalnızca tab takibi. Kayıt için daha kısa bir bölüm seç.":

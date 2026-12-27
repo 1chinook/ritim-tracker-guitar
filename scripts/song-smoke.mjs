@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import dgram from "node:dgram";
 import { once } from "node:events";
 import { mkdtemp, writeFile, unlink, rmdir } from "node:fs/promises";
 import os from "node:os";
@@ -10,6 +11,35 @@ import { createAppServer } from "../../auto-guitar-tone/server.mjs";
 const folder = await mkdtemp(path.join(os.tmpdir(), "ritim-song-"));
 const presetsPath = path.join(folder, "tones.json");
 const song = "İlk & Son";
+const live = dgram.createSocket("udp4");
+const writes = [];
+const control = {
+  name: "Drive",
+  key: "453",
+  min: 0,
+  max: 1,
+  norm: 0,
+  is_quantized: false,
+};
+live.on("message", (packet, peer) => {
+  const cmd = JSON.parse(packet);
+  if (cmd.action === "set_params") writes.push(cmd.values);
+  const data =
+    cmd.action === "set_params"
+      ? { count: 1 }
+      : {
+          token: "53",
+          track: "Studio",
+          devices: [{ name: "Amp", class_name: "Amp", params: [control] }],
+        };
+  live.send(
+    Buffer.from(JSON.stringify({ id: cmd.id, data })),
+    peer.port,
+    peer.address,
+  );
+});
+live.bind(0, "127.0.0.1");
+await once(live, "listening");
 await writeFile(
   presetsPath,
   JSON.stringify(
@@ -17,6 +47,13 @@ await writeFile(
       id: "demo" + i,
       song,
       part,
+      chain: [
+        {
+          name: "Amp",
+          class_name: "Amp",
+          params: [{ ...control, norm: i ? 0.65 : 0.25 }],
+        },
+      ],
       secret: "private",
     })),
   ),
@@ -24,6 +61,7 @@ await writeFile(
 let launches = 0;
 const agt = createAppServer({
   presetsPath,
+  livePort: live.address().port,
   launchLive: () => {
     launches++;
   },
@@ -103,9 +141,49 @@ try {
   await page.fill("#sectionName", "Solo");
   await page.click("#markPart");
   assert.equal(await page.inputValue("#toneChoice"), "demo1");
+  assert.match(await page.textContent("#tonePreview"), /Amp/);
+  await page.click("#checkLive");
+  await page.waitForSelector("#armLive");
+  assert.equal(writes.length, 0);
+  page.once("dialog", (d) => d.accept());
+  await page.click("#armLive");
+  await page.waitForSelector("#stageInfo:has-text('●')");
+  await page.click("#fullTab");
+  await page.waitForFunction(
+    () =>
+      document.fullscreenElement?.id === "tabPlayer" ||
+      document.querySelector("#tabPlayer").classList.contains("expanded"),
+  );
+  await page.click("#tabPlay");
+  const fps = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let count = 0;
+        const start = performance.now();
+        function sample(t) {
+          count++;
+          if (t - start > 1200)
+            resolve(Math.round((count * 1000) / (t - start)));
+          else requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      }),
+  );
+  console.log("Highway rAF/s", fps);
+  await page.click("#fullTab");
+  await page.waitForSelector("#stageInfo:has-text('Solo')");
+  await page.click("#tabReset");
+  assert.deepEqual(writes, [{ 453: { norm: 0.65 } }]);
+  await page.click("#armLive");
   await page.selectOption("#passages", "all");
   await page.fill("#bpmInput", "60");
   await page.click("#saveTab");
+  await page.click("#cassetteShelf button+button");
+  assert.equal(
+    await page.getAttribute("#cassetteShelf button+button", "aria-pressed"),
+    "true",
+  );
+  assert.equal(await page.locator("#studioNeck i").count(), 42);
   await page.click("#tabPlay");
   await page.waitForFunction(
     () => +document.querySelector("#tabSeek").value >= 480,
@@ -222,6 +300,33 @@ try {
   await page.click("#recordBtn");
   await page.waitForSelector("#studioReturn", { timeout: 12000 });
   assert.equal(await page.inputValue("#bpmInput"), "105");
+  assert.match(await page.textContent("#mastery"), /100\/100/);
+  assert.equal(await page.locator("#barHeat .good").count(), 1);
+  await page.click("#saveTab");
+  await page.check("#adaptiveMode");
+  await page.check("#smartLoop");
+  await page.evaluate(() => {
+    window.cleanTake = false;
+  });
+  await page.click("#takeTab");
+  await page.waitForSelector("#studioReturn", { timeout: 12000 });
+  assert.equal(await page.inputValue("#bpmInput"), "100");
+  assert.match(await page.textContent("#tcSong"), /Eksik/);
+  assert.equal(await page.locator("#barHeat .bad").count(), 1);
+  assert.match(await page.textContent("#tabPlay"), /Duraklat/);
+  await page.click("#tabReset");
+  await page.reload();
+  await page.click("#cassetteShelf button:first-child");
+  await page.waitForSelector("#tabPlayer");
+  assert.equal(await page.inputValue("#barA"), "5");
+  assert.equal(await page.inputValue("#barB"), "5");
+  assert.match(await page.textContent("#mastery"), /0\/100/);
+  for (const m of [15, 60, 30]) {
+    await page.click("#tcSongPlan [data-minutes='" + m + "']");
+    assert.equal(await page.inputValue("#tcMinutes"), String(m));
+  }
+  assert.equal(await page.inputValue("#tcMinutes"), "30");
+  assert.equal(await page.inputValue("#tcGoal"), "picking");
   await page.click("#forgetTab");
   await page.reload();
   await prepare(song);
@@ -232,6 +337,7 @@ try {
     "Song, tone selection, new tone, chord TAB, tempo, storage, 320px and offline passed.",
   );
 } finally {
+  live.close();
   await browser?.close();
   server?.close();
   agt.close();

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="instruments.css" />
     <link rel="stylesheet" href="tape.css" />
     <link rel="stylesheet" href="song.css" />
+    <link rel="stylesheet" href="adaptive.css" />
   </head>
   <body>
     <header class="topbar">
@@ -57,7 +58,7 @@
       <section id="calisma" aria-labelledby="practiceHeading">
         <h1 class="sr-only" id="practiceHeading">Gitar çalışma seansı</h1>
         <form id="songDesk">
-          <strong class="songBrand">Song Studio</strong>
+          <strong class="songBrand">Adaptive Practice Studio</strong>
           <label for="songSearch">Hangi şarkıyı çalacaksın?</label>
           <input
             id="songSearch"
@@ -74,6 +75,13 @@
           <a id="toneOpen" target="_blank" rel="noopener noreferrer" hidden></a>
           <span id="songStatus" role="status"></span>
         </form>
+        <div id="stageDesk" class="studioStrip" hidden>
+          <output id="tonePreview"></output
+          ><button type="button" id="checkLive">Live durumunu kontrol et</button
+          ><button type="button" id="armLive" hidden>Oturumda ton geçişi</button
+          ><span role="status" id="stageInfo"></span>
+        </div>
+        <div id="cassetteShelf"></div>
         <div class="studio-layout">
           <div class="live-board">
             <div class="board-heading">
@@ -193,6 +201,13 @@
                   İşareti kaldır
                 </button>
               </div>
+              <div class="studioStrip">
+                <strong>GUITAR HIGHWAY</strong
+                ><button id="fullTab" type="button">Tam ekran</button
+                ><button id="takeTab" type="button">REC</button
+                ><span id="nextFret"></span><strong id="hitInfo"></strong>
+              </div>
+              <div id="studioNeck" aria-hidden="true"></div>
               <div id="tabWindow"><div id="tabTrack"></div></div>
               <div class="tabButtons">
                 <button type="button" id="tabPlay"></button
@@ -225,6 +240,20 @@
                   ></label
                 >
               </div>
+              <div class="studioStrip">
+                <label
+                  ><input type="checkbox" id="adaptiveMode" />
+                  <span>Adaptif tempo ±5 BPM</span></label
+                >
+                <label
+                  ><input type="checkbox" id="smartLoop" />
+                  <span>Akıllı döngü</span></label
+                >
+                <button type="button" id="halfSpeed">%50 → %100</button>
+                <output id="mastery"></output>
+              </div>
+              <div id="barHeat"></div>
+              <p id="songAdvice"></p>
               <div class="studioStrip">
                 <span role="status" id="takeStatus"></span>
                 <button type="button" id="weakBar" hidden>

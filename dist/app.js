@@ -121,6 +121,9 @@ function sync() {
   document
     .querySelectorAll("[data-mode]")
     .forEach((button) => (button.disabled = busy));
+  find("takeTab").disabled = record.disabled;
+  find("takeTab").textContent =
+    state === "recording" ? "■ STOP" : state === "preparing" ? "×" : "● REC";
   record.dataset.recording = String(state === "recording");
   document.querySelector(".studio-layout").dataset.state = state;
 }
@@ -308,7 +311,11 @@ function renderLive(report, reference = session?.reference, finished = false) {
   }
   const elapsed = report?.duration ?? 0;
   if (state === "recording" && report && mode.value === "song")
-    desk.follow(elapsed);
+    desk.follow(
+      elapsed,
+      report.song?.rows,
+      (report.preview ?? report.latest)?.midi,
+    );
   const targetIndex = reference.notes.findIndex(
     (note) => elapsed <= note.time + note.tolerance,
   );

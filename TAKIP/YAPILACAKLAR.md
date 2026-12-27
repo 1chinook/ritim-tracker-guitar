@@ -24,3 +24,5 @@
 | IS-036 | P2 | Tamamlandı | BUG-007 için koç metniyle planı eşleştir | Canlı plan ve sohbet üç kartla eşleşti. Sıra değişimi ve çelişkili model yanıtı test edildi. | ../scripts/coach-api.mjs |
 | IS-037 | P2 | Tamamlandı | Şarkı adına göre Auto Guitar Tone bağlantısı, 4096 adımlık sabit BPM tab takibi ve tarayıcıda saklama | 109/109 Node, biçim, altı genişlik ve iki sunuculu Chrome testi geçti. 160 adım, çevrimdışı yükleme ve iki bölüm doğrulandı. | ../scripts/song-smoke.mjs |
 | IS-038 | P1 | Tamamlandı | Song Studio v0.5 ile bölüm ve ton eşleştirme, A–B takibi, hız ayarı ve ölçüye göre tekrar | Yerel kayıt, çevrimdışı tab, bölüm tonu, döngü ve sentetik performansla tempo artışı Chrome’da doğrulandı. | ../scripts/song-smoke.mjs |
+| IS-039 | P1 | Tamamlandı | Adaptive Practice Studio v0.6 | Adaptif tempo, zor ölçü döngüsü, Highway, koç planları, kaset rafı ve simüle Live kanalında izinli ton değişimi doğrulandı. | ../scripts/song-smoke.mjs |
+| IS-040 | P1 | Bekliyor | Gerçek Ableton Live kanalında bölüm geçişini doğrula | İzin öncesi kanal değişmemeli, izinle Solo tonu uygulanmalı ve kanal değişince işlem durmalı. | ../scripts/stage.mjs |

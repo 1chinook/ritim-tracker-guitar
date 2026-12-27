@@ -6,6 +6,13 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Adaptive Practice Studio · v0.6
+
+1. Şarkı hazırla ve kendi tabını aç. **%50 → %100** yarı hızdan başlatır. **Adaptif tempo** açıkken en az iki hedefli temiz turda özgün tempoya kadar 5 BPM eklenir. Ustalık 70’in altına düşerse yarı hıza kadar 5 BPM çıkarılır. Alt sınır 30 BPM’dir. Yarım kalan turlar hızı ve ustalığı değiştirmez.
+2. **Guitar Highway** ekranında turuncu hedefi ve sıradaki tel–perde çiftini izle. Yeşil çerçeve duyulan notanın olası konumlarını gösterir. ✓ doğru, ← erken, → geç, ! yanlış, × eksik ve ? belirsizdir. Ustalık, ±55 ms içinde doğru çalınan notaların hedef ve fazla vuruş toplamına oranıdır. Ölçü renkleri yalnızca o ölçünün hedeflerini gösterir. **Akıllı döngü** zor ölçüyü tekrar oynatır. Yeni kaydı REC ile başlat.
+3. Tabı kaydedince kaset rafı son aralığı, konumu, tempoyu, en yüksek temiz BPM’yi, toplam süreyi ve son 200 tamamlanmış turun özetini tarayıcıda saklar. Yeni bölüm işaretlerini ayrıca kaydet. TAPE COACH son 20 turdaki yaygın hataya göre egzersiz önerir ve son yedi günü önceki yedi günle karşılaştırır. 15, 30 veya 60 dakikalık şarkı planı yerel çalışır ve Gemini isteği yapmaz.
+4. Giriş, Kıta, Nakarat ve Solo gibi bölümleri Auto Guitar Tone’daki adlarla işaretle. Tonun amfi ve cihazlarını önizle. **Live durumunu kontrol et** ile kanalı gör. **Oturumda ton geçişi** onaylandığında oynatma ve kayıtta eşleşen bölümün parametreleri uygulanır. Çakışmada en son eşleşen işaret kullanılır. Aynı adda birden çok ton varsa geçiş atlanır. Onay en fazla bir saat sürer. Geçişi kapatmak son uygulanmış ayarları korur. Kanal, model veya cihaz sırası uyumsuzsa ya da 64’ten fazla değişiklik gerekiyorsa otomatik geçiş durur. Zinciri Auto Guitar Tone’da elle hazırla.
+
 ## Song Studio · v0.5
 
 Auto Guitar Tone’u kendi `BASLAT.bat` dosyasıyla aç. Ritim İzi’nin yerel sunucusu varsayılan olarak `127.0.0.1:4176` adresinde kayıtlı tonları arar. Farklı bir port kullanıyorsan Ritim İzi’ni aynı `TONE_PORT` değeriyle başlat.

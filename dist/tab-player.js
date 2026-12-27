@@ -3,7 +3,15 @@ import { ticksPerBeat } from "./score-document.js";
 import { createReference } from "./practice-session.js";
 import { passage, sections, takeResult } from "./song-studio.js";
 
-export function createTabPlayer({ refresh, setTempo, pickTone }) {
+import { assess, practiceBrief, advice } from "./adaptive.js";
+import { highway } from "./highway.js";
+export function createTabPlayer({
+  refresh,
+  setTempo,
+  pickTone,
+  persist,
+  switchTone,
+}) {
   const find = (id) => document.getElementById(id);
   const root = find("tabPlayer"),
     track = find("tabTrack"),
@@ -23,6 +31,89 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
     retry = find("weakBar");
   const tr = (x, y) => (document.documentElement.lang === "en" ? y : x);
   const back = find("studioReturn");
+  const lane = highway(find, tr),
+    adaptive = find("adaptiveMode"),
+    smart = find("smartLoop");
+  let history = [],
+    secondsTotal = 0,
+    best = 0,
+    liveFrame = 0,
+    heard,
+    playing = false;
+  function progress() {
+    return {
+      first: +a.value,
+      last: +b.value,
+      tick: +seek.value,
+      selected,
+      history,
+      secondsTotal,
+      best,
+    };
+  }
+  function remember() {
+    if (timeline && range && bpm) persist(progress());
+  }
+  function percent(first, last) {
+    const take = history.findLast((t) => t.first === first && t.last === last);
+    return take ? " · " + take.mastery + "/100" : "";
+  }
+  function brief() {
+    find("mastery").textContent =
+      tr("Ustalık", "Mastery") + (percent(+a.value, +b.value) || " · —");
+    find("songAdvice").textContent = advice(history, tr);
+    const { error } = practiceBrief(history);
+    find("songAdvice").dataset.goal =
+      {
+        early: "rhythm",
+        late: "rhythm",
+        wrong: "strings",
+        extra: "picking",
+        missing: "picking",
+        uncertain: "strings",
+      }[error] || "speed";
+    if (find("tcSongPlan")) find("tcSongPlan").hidden = !history.length;
+    if (find("tcSong"))
+      find("tcSong").textContent = find("songAdvice").textContent;
+  }
+  find("fullTab").onclick = async () => {
+    try {
+      if (root.classList.contains("expanded")) {
+        root.classList.remove("expanded");
+        find("fullTab").textContent = tr("Tam ekran", "Fullscreen");
+        return;
+      }
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch {
+      find("fullTab").textContent = root.classList.toggle("expanded")
+        ? tr("Küçült", "Exit")
+        : tr("Tam ekran", "Fullscreen");
+    }
+  };
+  document.addEventListener(
+    "fullscreenchange",
+    () =>
+      (find("fullTab").textContent =
+        document.fullscreenElement === root
+          ? tr("Küçült", "Exit")
+          : tr("Tam ekran", "Fullscreen")),
+  );
+  find("takeTab").onclick = () => find("recordBtn").click();
+  adaptive.onchange = () => {
+    if (adaptive.checked) auto.checked = false;
+  };
+  auto.onchange = () => {
+    if (auto.checked) adaptive.checked = false;
+  };
+  find("halfSpeed").onclick = () => {
+    adaptive.checked = true;
+    auto.checked = false;
+    setTempo(Math.max(30, score.bpm / 2));
+    remember();
+  };
+  speed.onchange = remember;
+  seek.onchange = remember;
   back.onclick = () => {
     if (!retry.hidden) retry.click();
     root.scrollIntoView({ block: "center" });
@@ -44,11 +135,19 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
     name.placeholder = tr("Bölüm adı · ör. Solo", "Section name · e.g. Solo");
     const item = (m, id) =>
       new Option(
-        (m.name ?? tr("Ölçü", "Bars")) + " · " + m.first + "–" + m.last,
+        (m.name ?? tr("Ölçü", "Bars")) +
+          " · " +
+          m.first +
+          "–" +
+          m.last +
+          percent(m.first, m.last),
         id,
       );
     menu.replaceChildren(
-      new Option(tr("Tümü", "All") + " · 1–" + count, "all"),
+      new Option(
+        tr("Tümü", "All") + " · 1–" + count + percent(1, count),
+        "all",
+      ),
       ...marks.map((m, i) => item(m, "m" + i)),
       ...sections(count).map((m, i) => item(m, "s" + i)),
       new Option(tr("Özel aralık", "Custom range"), "custom"),
@@ -64,6 +163,8 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
     seek.min = range.start;
     seek.max = range.end;
     selected = id;
+    lane.select(timeline.events, range);
+    brief();
     options();
     const mark = id.startsWith("m") ? marks[+id.slice(1)] : null;
     name.value = mark?.name ?? "";
@@ -76,6 +177,7 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
   function change(first, last, id) {
     choose(first, last, id);
     refresh();
+    remember();
   }
   menu.onchange = () => {
     const id = menu.value;
@@ -170,6 +272,12 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
       track.children[index].classList.add("current");
     }
     const e = events[index];
+    lane.show(events, index, score.tuning, range.end, heard);
+    if (playing || frame) {
+      const bar = 1 + Math.floor(Math.min(tick, range.end - 1) / measureTicks);
+      const part = marks.findLast((m) => m.first <= bar && bar <= m.last);
+      switchTone(part?.name);
+    }
     const x = e.x + (e.width * (tick - e.startTicks)) / e.durationTicks;
     track.style.transform = "translateX(" + -x + "px)";
     seek.value = Math.floor(tick);
@@ -189,11 +297,17 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
       origin = now - (tick * 1000) / rate();
     }
     position(tick);
-    if (tick >= range.end) pause();
-    else frame = requestAnimationFrame(animate);
+    if (tick >= range.end) {
+      pause();
+      remember();
+    } else frame = requestAnimationFrame(animate);
   }
   play.onclick = () => {
-    if (frame) return pause();
+    if (frame) {
+      pause();
+      remember();
+      return;
+    }
     if (+seek.value >= range.end) position(range.start);
     origin = performance.now() - (Number(seek.value) * 1000) / rate();
     frame = requestAnimationFrame(animate);
@@ -206,13 +320,23 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
   reset.onclick = () => {
     pause();
     position(0);
+    remember();
   };
-  window.addEventListener("pagehide", pause);
+  window.addEventListener("pagehide", () => {
+    pause();
+    remember();
+  });
   document.addEventListener("preferenceschange", () => {
     label();
-    if (timeline) options();
+    if (timeline) {
+      options();
+      brief();
+    }
   });
   return {
+    get progress() {
+      return progress();
+    },
     get marks() {
       return marks;
     },
@@ -234,9 +358,28 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
         score.bpm,
         report.duration,
       );
+      const rows = report.song.rows;
+      lane.paint(rows, report.duration, completed);
+      const take = assess(rows, bpm, score.bpm, completed);
+      if (completed) {
+        history.push({
+          ...take,
+          first: +a.value,
+          last: +b.value,
+          weak: result.weak,
+          date: Date.now(),
+          bpm,
+        });
+        history = history.slice(-200);
+        if (take.clean) best = Math.max(best, bpm);
+        options();
+        brief();
+      }
+      secondsTotal += report.duration;
       weak = result.weak;
       retry.hidden = !weak;
-      const advance = auto.checked && result.next > bpm;
+      if (adaptive.checked) result.next = take.next;
+      const advance = (auto.checked || adaptive.checked) && result.next !== bpm;
       if (advance) {
         try {
           createReference(range.score, result.next);
@@ -245,6 +388,21 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
           /* The minimum spacing between attacks can limit speed. */
         }
       }
+      if (completed && smart.checked && weak) {
+        const original = weak;
+        loop.checked = true;
+        const notes = rows.filter((r) => r.target?.measure === weak).length;
+        const first =
+          notes < 2 && weak === +b.value ? Math.max(+a.value, weak - 1) : weak;
+        change(
+          first,
+          notes < 2 ? Math.min(+b.value, weak + 1) : weak,
+          "custom",
+        );
+        weak = original;
+        play.click();
+      }
+      remember();
       hint.textContent = weak
         ? tr("Zor ölçü · ", "Tricky bar · ") + weak
         : advance && bpm === result.next
@@ -254,7 +412,7 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
         hint.textContent + tr(" · Stüdyoya dön", " · Back to studio");
       back.hidden = false;
     },
-    load(next, tempo, restored = []) {
+    load(next, tempo, restored = [], saved) {
       if (score === next && bpm === tempo) return;
       back.hidden = true;
       pause();
@@ -271,6 +429,25 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
       timeline = null;
       range = null;
       marks = [];
+      lane.reset();
+      heard = undefined;
+      history = Array.isArray(saved?.history)
+        ? saved.history
+            .slice(-200)
+            .filter(
+              (t) =>
+                Number.isInteger(t?.mastery) &&
+                t.mastery >= 0 &&
+                t.mastery <= 100 &&
+                Number.isFinite(t.date) &&
+                (!t.weak || Number.isInteger(t.weak)),
+            )
+        : [];
+      secondsTotal = Number.isFinite(saved?.secondsTotal)
+        ? saved.secondsTotal
+        : 0;
+      best = Number.isInteger(saved?.best) ? saved.best : 0;
+      brief();
       track.replaceChildren();
       if (!score?.events.length) return;
       timeline = compileScore(score, { song: true });
@@ -314,19 +491,63 @@ export function createTabPlayer({ refresh, setTempo, pickTone }) {
       track.append(fragment);
       index = 0;
       track.firstChild.classList.add("current");
-      choose(1, count, "all");
+      if (
+        saved &&
+        Number.isInteger(saved.first) &&
+        Number.isInteger(saved.last) &&
+        saved.first >= 1 &&
+        saved.first <= saved.last &&
+        saved.last <= count
+      ) {
+        const m = marks.findIndex(
+          (x) => x.first === saved.first && x.last === saved.last,
+        );
+        choose(
+          saved.first,
+          saved.last,
+          m >= 0
+            ? "m" + m
+            : saved.first === 1 && saved.last === count
+              ? "all"
+              : "custom",
+        );
+        if (Number.isFinite(saved.tick) && saved.tick < range.end)
+          position(saved.tick);
+      } else choose(1, count, "all");
     },
     setBusy(value) {
+      cancelAnimationFrame(liveFrame);
+      playing = false;
+      heard = undefined;
       back.disabled = value;
+      if (value) back.hidden = true;
       for (const control of root.querySelectorAll("input,select,button"))
         control.disabled = value;
+      find("fullTab").disabled = false;
       if (value) {
         pause();
         if (timeline) position(0);
       }
     },
-    follow(seconds) {
-      if (timeline) position(range.start + seconds * rate());
+    follow(seconds, rows, midi) {
+      if (!timeline) return;
+      if (!playing) {
+        for (const col of track.querySelectorAll("[data-hit]")) {
+          delete col.dataset.hit;
+          delete col.dataset.sign;
+        }
+      }
+      playing = true;
+      heard = midi;
+      if (rows) lane.paint(rows, seconds, false);
+      cancelAnimationFrame(liveFrame);
+      const start = performance.now();
+      function draw() {
+        const dt = (performance.now() - start) / 1000;
+        position(range.start + (seconds + Math.min(dt, 0.15)) * rate());
+        if (dt < 0.15) liveFrame = requestAnimationFrame(draw);
+      }
+      draw();
     },
   };
 }

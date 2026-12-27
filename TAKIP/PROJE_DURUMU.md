@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Aşama | Song Studio v0.5.0 · yerel prototip |
-| Son doğrulama | 115/115 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sentetik kayıtla zor ölçü ve otomatik tempo doğrulandı. |
+| Aşama | Adaptive Practice Studio v0.6.0 · yerel prototip |
+| Son doğrulama | 119/119 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sentetik kayıt ve Live simülasyonu kullanıldı. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -37,5 +37,7 @@
 | 2026-12-27 | IS-036 / BUG-007 gönderim kontrolünde 650 karakter sınırı aşılırsa üç egzersiz satırının korunması sağlandı. | Uzun yanıt senaryosu dahil 111/111 test, biçim ve altı genişlikte Chrome geçti. | IS-020. |
 | 2026-12-27 | IS-038 Song Studio v0.5.0 ile isimli bölümler, ton seçimi, A–B takibi, zor ölçüye dönüş ve isteğe bağlı hız artışı eklendi. | 115/115 test, biçim, altı genişlik ve iki sunuculu Chrome geçti. Sentetik sesle 5. ölçü ve 100 → 105 BPM doğrulandı. | IS-020 ve gerçek Live kanalında ton kontrolü. |
 | 2026-12-27 | IS-038 v0.5.0 gönderim öncesi son kontrol yapıldı. | 115/115 test, biçim, altı genişlikte arayüz, çevrimdışı tab ve iki sunuculu Song Studio testi yeniden geçti. | IS-020 ve gerçek Live kanalında ton kontrolü. |
+| 2026-12-27 | IS-039 ve BUG-009 · Adaptif tempo, ölçü döngüsü, Guitar Highway, yerel koç planı, kaset rafı ve onaylı ton geçişi eklendi. | 119/119 test, biçim ve Chrome geçti. Sentetik kayıtta 100 → 105 → 100 BPM, 15/30/60 dk planlar, kayıt geri yükleme ve simüle Live kanalına Solo parametresi doğrulandı. | IS-020 ve IS-040. |
+| 2026-12-27 | IS-039 v0.6.0 gönderim öncesi son kontrol yapıldı. | 119/119 test, biçim, altı genişlikte Chrome, çevrimdışı tab ve iki sunuculu Song Studio testi yeniden geçti. | IS-020 ve IS-040. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.
