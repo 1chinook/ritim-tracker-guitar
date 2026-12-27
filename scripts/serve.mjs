@@ -1,8 +1,14 @@
+import { toneLibrary } from "./tone-library.mjs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { existsSync } from "node:fs";
+import { createCoachApi } from "./coach-api.mjs";
+const env = new URL("../.env", import.meta.url);
+if (existsSync(env)) process.loadEnvFile(env);
+const coachApi = createCoachApi();
 const port = Number(process.env.PORT || 3002);
 const publicDirectory = fileURLToPath(new URL("../dist/", import.meta.url));
 const contentTypes = {
@@ -13,9 +19,13 @@ const contentTypes = {
   ".mjs": "text/javascript; charset=utf-8",
 };
 
-http
+export const server = http
   .createServer(async (request, response) => {
     try {
+      if (request.url === "/api/tones")
+        return await toneLibrary(request, response);
+      if (request.url === "/api/coach")
+        return await coachApi(request, response);
       const pathname = decodeURIComponent(
         new URL(request.url, "http://localhost").pathname,
       );
@@ -39,5 +49,5 @@ http
     }
   })
   .listen(port, "127.0.0.1", () =>
-    console.log(`Ritim İzi: http://127.0.0.1:${port}`),
+    console.log(`Ritim İzi: http://127.0.0.1:${server.address().port}`),
   );

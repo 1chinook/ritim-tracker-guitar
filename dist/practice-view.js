@@ -230,8 +230,9 @@ export function createPracticeView() {
         ...attacks.map((a) => marker(a.time, "b")),
       );
     },
+    sessions: [],
     complete(report) {
-      save(report);
+      this.sessions = save(report);
       return close();
     },
   };

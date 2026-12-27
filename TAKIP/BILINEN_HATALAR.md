@@ -8,3 +8,5 @@
 | BUG-004 | Tam ekran | P2 | Kapatıldı | Seans bitince odak kayıt düğmesinde kalıyor ve tam ekran etiketi dil değişimini izlemiyordu. | Seans sonunda rapor odağını ve çıkış sonrası İngilizce ve Türkçe etiketleri doğrula. | ../dist/practice-view.js |
 | BUG-005 | Stüdyo | P2 | Kapatıldı | Stüdyo oynatıcı oluşturulmadan başlatıldığında sayfa açılışı kesiliyordu. | Chrome açılışında hata olmadığını ve kayıt sonrasında dalga formu üzerinden oynatıcıya erişildiğini doğrula. | ../dist/app.js |
 | BUG-006 | Nota ölçümü | P2 | Kapatıldı | Baskın ikinci harmonikte YIN yarım periyodu seçerek üst oktavı bildiriyordu. | 44,1 ve 48 kHz sentetik girişlerde Pitchy ile 96/96 doğru sonuç ve Chrome A2 doğrulandı. | ../dist/pitch.js |
+| BUG-007 | TAPE COACH | P2 | Açık | Gemini pena için 80 BPM ve 3 dk önerdi. Plan 70 BPM ve 4 dk hesapladı. | 80 BPM hedef, 74 ritim, 6 BPM hata ve 15 dk ile plan ve sohbeti kontrol et. | ../dist/tape-model.js |
+| BUG-008 | Entegrasyon testi | P2 | Kapatıldı | Test, Midnight Studio panellerini açmadan gizli ton ve yeni şarkı kontrollerini bekliyordu. | Şarkı yüklendikten sonra doğru paneli açan test iki kez geçti. | ../scripts/song-smoke.mjs |

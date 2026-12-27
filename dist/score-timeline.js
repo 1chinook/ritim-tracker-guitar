@@ -3,8 +3,8 @@ import { midiToFrequency } from "./pitch.js";
 
 // Arayüz ve ses motoru aynı zaman çizelgesini tüketebilecek.
 // Teknikler taşınır ama bu aşamada sese uygulanmaz.
-export function compileScore(input) {
-  const score = validateScore(input);
+export function compileScore(input, options) {
+  const score = validateScore(input, options);
   const secondsPerTick = 60 / score.bpm / ticksPerBeat;
   const measureTicks =
     (score.meter.beats * ticksPerBeat * 4) / score.meter.unit;

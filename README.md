@@ -6,6 +6,26 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Şarkı, ton ve kayan tab
+
+Auto Guitar Tone’u kendi `BASLAT.bat` dosyasıyla aç. Ritim İzi’nin yerel sunucusu varsayılan olarak `127.0.0.1:4176` adresinde kayıtlı tonları arar. Farklı bir port kullanıyorsan Ritim İzi’ni aynı `TONE_PORT` değeriyle başlat.
+
+1. Şarkı adını yazıp **Şarkıyı hazırla** düğmesine bas. Aynı adla kayıtlı bölümlerden birini seç. **Tonu aç** ile Auto Guitar Tone’a geç. **Tonlar** panelinde kanalı kontrol et ve **Live’da aç** düğmesini kullan. Yeni ton için **Referans** panelinden kendi ses dosyanı açıp aynı adla kaydet.
+2. Ritim İzi’nde kendi Guitar Pro, MusicXML veya Ritim İzi JSON dosyanı seç. Gerekirse gitar partisini ve ölçü aralığını belirle. Şarkı görünümü altı telli, sabit tempolu en fazla 4.096 adım gösterir. Canlı puanlama için kısa ve tek sesli bir bölüm seç.
+3. Hedef BPM’yi ayarla. **Tabı izle** mikrofonu açmadan tel ve perde numaralarını kaydırır. **Tabı ve BPM’i kaydet** seçtiğin bölümü bu tarayıcıda şarkı adına bağlar. **Kaydı unut** yalnızca bu yerel eşleşmeyi siler.
+
+Şarkı adı Gemini’ye gönderilmez. İnternetten tab indirilmez. Ton sunucusu kapalıyken tab kullanılabilir. İki proje aynı üst klasördeyse `node scripts/song-smoke.mjs` ile geçici tonları ve tarayıcı akışını denetleyebilirsin.
+
+## TAPE COACH
+
+Profilini, günlük süreni ve hedef temponu seç. ▶ tuşu sayacı başlatır ve stüdyo temposunu ayarlar. Kaydı ayrıca başlatabilirsin. Bitirdiğin egzersizleri işaretle. Süre hedefi bu işaretlere dayanır. Profil, günlük plan ve değerlendirmeler tarayıcıda tutulur. 7 ve 30 günlük özetler en son 30 seansla sınırlıdır. Ritim yanındaki değişim, ölçülebilen skorların ilk ve son yarılarının ortalama farkıdır. Δ BPM hedefle ölçülen tempo arasındaki ortalama mutlak farktır.
+
+İsteğe bağlı Gemini desteği için proje kökündeki `.env` dosyasına `GEMINI_API_KEY=...` ekle ve sunucuyu yeniden başlat. Anahtarı `dist` içine koyma. Yalnızca yerel Node sunucusuyla kullan. Ücretsiz kullanım için AI Studio projesinin [kotası ve ücretlendirmesini](https://ai.google.dev/gemini-api/docs/pricing) kontrol et. Yerel sınır ücret garantisi vermez.
+
+Gemini tuşları profil, dil ve sayısal özeti Google’a gönderir. Sohbette ayrıca en fazla 280 karakterlik soru ve önceki konuşmadan en fazla 180 karakter gönderilir. Kişisel veri yazma. Ses, dosya adı ve nota dizisi aktarılmaz. Sohbet sekme belleğindedir. Koç belleğini sıfırlamak seans geçmişini ve sunucudaki kullanım sayacını korur.
+
+`gemini-3.5-flash-lite` için minimum düşünme düzeyi, 256 çıktı tokeni sınırı ve otomatik tekrarsız tek istek kullanılır. Aynı günlük plan ve değişmeyen özetler önbellekten gelir. Sunucu günlük 12 denemeden sonra UTC gece yarısına kadar durur. Başarısız denemeler sayılır. `.coach-usage.json` yalnızca UTC tarihini, çağrı sayısını ve sağlayıcının bildirdiği toplam token sayısını tutar. Anahtar, bağlantı veya kota yoksa yerel plan ve öneriler kullanılabilir.
+
 ## Çalışma seansı
 
 **Tam ekran** canlı göstergeleri büyütür. Esc veya **Ekranı küçült** ile dön. Tarayıcı tam ekranı desteklemiyorsa çalışma alanı sekmeyi kaplar. Mobilde **Çalışma ayarları** başlığı ayarları açıp kapatır.

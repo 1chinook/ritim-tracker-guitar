@@ -3,7 +3,7 @@
 | Alan | Değer |
 | --- | --- |
 | Aşama | Canlı gitar koçu v0.4.0 · yerel prototip |
-| Son doğrulama | 104/104 test, biçim ve Chrome kontrolleri geçti. Harmonik testinde 96/96 doğru frekans. |
+| Son doğrulama | 109/109 test, biçim ve Chrome kontrolleri geçti. Canlı Gemini plan ve sohbet denemesinde 409 token bildirildi. BUG-007 açık. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -29,5 +29,9 @@
 | 2026-12-25 | v0.4.0 için 32 dosyanın GitHub gönderimi öncesi son incelemesi yapıldı. | 101/101 test, biçim, altı genişlikte Chrome ve Git fark kontrolü geçti. Pitchy dosyaları aynı içerikle yeniden üretildi. | IS-020. |
 | 2026-12-25 | IS-033 kapsamında YIN, SIMD, tamponlar, akort işçisi ve canlı önizleme iyileştirildi. | 104/104 test, biçim, yeniden üretim ve altı genişlikte Chrome geçti. 12e2126 ile dönüşümlü 15 tekrarda 96/96 doğru, ortanca 53,22 → 21,65 ms. 1.000 sentetik girdide sonuçlar aynı. Chrome sentetik A2 ile 7 tekrarda akort 134,6 → 69,8 ms, ilk güven 181,4 → 98,9 ms. | IS-020 fiziksel ölçüm. |
 | 2026-12-25 | IS-033 için GitHub gönderimi öncesinde 19 dosya incelendi. | 104/104 test, biçim, altı genişlikte Chrome ve SIMD modülünün yeniden üretimi geçti. 96/96 doğru, ortanca 21,93 ms. 1.000 sentetik girdide 12e2126 ile fark yok. | IS-020. |
+| 2026-12-25 | IS-034 TAPE COACH için iki dilli retro panel, yerel plan, sayaç, seans özetleri, sohbet ve Gemini 3.5 Flash-Lite bağlantısı eklendi. | 109/109 test, biçim ve altı genişlikte Chrome geçti. Yerel sunucu anahtarsız çalıştı. Sahte sağlayıcıyla istek sınırı, doğrulama ve kullanım sayacı denendi. | IS-035 canlı API denemesi, IS-020. |
+| 2026-12-25 | IS-035 Chrome ve yerel sunucuyla canlı Gemini 3.5 Flash-Lite denendi. | İlk istek HTTP 503. Türkçe plan 113+89, sohbet 139+68 token. İki tekrar önbellekten. Sunucu 3/12 deneme ve 409 token. | BUG-007, IS-036. |
+| 2026-12-25 | IS-037 Şarkı adına göre Auto Guitar Tone bağlantısı, 4096 adımlık sabit BPM tab takibi ve tarayıcıda saklama. | 109/109 Node, biçim, altı genişlik ve iki sunuculu Chrome testi geçti. 160 adım, çevrimdışı yükleme ve iki bölüm doğrulandı. | Gerçek Ableton Live kanalı ve gitarla kabul. |
+| 2026-12-27 | IS-034–035 ve IS-037 gönderim kontrolü. Tonlar ve Referans panelleri için yönlendirme ve test güncellendi. | 109/109 test, biçim ve altı genişlikte Chrome geçti. İki sunuculu şarkı testi düzeltmeden sonra iki kez geçti. | BUG-007 ve IS-020. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

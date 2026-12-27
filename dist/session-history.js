@@ -140,6 +140,7 @@ export function historyView() {
   find("clearSessions").onclick = () => {
     if (!confirm(t("Tüm seans özetleri silinsin mi?"))) return;
     history.clear();
+    document.dispatchEvent(new Event("sessionscleared"));
     render();
     find("historyTitle").tabIndex = -1;
     find("historyTitle").focus();
@@ -149,5 +150,6 @@ export function historyView() {
   return (report) => {
     history.add(report);
     render();
+    return history.entries;
   };
 }

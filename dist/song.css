@@ -1,0 +1,137 @@
+#songDesk,
+.tabButtons,
+#songMemory:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#songDesk {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px solid #776047;
+  border-radius: 10px;
+  background: #282620;
+  color: #fbe4b5;
+  box-shadow:
+    inset 0 2px #ffffff12,
+    0 3px #120e0b;
+}
+#songDesk label,
+#tabTime,
+#activeSong {
+  font: bold 13px monospace;
+}
+#songDesk input,
+#toneChoice {
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  flex: 1 1 150px;
+  border: 1px solid #786647;
+  background: #161a17;
+  color: #baf4bc;
+  border-radius: 5px;
+  padding: 9px;
+  font: 16px monospace;
+}
+#songDesk button,
+.tabButtons button,
+#toneOpen {
+  width: auto;
+  min-height: 40px;
+  background: #efb56b;
+  color: #251c16;
+  font-weight: bold;
+  padding: 8px 12px;
+  border: 1px solid #957453;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#toneOpen {
+  background: #abddb6;
+}
+#songStatus:not(:empty),
+#memoryStatus {
+  flex-basis: 100%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#activeSong {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+#tabPlayer {
+  background: #171c18;
+  color: #fbe4b5;
+  padding: 10px;
+  min-width: 0;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+#tabWindow {
+  position: relative;
+  overflow: hidden;
+  height: 120px;
+  background: repeating-linear-gradient(
+    transparent 0 9px,
+    #796d51 9px 10px,
+    transparent 10px 20px
+  );
+}
+#tabWindow:before {
+  content: "";
+  position: absolute;
+  left: 20%;
+  height: 100%;
+  border-left: 2px solid #f9af57;
+}
+#tabTrack {
+  position: absolute;
+  left: 20%;
+  top: 0;
+}
+#tabTrack span {
+  position: absolute;
+  height: 120px;
+  color: #a9ebbf;
+  font: bold 15px/120px monospace;
+}
+#tabTrack .bar {
+  box-shadow: -14px 0 #81725c;
+  width: 1px;
+}
+#tabTrack b {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #171c18;
+  line-height: 18px;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+#tabTrack .current b {
+  color: #231e17;
+  background: #f9af57;
+}
+.tabButtons input {
+  flex: 1 1 90px;
+  min-width: 0;
+  accent-color: #e8a754;
+}
+.tabButtons {
+  margin-top: 8px;
+}
+#songDesk [hidden],
+#songMemory [hidden],
+#tabPlayer[hidden] {
+  display: none;
+}
+@media (max-width: 560px) {
+  #songDesk label {
+    width: 100%;
+  }
+  #songDesk {
+    padding: 10px;
+  }
+}

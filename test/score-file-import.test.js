@@ -72,6 +72,10 @@ test("Uzun dosyada 128 adım sınırı açık hata verir", () => {
     () => source.tracks[0].staves[0].bars[1],
   );
   assert.throws(() => convertImportedScore(source, "0/0/0", 1, 40), /128 adım/);
+  assert.ok(
+    convertImportedScore(source, "0/0/0", 1, 40, { song: true }).score.events
+      .length > 128,
+  );
 });
 test("Özel akort oktavları, diyez ve bemolü okur; geçersiz girdi reddedilir", () => {
   assert.deepEqual(parseTuning("E4 B3 G3 D3 A2 D2"), [64, 59, 55, 50, 45, 38]);

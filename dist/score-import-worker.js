@@ -29,7 +29,9 @@ self.onmessage = ({ data }) => {
     } else if (data.type === "convert" && parsed) {
       self.postMessage({
         id: data.id,
-        ...convertImportedScore(parsed, data.part, data.first, data.last),
+        ...convertImportedScore(parsed, data.part, data.first, data.last, {
+          song: data.song === true,
+        }),
       });
     } else throw new Error("Önce bir dosya aç.");
   } catch (error) {

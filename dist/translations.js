@@ -1,5 +1,14 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  "Yalnızca tab takibi. Kayıt için daha kısa bir bölüm seç.":
+    "TAB only. Choose a shorter passage for recording.",
+  "Hangi şarkıyı çalacaksın?": "What song will you play?",
+  "Şarkıyı hazırla": "Prepare song",
+  "Ton bölümü": "Tone section",
+  "Tabı ve BPM’i kaydet": "Save TAB and BPM",
+  "Kaydı unut": "Forget saved TAB",
+  "Başa dön": "Rewind",
+  "Tab konumu": "TAB position",
   "Ortam {floor} · Gecikme {delay}": "Room {floor} · Delay {delay}",
   "Ölçüm iptal edildi.": "Measurement cancelled.",
   "Üç kısa test sesi bekleniyor…": "Listening for three test pulses…",

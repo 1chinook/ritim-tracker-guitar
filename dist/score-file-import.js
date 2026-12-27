@@ -1,4 +1,5 @@
 import {
+  songEventLimit,
   createEmptyScore,
   validateScore,
   ticksPerBeat,
@@ -169,7 +170,9 @@ export function convertImportedScore(
   partKey,
   firstMeasure,
   lastMeasure,
+  { song = false } = {},
 ) {
+  const limit = song ? songEventLimit : maximumNotes;
   const parts = listImportParts(source);
   const part = parts.find((item) => item.key === partKey);
   requireImport(part, "Aktarılacak gitar partisini seç.");
@@ -214,8 +217,8 @@ export function convertImportedScore(
       "Bu nota süreleri desteklenmiyor.",
     );
     requireImport(
-      score.events.length < maximumNotes,
-      "128 adım sınırı aşılıyor. Daha kısa bir ölçü aralığı seç.",
+      score.events.length < limit,
+      `${limit} adım sınırı aşılıyor. Daha kısa bir ölçü aralığı seç.`,
     );
     requireImport(
       durationTicks <= ticksPerBeat * 16,
@@ -299,5 +302,5 @@ export function convertImportedScore(
         "Tekrar işaretleri açılmaz; ölçüler dosyadaki sırayla aktarılır.",
       );
   }
-  return { score: validateScore(score), warnings: [...warnings] };
+  return { score: validateScore(score, { song }), warnings: [...warnings] };
 }

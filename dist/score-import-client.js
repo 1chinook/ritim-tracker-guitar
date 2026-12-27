@@ -63,11 +63,11 @@ export class ScoreImportClient {
     };
     return this.send({ type: "open", bytes }, [bytes]);
   }
-  convert(part, first, last) {
+  convert(part, first, last, song = false) {
     if (!this.worker || this.request)
       return Promise.reject(
         new Error("Önce dosyayı aç ve işlemin bitmesini bekle."),
       );
-    return this.send({ type: "convert", part, first, last });
+    return this.send({ type: "convert", part, first, last, song });
   }
 }

@@ -1,10 +1,10 @@
 import http from "node:http";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { loadPlaywright, launchBrowser } from "./browser.mjs";
 import { readFile } from "node:fs/promises";
-import os from "node:os";
+
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const publicDirectory = fileURLToPath(new URL("../dist/", import.meta.url));
 const contentTypes = {
@@ -15,30 +15,6 @@ const contentTypes = {
   ".mjs": "text/javascript; charset=utf-8",
 };
 const widths = [320, 390, 768, 1024, 1280, 1440];
-
-async function loadPlaywright() {
-  try {
-    return await import("playwright");
-  } catch {
-    const fallback = path.join(
-      os.homedir(),
-      ".cache",
-      "codex-runtimes",
-      "codex-primary-runtime",
-      "dependencies",
-      "node",
-      "node_modules",
-      "playwright",
-      "index.mjs",
-    );
-    if (existsSync(fallback)) {
-      return await import(pathToFileURL(fallback).href);
-    }
-    throw new Error(
-      "Playwright bulunamadi. 'npm i -D playwright' veya Codex runtime Playwright gerekli.",
-    );
-  }
-}
 
 function startStaticServer() {
   const server = http.createServer(async (request, response) => {
@@ -79,14 +55,6 @@ function startStaticServer() {
   });
 }
 
-async function launchBrowser(chromium) {
-  try {
-    return await chromium.launch({ headless: true, channel: "chrome" });
-  } catch {
-    return await chromium.launch({ headless: true });
-  }
-}
-
 const { server, url } = await startStaticServer();
 let browser;
 try {
@@ -100,6 +68,17 @@ try {
     if (message.type() === "error") errors.push(`console: ${message.text()}`);
   });
 
+  const calls = [];
+  await page.route("**/api/coach", (route) => {
+    const data = route.request().postDataJSON();
+    calls.push(data);
+    return route.fulfill({
+      json:
+        data.action === "chat"
+          ? { error: "quota" }
+          : { answer: "<b>Test</b>", ids: ["fingers", "picking", "strings"] },
+    });
+  });
   await page.goto(url, { waitUntil: "networkidle" });
 
   const overflows = [];
@@ -128,6 +107,7 @@ try {
 
   await page.selectOption("#languageSelect", "en");
   const enLang = await page.evaluate(() => document.documentElement.lang);
+  assert.equal(await page.textContent("[data-action=review]"), "Last session");
   assert.equal(await page.textContent("#historyTitle"), "Session history");
   await page.selectOption("#languageSelect", "tr");
   page.setDefaultTimeout(5000);
@@ -254,6 +234,7 @@ try {
   await page.waitForFunction(() =>
     document.querySelector("#pitchTrust").textContent.includes("%"),
   );
+  assert.ok(await page.isDisabled("#tcQuestion"));
   await page.waitForTimeout(650);
   await page.click("#recordBtn");
   await page.waitForSelector("#waveSeek:enabled");
@@ -263,6 +244,28 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#reportPlayback audio").currentTime > 0,
   );
+  assert.equal(calls.length, 0);
+  await page.selectOption("#tcGoal", "picking");
+  await page.click("[data-action=plan]");
+  await page.waitForSelector("#tcQuestion:enabled");
+  assert.equal(await page.textContent("#tcAnswer"), "<b>Test</b>");
+  assert.equal(await page.locator("#tcAnswer b").count(), 0);
+  await page.locator("#tcList input").first().check();
+  await page.reload({ waitUntil: "networkidle" });
+  assert.ok(await page.locator("#tcList input").first().isChecked());
+  await page.click("[data-action=plan]");
+  assert.match(await page.textContent("#tcSource"), /BELLEK/);
+  assert.equal(calls.length, 1);
+  await page.fill("#tcQuestion", "Pena?");
+  await page.click("[data-action=chat]");
+  await page.waitForSelector("#tcQuestion:enabled");
+  assert.match(await page.textContent("#tcSource"), /kota/);
+  assert.equal(calls.length, 2);
+  await page.locator(".tc-start").first().click();
+  assert.ok(await page.isVisible("#tcTimer"));
+  assert.match(await page.textContent("#tcTime"), /\d+:\d\d/);
+  await page.click("#tcStop");
+  assert.ok(await page.isHidden("#tcTimer"));
   const ok =
     errors.length === 0 &&
     overflows.length === 0 &&

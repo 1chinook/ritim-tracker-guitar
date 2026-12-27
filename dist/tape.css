@@ -1,0 +1,236 @@
+#tape {
+  margin: 24px 0;
+  padding: clamp(12px, 2vw, 26px);
+  background: var(--shell);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 2px var(--highlight),
+    0 4px var(--edge);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+#tape header,
+.tc-strip,
+#tcChat div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+#tape header i {
+  height: 14px;
+  flex: 1;
+  background: linear-gradient(
+    #ea6036 30%,
+    transparent 30% 36%,
+    #db9c39 36% 64%,
+    transparent 64% 70%,
+    #21847a 70%
+  );
+}
+#tape header b,
+.tc-strip,
+#tcBadges,
+.tc-screen,
+#tape button,
+#tcStats {
+  font:
+    700 13px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+}
+.tc-profile,
+.tc-console,
+.tc-actions {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tc-profile {
+  margin: 18px 0;
+}
+#tape label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#tape :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 8px;
+  font-size: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  min-height: 42px;
+}
+.tc-console {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tc-side,
+.tc-terminal {
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--card);
+}
+.tc-strip {
+  background: var(--ink);
+  color: var(--card);
+  padding: 7px 10px;
+  letter-spacing: 0.04em;
+}
+.tc-strip a {
+  color: inherit;
+}
+#tcList > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--edge);
+}
+#tcList label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  line-height: 1.55;
+}
+#tcList input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 2px 0;
+  accent-color: #007563;
+}
+#tcList :checked + span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+#tape button {
+  background: #edeadd;
+  color: #23241e;
+  border: 1px solid #66665c;
+  border-radius: 5px;
+  box-shadow:
+    0 3px #898778,
+    inset 0 2px #ffffff70;
+  min-height: 40px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#tape button:enabled:hover {
+  background: #ffd092;
+}
+#tape button:enabled:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+#tape button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#tcChat button {
+  white-space: nowrap;
+}
+#tcTimer {
+  margin: 12px 0;
+  font: 700 15px monospace;
+  color: var(--green);
+}
+#tape button.tc-start {
+  white-space: nowrap;
+  background: var(--shell);
+  color: var(--ink);
+}
+#tcStats {
+  margin-top: 12px;
+  white-space: pre-line;
+}
+#tcBadges {
+  color: var(--green);
+}
+#tape small {
+  display: block;
+  line-height: 1.5;
+}
+.tc-terminal {
+  background: #252727;
+  color: #f8f3dd;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tc-terminal > strong {
+  font: 700 12px monospace;
+  letter-spacing: 0.12em;
+}
+.tc-screen {
+  padding: 15px;
+  border: 4px solid #121713;
+  border-radius: 9px;
+  box-shadow:
+    0 1px #64675f,
+    inset 0 0 20px #0008;
+  background:
+    repeating-linear-gradient(#0001 0 1px, transparent 1px 4px), #102c21;
+  color: #9cf5b9;
+  min-height: 158px;
+}
+#tcAnswer {
+  font-size: 15px;
+  color: #c2ffd3;
+  white-space: pre-line;
+  margin: 10px 0;
+}
+.tc-actions {
+  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#tape button[data-action="chat"],
+#tape button[data-action="plan"] {
+  background: #ff8356;
+  box-shadow: 0 3px #ac4522;
+}
+#tape #tcReset {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  justify-self: start;
+  text-decoration: underline;
+  border: none;
+  padding: 0;
+}
+#tape :focus-visible {
+  outline: 3px solid #dc7600;
+  outline-offset: 3px;
+}
+@media (max-width: 850px) {
+  .tc-console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tc-profile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  #tcList > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #tcList button {
+    margin-left: 26px;
+  }
+  .tc-side,
+  .tc-terminal {
+    padding: 10px;
+  }
+  #tape h2 {
+    font-size: 21px;
+  }
+}

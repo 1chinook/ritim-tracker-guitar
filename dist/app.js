@@ -1,9 +1,12 @@
 import { analyzeRhythm, AnalysisError } from "./rhythm.js";
 import { GuitarRecorder, Metronome } from "./audio.js";
+import { createTapeCoach } from "./tape-coach.js";
 import { initializePreferences, setText, t } from "./preferences.js";
 import { initializeTuner } from "./tuner.js";
 import { initializeInputControls } from "./input-controls.js";
 import { inputError } from "./guitar-input.js";
+import { createSongDesk } from "./tone-link.js";
+import { maximumNotes } from "./tab-model.js";
 import { parseScore } from "./score-document.js";
 import { ScoreImportClient } from "./score-import-client.js";
 import { loadScoreDraft } from "./score-storage.js";
@@ -46,6 +49,7 @@ const importer = new ScoreImportClient();
 const coach = createCoachView();
 const practiceView = createPracticeView();
 let state = "idle";
+const tape = createTapeCoach(setTempo);
 let session = null;
 let loadedReference = null;
 let imported = null;
@@ -58,6 +62,22 @@ let recentTrail = "";
 let markedTarget = null;
 let pageHidden = false;
 let lastLiveView = [];
+let tabScore = null;
+const desk = createSongDesk((score, name) => {
+  stopMetronome();
+  importAttempt++;
+  importer.close();
+  importPending = false;
+  imported = null;
+  loadedReference = null;
+  tabScore = null;
+  find("referenceParts").hidden = true;
+  find("settingsToggle").setAttribute("aria-expanded", "true");
+  mode.value = "song";
+  mode.dispatchEvent(new Event("change", { bubbles: true }));
+  setText("#referenceStatus", "");
+  if (score) activateReference(score, name);
+});
 
 function showMessage(message = "") {
   setText("#message", message);
@@ -103,6 +123,8 @@ function sync() {
 
 function setState(next) {
   state = next;
+  tape.setBusy(next !== "idle");
+  desk.setBusy(next !== "idle");
   sync();
 }
 
@@ -174,6 +196,10 @@ dial.addEventListener("lostpointercapture", () => {
 
 function updateReference() {
   updateDeck();
+  desk.update(
+    mode.value === "song" ? tabScore : null,
+    bpm.checkValidity() ? Number(bpm.value) : 0,
+  );
   find("referenceInputs").hidden = mode.value !== "song";
   find("densityLabel").hidden = mode.value !== "free";
   let reference = null;
@@ -269,6 +295,8 @@ function renderLive(report, reference = session?.reference, finished = false) {
     return;
   }
   const elapsed = report?.duration ?? 0;
+  if (state === "recording" && report && mode.value === "song")
+    desk.follow(elapsed);
   const targetIndex = reference.notes.findIndex(
     (note) => elapsed <= note.time + note.tolerance,
   );
@@ -330,6 +358,7 @@ function showSession(report, blob, filename, tuning) {
     blob,
   );
   coach.show(report);
+  tape.review(report, practiceView.sessions);
   showWaveform(report);
   Promise.resolve(screenClosed).then(() => find("reportHeading").focus());
 }
@@ -529,10 +558,20 @@ record.addEventListener("click", async () => {
 });
 
 function activateReference(score, name) {
-  createReference(score);
-  loadedReference = { score, name };
+  tabScore = score;
   bpm.value = score.bpm;
-  setText("#referenceStatus", "{name} çalışmaya hazır.", { name });
+  try {
+    if (score.events.length > maximumNotes)
+      throw new AnalysisError(
+        t("Yalnızca tab takibi. Kayıt için daha kısa bir bölüm seç."),
+      );
+    createReference(score);
+    loadedReference = { score, name };
+    setText("#referenceStatus", "{name} çalışmaya hazır.", { name });
+  } catch (error) {
+    loadedReference = null;
+    setText("#referenceStatus", "TAB · " + error.message);
+  }
   updateReference();
 }
 
@@ -544,6 +583,7 @@ find("referenceFile").addEventListener("change", async (event) => {
   importer.close();
   imported = null;
   loadedReference = null;
+  tabScore = null;
   find("referenceParts").hidden = true;
   importPending = true;
   updateReference();
@@ -558,7 +598,7 @@ find("referenceFile").addEventListener("change", async (event) => {
       if (attempt !== importAttempt || pageHidden) return;
       let score;
       try {
-        score = parseScore(content);
+        score = parseScore(content, { song: desk.hasTitle });
       } catch {
         throw new AnalysisError("Ritim İzi JSON dosyası okunamadı.");
       }
@@ -576,7 +616,9 @@ find("referenceFile").addEventListener("change", async (event) => {
     const last = find("referenceLast");
     first.max = last.max = info.measures;
     first.value = "1";
-    last.value = String(Math.min(info.measures, 4));
+    last.value = String(
+      desk.hasTitle ? info.measures : Math.min(info.measures, 4),
+    );
     find("referenceParts").hidden = false;
     setText("#referenceStatus", "{name} · {count} ölçü. Parti ve bölüm seç.", {
       name: imported.title,
@@ -610,6 +652,7 @@ find("referenceApply").addEventListener("click", async () => {
     return;
   }
   loadedReference = null;
+  tabScore = null;
   importPending = true;
   updateReference();
   try {
@@ -617,10 +660,11 @@ find("referenceApply").addEventListener("click", async () => {
       find("referencePart").value,
       first,
       last,
+      desk.hasTitle,
     );
     if (attempt !== importAttempt || pageHidden) return;
     activateReference(score, imported.title);
-    if (warnings.length)
+    if (warnings.length && loadedReference)
       setText("#referenceStatus", "{name} · {warning}", {
         name: imported.title,
         warning: warnings.map((warning) => t(warning)).join(" "),
@@ -649,6 +693,7 @@ find("oldDraft").addEventListener("click", () => {
   importer.close();
   imported = null;
   loadedReference = null;
+  tabScore = null;
   find("referenceParts").hidden = true;
   try {
     activateReference(oldDraft.score, t("Eski taslak"));

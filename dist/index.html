@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="deck.css" />
     <link rel="stylesheet" href="practice-view.css" />
     <link rel="stylesheet" href="instruments.css" />
+    <link rel="stylesheet" href="tape.css" />
+    <link rel="stylesheet" href="song.css" />
   </head>
   <body>
     <header class="topbar">
@@ -31,6 +33,7 @@
         <a href="#tools">Araçlar</a>
         <a id="reportLink" href="#rapor" hidden>Koç raporu</a>
         <a id="planLink" href="#plan" hidden>Haftalık plan</a>
+        <a href="#tape">Tape Coach</a>
         <a href="#history">Geçmiş</a>
       </nav>
       <div class="header-actions">
@@ -53,6 +56,22 @@
     <main class="studio">
       <section id="calisma" aria-labelledby="practiceHeading">
         <h1 class="sr-only" id="practiceHeading">Gitar çalışma seansı</h1>
+        <form id="songDesk">
+          <label for="songSearch">Hangi şarkıyı çalacaksın?</label>
+          <input
+            id="songSearch"
+            required
+            maxlength="120"
+            pattern=".*\S.*"
+            list="songList"
+            autocomplete="off"
+          />
+          <datalist id="songList"></datalist>
+          <button id="prepareSong">Şarkıyı hazırla</button>
+          <select id="toneChoice" aria-label="Ton bölümü" hidden></select>
+          <a id="toneOpen" target="_blank" rel="noopener noreferrer" hidden></a>
+          <span id="songStatus" role="status"></span>
+        </form>
         <div class="studio-layout">
           <div class="live-board">
             <div class="board-heading">
@@ -136,6 +155,24 @@
               Tek tek çal. Duyulan notanın olası tel ve perdeleri burada
               görünür.
             </p>
+            <section id="tabPlayer" hidden aria-label="TAB">
+              <div id="tabWindow"><div id="tabTrack"></div></div>
+              <div class="tabButtons">
+                <button type="button" id="tabPlay"></button
+                ><button type="button" id="tabReset" aria-label="Başa dön">
+                  ↺
+                </button>
+                <input
+                  type="range"
+                  id="tabSeek"
+                  aria-label="Tab konumu"
+                  min="0"
+                  step="1"
+                  value="0"
+                />
+                <output id="tabTime"></output>
+              </div>
+            </section>
             <div id="songLive" class="song-live" hidden>
               <p id="songTarget"></p>
               <p id="songProgress"></p>
@@ -222,6 +259,16 @@
                   <button id="referenceApply" class="ghost" type="button">
                     Bölümü kullan
                   </button>
+                </div>
+                <div id="songMemory" hidden>
+                  <strong id="activeSong"></strong>
+                  <button type="button" id="saveTab" class="ghost">
+                    Tabı ve BPM’i kaydet
+                  </button>
+                  <button type="button" id="forgetTab" class="ghost">
+                    Kaydı unut
+                  </button>
+                  <p id="memoryStatus" role="status"></p>
                 </div>
                 <p id="referenceStatus" class="help" role="status"></p>
               </div>
@@ -670,6 +717,7 @@
           <p id="songVerdict"></p>
           <p id="songTotals"></p>
           <ul id="coachNotes"></ul>
+          <a href="#tape">TAPE COACH ↘</a>
           <details id="mistakes" hidden>
             <summary>Nota ve zamanlama hataları</summary>
             <ol id="mistakeList"></ol>
@@ -691,6 +739,11 @@
           <ol id="planDays"></ol>
         </div>
       </section>
+      <section
+        class="studio-section"
+        id="tape"
+        aria-label="Tape Coach"
+      ></section>
       <section
         class="studio-section"
         id="history"

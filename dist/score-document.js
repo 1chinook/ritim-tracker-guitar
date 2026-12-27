@@ -1,5 +1,6 @@
 import { validateNotes, maximumNotes } from "./tab-model.js";
 
+export const songEventLimit = 4096;
 export const scoreFormat = "ritim-score";
 export const ticksPerBeat = 960;
 export const standardTuning = [64, 59, 55, 50, 45, 40];
@@ -215,7 +216,7 @@ export function createEmptyScore(bpm = 90) {
 }
 
 // Her doğrulama yeni nesneler döndürür; undo/redo ve kayıt aynı veriyi paylaşmaz.
-export function validateScore(score) {
+export function validateScore(score, { song = false } = {}) {
   checkFields(
     score,
     ["format", "version", "ppq", "bpm", "meter", "tuning", "events"],
@@ -251,7 +252,8 @@ export function validateScore(score) {
     "Expected six open-string MIDI pitches in the range 0–103",
   );
   requireValue(
-    Array.isArray(score.events) && score.events.length <= maximumNotes,
+    Array.isArray(score.events) &&
+      score.events.length <= (song ? songEventLimit : maximumNotes),
     "score.events",
     "Too many events",
   );
@@ -333,13 +335,17 @@ export function migrateLegacyDraft(draft) {
   return validateScore(score);
 }
 
-export function serializeScore(score) {
-  return JSON.stringify(validateScore(score), null, 2);
+export function serializeScore(score, options) {
+  return JSON.stringify(
+    validateScore(score, options),
+    null,
+    options?.song ? 0 : 2,
+  );
 }
 
-export function parseScore(text) {
+export function parseScore(text, options) {
   const value = JSON.parse(text);
   return value?.format === scoreFormat
-    ? validateScore(value)
+    ? validateScore(value, options)
     : migrateLegacyDraft(value);
 }
