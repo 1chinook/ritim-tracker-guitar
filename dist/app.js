@@ -63,21 +63,25 @@ let markedTarget = null;
 let pageHidden = false;
 let lastLiveView = [];
 let tabScore = null;
-const desk = createSongDesk((score, name) => {
-  stopMetronome();
-  importAttempt++;
-  importer.close();
-  importPending = false;
-  imported = null;
-  loadedReference = null;
-  tabScore = null;
-  find("referenceParts").hidden = true;
-  find("settingsToggle").setAttribute("aria-expanded", "true");
-  mode.value = "song";
-  mode.dispatchEvent(new Event("change", { bubbles: true }));
-  setText("#referenceStatus", "");
-  if (score) activateReference(score, name);
-});
+const desk = createSongDesk(
+  (score, name, tempo) => {
+    stopMetronome();
+    importAttempt++;
+    importer.close();
+    importPending = false;
+    imported = null;
+    loadedReference = null;
+    tabScore = null;
+    find("referenceParts").hidden = true;
+    find("settingsToggle").setAttribute("aria-expanded", "true");
+    mode.value = "song";
+    mode.dispatchEvent(new Event("change", { bubbles: true }));
+    setText("#referenceStatus", "");
+    if (score) activateReference(score, name, tempo);
+  },
+  updateReference,
+  setTempo,
+);
 
 function showMessage(message = "") {
   setText("#message", message);
@@ -137,8 +141,15 @@ function readBpm() {
 function referenceForMode() {
   const target = readBpm();
   if (mode.value === "warmup") return createReference(createWarmup(target));
-  if (mode.value === "song" && loadedReference)
-    return createReference(loadedReference.score, target);
+  if (mode.value === "song" && desk.clip) {
+    if (desk.clip.events.length > maximumNotes)
+      throw new AnalysisError(
+        t("Yalnızca tab takibi. Kayıt için daha kısa bir bölüm seç."),
+      );
+    const reference = createReference(desk.clip, target);
+    for (const note of reference.notes) note.measure += desk.offset;
+    return reference;
+  }
   return null;
 }
 
@@ -197,8 +208,8 @@ dial.addEventListener("lostpointercapture", () => {
 function updateReference() {
   updateDeck();
   desk.update(
-    mode.value === "song" ? tabScore : null,
-    bpm.checkValidity() ? Number(bpm.value) : 0,
+    tabScore,
+    mode.value === "song" && bpm.checkValidity() ? Number(bpm.value) : 0,
   );
   find("referenceInputs").hidden = mode.value !== "song";
   find("densityLabel").hidden = mode.value !== "free";
@@ -209,6 +220,7 @@ function updateReference() {
   } catch (error) {
     showMessage(error.message);
   }
+  loadedReference = mode.value === "song" ? reference : null;
   setText(
     "#modeHint",
     mode.value === "free"
@@ -350,6 +362,7 @@ function resetLive() {
 }
 
 function showSession(report, blob, filename, tuning) {
+  find("studioReturn").hidden = true;
   const screenClosed = practiceView.complete(report);
   if (blob.size) player.setSource(blob, filename, report.duration);
   else player.clear();
@@ -425,6 +438,8 @@ const recorder = new GuitarRecorder({
       "gitar-kaydi." + extension,
       session.reference?.tuning,
     );
+    if (mode.value === "song" && session.reference)
+      desk.finish(report, report.duration >= session.reference.duration);
   },
   onError(message) {
     recordAttempt++;
@@ -557,21 +572,10 @@ record.addEventListener("click", async () => {
   }
 });
 
-function activateReference(score, name) {
+function activateReference(score, name, tempo) {
   tabScore = score;
-  bpm.value = score.bpm;
-  try {
-    if (score.events.length > maximumNotes)
-      throw new AnalysisError(
-        t("Yalnızca tab takibi. Kayıt için daha kısa bir bölüm seç."),
-      );
-    createReference(score);
-    loadedReference = { score, name };
-    setText("#referenceStatus", "{name} çalışmaya hazır.", { name });
-  } catch (error) {
-    loadedReference = null;
-    setText("#referenceStatus", "TAB · " + error.message);
-  }
+  bpm.value = tempo ?? Math.round(score.bpm);
+  setText("#referenceStatus", "{name} çalışmaya hazır.", { name });
   updateReference();
 }
 

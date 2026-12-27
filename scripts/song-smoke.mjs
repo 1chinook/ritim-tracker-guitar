@@ -66,7 +66,12 @@ try {
   ]);
   other.setDefaultTimeout(15000);
   await other.waitForSelector("#recall:enabled", { state: "attached" });
-  await other.click('[data-open-drawer="drawerPresets"]');
+  await other.waitForFunction(
+    () =>
+      typeof document.querySelector("#dockOpenMatch")?.onclick === "function",
+  );
+  if (await other.isHidden("#drawerPresets"))
+    await other.click('[data-open-drawer="drawerPresets"]');
   await other.waitForSelector("#recall:enabled");
   assert.equal(await other.inputValue("#tones"), "demo1");
   assert.equal(await other.inputValue("#songName"), song);
@@ -91,6 +96,14 @@ try {
   await page.waitForSelector("#tabPlayer:not([hidden])");
   assert.equal(await page.locator("#tabTrack b").count(), 318);
   assert(await page.isDisabled("#recordBtn"));
+  await page.selectOption("#toneChoice", "demo0");
+  await page.selectOption("#passages", "s1");
+  assert.equal(await page.inputValue("#barA"), "5");
+  assert.equal(await page.inputValue("#barB"), "8");
+  await page.fill("#sectionName", "Solo");
+  await page.click("#markPart");
+  assert.equal(await page.inputValue("#toneChoice"), "demo1");
+  await page.selectOption("#passages", "all");
   await page.fill("#bpmInput", "60");
   await page.click("#saveTab");
   await page.click("#tabPlay");
@@ -111,7 +124,16 @@ try {
     state: "attached",
     timeout: 15000,
   });
-  await fresh.click('[data-open-drawer="drawerReference"]', { timeout: 15000 });
+  await fresh.waitForFunction(
+    () =>
+      typeof document.querySelector("#dockOpenMatch")?.onclick === "function",
+    null,
+    { timeout: 15000 },
+  );
+  if (await fresh.isHidden("#drawerReference"))
+    await fresh.click('[data-open-drawer="drawerReference"]', {
+      timeout: 15000,
+    });
   await fresh.waitForSelector("p:has-text('Ritim İzi · Yeni şarkı')", {
     timeout: 4000,
   });
@@ -124,6 +146,14 @@ try {
   await prepare("ilk & son");
   await page.waitForSelector("#songStatus:has-text('BASLAT')");
   assert.equal(await page.inputValue("#bpmInput"), "60");
+  assert.match(await page.textContent('#passages option[value="m0"]'), /Solo/);
+  assert.equal(await page.inputValue("#tabSpeed"), "50");
+  assert.match(await page.textContent("#speedLabel"), /120 BPM/);
+  await page.locator("#tabSpeed").evaluate((el) => {
+    el.value = "75";
+    el.dispatchEvent(new Event("input"));
+  });
+  assert.equal(await page.inputValue("#bpmInput"), "90");
   await page.setViewportSize({ width: 320, height: 740 });
   assert(await page.isVisible("#tabPlayer"));
   assert(
@@ -131,6 +161,67 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  for (const e of score.events) e.notes = e.notes.slice(0, 1);
+  await page.setInputFiles("#referenceFile", {
+    name: "mono.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(score)),
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#tabTrack b").length === 159,
+  );
+  await page.selectOption("#passages", "s1");
+  assert(await page.isEnabled("#recordBtn"));
+  await page.fill("#barB", "4");
+  await page.locator("#barB").blur();
+  assert.equal(await page.inputValue("#barB"), "8");
+  await page.fill("#barB", "5");
+  await page.locator("#barB").blur();
+  assert.equal(await page.getAttribute("#tabSeek", "min"), String(4 * 3840));
+  assert.equal(await page.getAttribute("#tabSeek", "max"), String(5 * 3840));
+  await page.check("#repeatTab");
+  await page.locator("#tabSeek").evaluate((el) => {
+    el.value = +el.max - 100;
+    el.dispatchEvent(new Event("input"));
+  });
+  await page.click("#tabPlay");
+  await page.waitForFunction(
+    () => +document.querySelector("#tabSeek").value < 5 * 3840 - 100,
+  );
+  await page.click("#tabReset");
+  assert.equal(await page.inputValue("#tabSeek"), String(4 * 3840));
+  // Replace microphone samples only. The recorder clock, analysis and UI run normally.
+  await page.evaluate(async () => {
+    const ctx = new AudioContext();
+    navigator.mediaDevices.getUserMedia = async () =>
+      ctx.createMediaStreamDestination().stream;
+    const { PracticeSession } = await import("/practice-session.js");
+    const push = PracticeSession.prototype.push;
+    PracticeSession.prototype.push = function (samples, start) {
+      const signal = new Float32Array(samples.length);
+      for (let i = 0; i < signal.length; i++) {
+        const t = start + i / this.sampleRate;
+        const phase = t % (60 / this.bpm);
+        if (window.cleanTake && t < this.reference.duration && phase < 0.18)
+          signal[i] = 0.3 * Math.sin(2 * Math.PI * 329.628 * phase);
+      }
+      push.call(this, signal, start);
+    };
+  });
+  await page.fill("#bpmInput", "100");
+  await page.check("#autoStep");
+  await page.click("#recordBtn");
+  await page.waitForSelector("#studioReturn", { timeout: 12000 });
+  assert.match(await page.textContent("#studioReturn"), /Zor ölçü · 5/);
+  assert.equal(await page.inputValue("#bpmInput"), "100");
+  await page.click("#studioReturn");
+  assert(await page.isChecked("#repeatTab"));
+  await page.evaluate(() => {
+    window.cleanTake = true;
+  });
+  await page.click("#recordBtn");
+  await page.waitForSelector("#studioReturn", { timeout: 12000 });
+  assert.equal(await page.inputValue("#bpmInput"), "105");
   await page.click("#forgetTab");
   await page.reload();
   await prepare(song);

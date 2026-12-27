@@ -1,4 +1,4 @@
-import { parseScore, serializeScore } from "./score-document.js";
+import { parseScore, validateScore } from "./score-document.js";
 import { createTabPlayer } from "./tab-player.js";
 
 const tr = (a, b) => (document.documentElement.lang === "en" ? b : a);
@@ -7,8 +7,21 @@ const normalize = (value) =>
   value.trim().replace(/\s+/g, " ").toLocaleLowerCase("tr");
 const prefix = "ritim.song.v1.";
 
-export function createSongDesk(openSong) {
-  const player = createTabPlayer();
+export function createSongDesk(openSong, refreshReference, setTempo) {
+  function pickTone(name) {
+    const option = Array.from(select.options).find(
+      (o) => normalize(o.textContent) === normalize(name),
+    );
+    if (option) {
+      select.value = option.value;
+      select.onchange();
+    }
+  }
+  const player = createTabPlayer({
+    refresh: refreshReference,
+    setTempo,
+    pickTone,
+  });
   const form = find("songDesk"),
     input = find("songSearch"),
     select = find("toneChoice"),
@@ -17,7 +30,9 @@ export function createSongDesk(openSong) {
     save = find("saveTab"),
     forget = find("forgetTab"),
     feedback = find("memoryStatus");
-  let title = "",
+  let titles = [],
+    restoredMarks = [],
+    title = "",
     score = null,
     bpm = 0,
     attempt = 0,
@@ -31,23 +46,43 @@ export function createSongDesk(openSong) {
   }
   function suggestions() {
     try {
+      const library = new Map();
+      for (const k of Object.keys(localStorage))
+        if (k.startsWith(prefix))
+          library.set(k.slice(prefix.length), k.slice(prefix.length));
+      for (const song of titles) library.set(normalize(song), song);
       find("songList").replaceChildren(
-        ...Object.keys(localStorage)
-          .filter((k) => k.startsWith(prefix))
-          .map(
-            (k) => new Option(k.slice(prefix.length), k.slice(prefix.length)),
-          ),
+        ...Array.from(library.values(), (s) => new Option(s, s)),
       );
     } catch {
       /* Browser storage is optional. */
     }
   }
   suggestions();
+  async function library() {
+    const response = await fetch("/api/tones", {
+      headers: { "X-Ritim-Izi": "tones" },
+    });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    titles = data.tones.map((p) => p.song);
+    suggestions();
+    return data;
+  }
+  input.addEventListener("focus", () => library().catch(() => {}), {
+    once: true,
+  });
+  find("pickTab").onclick = () => find("referenceFile").click();
   save.onclick = () => {
     try {
       localStorage.setItem(
         key(),
-        serializeScore({ ...score, bpm }, { song: true }),
+        JSON.stringify({
+          version: 2,
+          tab: validateScore(score, { song: true }),
+          bpm,
+          marks: player.marks,
+        }),
       );
       saved = true;
       refresh();
@@ -85,34 +120,42 @@ export function createSongDesk(openSong) {
     const current = ++attempt;
     const retain = score && normalize(title) === normalize(input.value);
     title = input.value.trim();
+    find("pickTab").hidden = false;
     find("activeSong").textContent = title;
     find("songMemory").hidden = false;
     feedback.textContent = "";
     if (!retain) {
       let restored = null;
+      let tempo;
+      restoredMarks = [];
       saved = false;
       try {
         const raw = localStorage.getItem(key());
         saved = raw !== null;
-        if (saved) restored = parseScore(raw, { song: true });
+        if (saved) {
+          const data = JSON.parse(raw);
+          if (data?.version === 2 && data.tab) {
+            restored = validateScore(data.tab, { song: true });
+            if (Number.isInteger(data.bpm) && data.bpm >= 30 && data.bpm <= 240)
+              tempo = data.bpm;
+            restoredMarks = data.marks;
+          } else restored = parseScore(raw, { song: true });
+        }
       } catch {
         feedback.textContent = tr(
           "Kayıt okunamadı. Tab dosyası seç.",
           "Cannot read saved tab. Choose a file.",
         );
       }
-      openSong(restored, title);
+      openSong(restored, title, tempo);
+      restoredMarks = [];
     }
     link.hidden = select.hidden = true;
     link.removeAttribute("href");
     select.replaceChildren();
     status.textContent = tr("Ton aranıyor…", "Looking for tone…");
     try {
-      const response = await fetch("/api/tones", {
-        headers: { "X-Ritim-Izi": "tones" },
-      });
-      if (!response.ok) throw Error();
-      const { tones, port } = await response.json();
+      const { tones, port } = await library();
       if (current !== attempt) return;
       if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error();
       const matches = tones.filter(
@@ -124,11 +167,14 @@ export function createSongDesk(openSong) {
         const params = new URLSearchParams({ ritimSong: title });
         if (select.value) params.set("tone", select.value);
         link.href = "http://127.0.0.1:" + port + "/#" + params;
+        link.textContent = select.value
+          ? tr("Tonu aç · ", "Open tone · ") +
+            select.selectedOptions[0].textContent +
+            " ↗"
+          : tr("Yeni ton hazırla ↗", "Prepare new tone ↗");
       };
       select.onchange();
-      link.textContent = matches.length
-        ? tr("Tonu aç ↗", "Open tone ↗")
-        : tr("Yeni ton hazırla ↗", "Prepare new tone ↗");
+      if (player.part) pickTone(player.part);
       link.hidden = false;
       status.textContent =
         title +
@@ -155,10 +201,11 @@ export function createSongDesk(openSong) {
       return !!title;
     },
     update(next, tempo) {
+      find("pickTab").hidden = !title || find("practiceMode").value !== "song";
       score = next;
       bpm = tempo;
       refresh();
-      player.load(score, bpm);
+      player.load(score, bpm, restoredMarks);
     },
     setBusy(value) {
       busy = value;
@@ -167,5 +214,12 @@ export function createSongDesk(openSong) {
       player.setBusy(value);
     },
     follow: player.follow,
+    finish: player.finish,
+    get clip() {
+      return player.clip;
+    },
+    get offset() {
+      return player.offset;
+    },
   };
 }

@@ -1,5 +1,13 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  "Bölüm adı": "Section name",
+  Hız: "Speed",
+  Döngü: "Loop",
+  "Çalışma bölümü": "Practice section",
+  "Bölümü işaretle": "Mark section",
+  "İşareti kaldır": "Remove marker",
+  "Temiz turda +5 BPM": "Clean take +5 BPM",
+  "Zor ölçüyü çalış": "Practice tricky bar",
   "Yalnızca tab takibi. Kayıt için daha kısa bir bölüm seç.":
     "TAB only. Choose a shorter passage for recording.",
   "Hangi şarkıyı çalacaksın?": "What song will you play?",

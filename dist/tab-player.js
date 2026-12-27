@@ -1,7 +1,9 @@
 import { compileScore } from "./score-timeline.js";
 import { ticksPerBeat } from "./score-document.js";
+import { createReference } from "./practice-session.js";
+import { passage, sections, takeResult } from "./song-studio.js";
 
-export function createTabPlayer() {
+export function createTabPlayer({ refresh, setTempo, pickTone }) {
   const find = (id) => document.getElementById(id);
   const root = find("tabPlayer"),
     track = find("tabTrack"),
@@ -9,13 +11,135 @@ export function createTabPlayer() {
     seek = find("tabSeek"),
     reset = find("tabReset"),
     time = find("tabTime");
-  let score,
+  const a = find("barA"),
+    b = find("barB"),
+    menu = find("passages"),
+    loop = find("repeatTab"),
+    speed = find("tabSpeed"),
+    auto = find("autoStep"),
+    name = find("sectionName"),
+    remove = find("removePart"),
+    hint = find("takeStatus"),
+    retry = find("weakBar");
+  const tr = (x, y) => (document.documentElement.lang === "en" ? y : x);
+  const back = find("studioReturn");
+  back.onclick = () => {
+    if (!retry.hidden) retry.click();
+    root.scrollIntoView({ block: "center" });
+    play.focus({ preventScroll: true });
+  };
+  let range,
+    count,
+    marks = [],
+    weak,
+    selected,
+    score,
     bpm,
     timeline,
     frame = 0,
     origin = 0,
     index = 0;
   const rate = () => (bpm * ticksPerBeat) / 60;
+  function options() {
+    name.placeholder = tr("Bölüm adı · ör. Solo", "Section name · e.g. Solo");
+    const item = (m, id) =>
+      new Option(
+        (m.name ?? tr("Ölçü", "Bars")) + " · " + m.first + "–" + m.last,
+        id,
+      );
+    menu.replaceChildren(
+      new Option(tr("Tümü", "All") + " · 1–" + count, "all"),
+      ...marks.map((m, i) => item(m, "m" + i)),
+      ...sections(count).map((m, i) => item(m, "s" + i)),
+      new Option(tr("Özel aralık", "Custom range"), "custom"),
+    );
+    menu.value = selected;
+    remove.hidden = !selected.startsWith("m");
+  }
+  function choose(first, last, id = "custom") {
+    pause();
+    range = passage(score, timeline, first, last);
+    a.value = first;
+    b.value = last;
+    seek.min = range.start;
+    seek.max = range.end;
+    selected = id;
+    options();
+    const mark = id.startsWith("m") ? marks[+id.slice(1)] : null;
+    name.value = mark?.name ?? "";
+    if (mark) pickTone(mark.name);
+    position(range.start);
+    hint.textContent = "";
+    retry.hidden = true;
+    back.hidden = true;
+  }
+  function change(first, last, id) {
+    choose(first, last, id);
+    refresh();
+  }
+  menu.onchange = () => {
+    const id = menu.value;
+    if (id === "custom") {
+      menu.value = selected;
+      a.focus();
+      return;
+    }
+    const part =
+      id === "all"
+        ? { first: 1, last: count }
+        : (id.startsWith("m") ? marks : sections(count))[+id.slice(1)];
+    change(part.first, part.last, id);
+  };
+  a.onchange = b.onchange = () => {
+    if (!a.checkValidity() || !b.checkValidity() || +a.value > +b.value) {
+      a.value = range.start / timeline.measureTicks + 1;
+      b.value = Math.ceil(range.end / timeline.measureTicks);
+      hint.textContent = tr(
+        "A ve B için sıralı, geçerli ölçüler seç.",
+        "Select valid bars in ascending order.",
+      );
+      return;
+    }
+    change(+a.value, +b.value, "custom");
+  };
+  find("markPart").onclick = () => {
+    const title = name.value.trim();
+    if (!title) {
+      name.focus();
+      hint.textContent = tr("Bölüme bir ad ver.", "Name the section.");
+      return;
+    }
+    const i = marks.findIndex((m) => m.name === title);
+    if (i < 0 && marks.length >= 64) {
+      hint.textContent = tr("En fazla 64 bölüm.", "Up to 64 sections.");
+      return;
+    }
+    const idx = i < 0 ? marks.length : i;
+    marks[idx] = { name: title, first: +a.value, last: +b.value };
+    choose(+a.value, +b.value, "m" + idx);
+    hint.textContent = tr(
+      "Kalıcı olması için tabı kaydet.",
+      "Save the TAB to keep this marker.",
+    );
+  };
+  remove.onclick = () => {
+    marks.splice(+selected.slice(1), 1);
+    choose(+a.value, +b.value, "custom");
+  };
+  retry.onclick = () => {
+    loop.checked = true;
+    change(weak, weak, "custom");
+  };
+  speed.oninput = () => {
+    setTempo((score.bpm * Number(speed.value)) / 100);
+    speedLabel();
+  };
+  function speedLabel() {
+    speed.min = Math.max(50, Math.ceil(3000 / score.bpm));
+    speed.value = Math.round((100 * bpm) / score.bpm);
+    find("speedLabel").textContent =
+      Math.round((100 * bpm) / score.bpm) + "% / " + score.bpm + " BPM";
+  }
   function label() {
     play.textContent =
       document.documentElement.lang === "en"
@@ -33,10 +157,14 @@ export function createTabPlayer() {
   }
   function position(ticks) {
     const { events, totalTicks, measureTicks } = timeline;
-    const tick = Math.max(0, Math.min(totalTicks, ticks));
+    const tick = Math.max(range.start, Math.min(range.end, ticks));
     const last = index;
     while (index > 0 && events[index].startTicks > tick) index--;
-    while (events[index + 1]?.startTicks <= tick) index++;
+    while (
+      events[index + 1]?.startTicks <= tick &&
+      events[index + 1].startTicks < range.end
+    )
+      index++;
     if (last !== index) {
       track.children[last].classList.remove("current");
       track.children[index].classList.add("current");
@@ -48,20 +176,25 @@ export function createTabPlayer() {
     const value =
       bpm +
       " BPM · " +
-      (1 + Math.floor(Math.min(tick, totalTicks - 1) / measureTicks)) +
+      (1 + Math.floor(Math.min(tick, range.end - 1) / measureTicks)) +
       "/" +
       Math.ceil(totalTicks / measureTicks);
     if (time.textContent !== value) time.textContent = value;
   }
   function animate() {
-    const tick = ((performance.now() - origin) * rate()) / 1000;
+    const now = performance.now();
+    let tick = ((now - origin) * rate()) / 1000;
+    if (tick >= range.end && loop.checked) {
+      tick = range.start + ((tick - range.start) % (range.end - range.start));
+      origin = now - (tick * 1000) / rate();
+    }
     position(tick);
-    if (tick >= timeline.totalTicks) pause();
+    if (tick >= range.end) pause();
     else frame = requestAnimationFrame(animate);
   }
   play.onclick = () => {
     if (frame) return pause();
-    if (+seek.value >= timeline.totalTicks) position(0);
+    if (+seek.value >= range.end) position(range.start);
     origin = performance.now() - (Number(seek.value) * 1000) / rate();
     frame = requestAnimationFrame(animate);
     label();
@@ -75,19 +208,90 @@ export function createTabPlayer() {
     position(0);
   };
   window.addEventListener("pagehide", pause);
-  document.addEventListener("preferenceschange", label);
+  document.addEventListener("preferenceschange", () => {
+    label();
+    if (timeline) options();
+  });
   return {
-    load(next, tempo) {
+    get marks() {
+      return marks;
+    },
+    get part() {
+      return selected?.startsWith("m") ? marks[+selected.slice(1)]?.name : null;
+    },
+    get clip() {
+      return range?.score;
+    },
+    get offset() {
+      return timeline ? range.start / timeline.measureTicks : 0;
+    },
+    finish(report, completed) {
+      if (!timeline || !report.song) return;
+      const result = takeResult(
+        report.song.rows,
+        completed,
+        bpm,
+        score.bpm,
+        report.duration,
+      );
+      weak = result.weak;
+      retry.hidden = !weak;
+      const advance = auto.checked && result.next > bpm;
+      if (advance) {
+        try {
+          createReference(range.score, result.next);
+          setTempo(result.next);
+        } catch {
+          /* The minimum spacing between attacks can limit speed. */
+        }
+      }
+      hint.textContent = weak
+        ? tr("Zor ölçü · ", "Tricky bar · ") + weak
+        : advance && bpm === result.next
+          ? tr("Yeni tempo · ", "New tempo · ") + bpm + " BPM"
+          : tr("Tur bitti · ", "Take ended · ") + bpm + " BPM";
+      back.textContent =
+        hint.textContent + tr(" · Stüdyoya dön", " · Back to studio");
+      back.hidden = false;
+    },
+    load(next, tempo, restored = []) {
       if (score === next && bpm === tempo) return;
+      back.hidden = true;
       pause();
       bpm = tempo;
+      root.hidden = !next?.events.length || !tempo;
+      if (score === next && timeline) {
+        if (tempo) {
+          speedLabel();
+          position(+seek.value);
+        }
+        return;
+      }
       score = next;
       timeline = null;
+      range = null;
+      marks = [];
       track.replaceChildren();
-      root.hidden = !score?.events.length || !tempo;
-      if (root.hidden) return;
+      if (!score?.events.length) return;
       timeline = compileScore(score, { song: true });
-      seek.max = timeline.totalTicks;
+      count = Math.ceil(timeline.totalTicks / timeline.measureTicks);
+      a.max = b.max = count;
+      if (Array.isArray(restored))
+        marks = restored
+          .slice(0, 64)
+          .filter(
+            (m) =>
+              typeof m?.name === "string" &&
+              m.name.trim() &&
+              m.name.length <= 36 &&
+              Number.isInteger(m.first) &&
+              Number.isInteger(m.last) &&
+              m.first >= 1 &&
+              m.first <= m.last &&
+              m.last <= count,
+          );
+      loop.checked = false;
+      speedLabel();
       let x = 0;
       const fragment = document.createDocumentFragment();
       for (const event of timeline.events) {
@@ -110,17 +314,19 @@ export function createTabPlayer() {
       track.append(fragment);
       index = 0;
       track.firstChild.classList.add("current");
-      position(0);
+      choose(1, count, "all");
     },
     setBusy(value) {
-      for (const control of [play, reset, seek]) control.disabled = value;
+      back.disabled = value;
+      for (const control of root.querySelectorAll("input,select,button"))
+        control.disabled = value;
       if (value) {
         pause();
         if (timeline) position(0);
       }
     },
     follow(seconds) {
-      if (timeline) position(seconds * rate());
+      if (timeline) position(range.start + seconds * rate());
     },
   };
 }

@@ -6,15 +6,18 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
-## Şarkı, ton ve kayan tab
+## Song Studio · v0.5
 
 Auto Guitar Tone’u kendi `BASLAT.bat` dosyasıyla aç. Ritim İzi’nin yerel sunucusu varsayılan olarak `127.0.0.1:4176` adresinde kayıtlı tonları arar. Farklı bir port kullanıyorsan Ritim İzi’ni aynı `TONE_PORT` değeriyle başlat.
 
 1. Şarkı adını yazıp **Şarkıyı hazırla** düğmesine bas. Aynı adla kayıtlı bölümlerden birini seç. **Tonu aç** ile Auto Guitar Tone’a geç. **Tonlar** panelinde kanalı kontrol et ve **Live’da aç** düğmesini kullan. Yeni ton için **Referans** panelinden kendi ses dosyanı açıp aynı adla kaydet.
 2. Ritim İzi’nde kendi Guitar Pro, MusicXML veya Ritim İzi JSON dosyanı seç. Gerekirse gitar partisini ve ölçü aralığını belirle. Şarkı görünümü altı telli, sabit tempolu en fazla 4.096 adım gösterir. Canlı puanlama için kısa ve tek sesli bir bölüm seç.
-3. Hedef BPM’yi ayarla. **Tabı izle** mikrofonu açmadan tel ve perde numaralarını kaydırır. **Tabı ve BPM’i kaydet** seçtiğin bölümü bu tarayıcıda şarkı adına bağlar. **Kaydı unut** yalnızca bu yerel eşleşmeyi siler.
+3. Dörder ölçülük hazır bölümlerden birini seç veya A ve B alanlarına ilk ve son ölçüyü gir. İki ölçü de aralığa dahildir. **Bölümü işaretle** ile en fazla 64 bölüm adlandırabilirsin. Örneğin “Solo”yu seçtiğinde aynı adlı kayıtlı ton da seçilir. Live’a uygulamayı sen onaylarsın.
+4. **Hız** sürgüsü özgün temponun %50–100 aralığını kullanır. Alt sınır 30 BPM’dir. **Tabı izle** mikrofonu açmadan tel ve perde numaralarını kaydırır. **Döngü** açıkken B bitince A’ya döner.
+5. Kayıt seçili aralığı bir kez değerlendirir. Rapordan en çok hata yaptığın ölçüye dönüp döngüde çalışabilirsin. **Temiz turda +5 BPM** açıkken en az iki notalı tam turda tüm notalar doğru, zaman farkları en fazla 55 ms ve fazladan vuruş yoksa tempo özgün hıza kadar artar. Nota aralığı 120 ms altına düşecekse hız korunur.
+6. **Tabı ve BPM’i kaydet** tabı, bölüm işaretlerini ve çalışma hızını bu tarayıcıda şarkı adına bağlar. **Kaydı unut** yalnızca bu yerel eşleşmeyi siler.
 
-Şarkı adı Gemini’ye gönderilmez. İnternetten tab indirilmez. Ton sunucusu kapalıyken tab kullanılabilir. İki proje aynı üst klasördeyse `node scripts/song-smoke.mjs` ile geçici tonları ve tarayıcı akışını denetleyebilirsin.
+Şarkı adı Gemini’ye gönderilmez. İnternetten tab indirilmez. Ton sunucusu kapalıyken tab kullanılabilir. İki proje aynı üst klasördeyse `npm run smoke:song` ile geçici tonları ve tarayıcı akışını denetleyebilirsin.
 
 ## TAPE COACH
 

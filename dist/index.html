@@ -57,6 +57,7 @@
       <section id="calisma" aria-labelledby="practiceHeading">
         <h1 class="sr-only" id="practiceHeading">Gitar çalışma seansı</h1>
         <form id="songDesk">
+          <strong class="songBrand">Song Studio</strong>
           <label for="songSearch">Hangi şarkıyı çalacaksın?</label>
           <input
             id="songSearch"
@@ -68,6 +69,7 @@
           />
           <datalist id="songList"></datalist>
           <button id="prepareSong">Şarkıyı hazırla</button>
+          <button id="pickTab" type="button" hidden>Tabı içe aktar</button>
           <select id="toneChoice" aria-label="Ton bölümü" hidden></select>
           <a id="toneOpen" target="_blank" rel="noopener noreferrer" hidden></a>
           <span id="songStatus" role="status"></span>
@@ -156,6 +158,41 @@
               görünür.
             </p>
             <section id="tabPlayer" hidden aria-label="TAB">
+              <div class="studioStrip">
+                <select id="passages" aria-label="Çalışma bölümü"></select>
+                <label
+                  >A<input
+                    id="barA"
+                    aria-label="İlk ölçü"
+                    type="number"
+                    min="1"
+                    required
+                /></label>
+                <label
+                  >B<input
+                    id="barB"
+                    aria-label="Son ölçü"
+                    type="number"
+                    min="1"
+                    required
+                /></label>
+                <label class="loopKey"
+                  ><input id="repeatTab" type="checkbox" /> A–B
+                  <span>Döngü</span></label
+                >
+              </div>
+              <div class="studioStrip">
+                <input
+                  id="sectionName"
+                  type="text"
+                  maxlength="36"
+                  aria-label="Bölüm adı"
+                />
+                <button type="button" id="markPart">Bölümü işaretle</button>
+                <button type="button" id="removePart" hidden>
+                  İşareti kaldır
+                </button>
+              </div>
               <div id="tabWindow"><div id="tabTrack"></div></div>
               <div class="tabButtons">
                 <button type="button" id="tabPlay"></button
@@ -171,6 +208,28 @@
                   value="0"
                 />
                 <output id="tabTime"></output>
+              </div>
+              <div class="studioStrip speedDeck">
+                <label for="tabSpeed">Hız</label>
+                <input
+                  type="range"
+                  id="tabSpeed"
+                  min="50"
+                  max="100"
+                  value="100"
+                />
+                <output for="tabSpeed" id="speedLabel"></output>
+                <label
+                  ><input type="checkbox" id="autoStep" /><span
+                    >Temiz turda +5 BPM</span
+                  ></label
+                >
+              </div>
+              <div class="studioStrip">
+                <span role="status" id="takeStatus"></span>
+                <button type="button" id="weakBar" hidden>
+                  Zor ölçüyü çalış
+                </button>
               </div>
             </section>
             <div id="songLive" class="song-live" hidden>
@@ -716,6 +775,7 @@
           <div id="reportPlayback"></div>
           <p id="songVerdict"></p>
           <p id="songTotals"></p>
+          <button id="studioReturn" type="button" class="ghost" hidden></button>
           <ul id="coachNotes"></ul>
           <a href="#tape">TAPE COACH ↘</a>
           <details id="mistakes" hidden>
