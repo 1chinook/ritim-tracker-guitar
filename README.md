@@ -6,6 +6,15 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Performance Studio · v0.8
+
+- Şarkını hazırla, TAB dosyasını ve tempoyu seç. **STAGE** tam ekranda bölüm adını, ölçüyü, TAB’ı, gitar klavyesini ve kaset göstergelerini bir araya getirir. Kayıtta doğruluk ve son vuruş farkı görünür. Eksi erken, artı geç demektir. Akorlu TAB izlenebilir. Kayıt için en az iki ayrı vuruşlu tek sesli bölüm seç.
+- **Live + REC** seçilen tonu uygulamadan önce Auto Guitar Tone üzerinden Live kanalını kontrol eder ve izin ister. Onaydan sonra ton uygulanır ve geri sayım başlar. Adlandırılmış bölümlere karşılık gelen tonlar oturum içinde değişir. Live olmadan normal kayıt kullanılabilir.
+- Gecikme ve gürültü ayarları tarayıcıda giriş ve kanal başına tutulur. Gecikmeyi ölçebilir veya 0–350 ms arasında elle girebilirsin. Varsayılan girişin bağlı olduğu fiziksel cihaz değişirse yeniden ölç. MIDI denetiminde pedal mesajlarını komut çalıştırmadan dene.
+- **Ghost Track** aynı şarkı, TAB bölümü ve BPM için tamamlanmış en iyi kaydı kulaklıkta dinletir. Ses seviyesini düşük tut. Canlı fark, o ana kadarki doğruluk farkını puan olarak gösterir. Oturumlar arasında karşılaştırmak için cihazda saklamayı aç.
+- **Tape Inspector** kayıt incelemesinde ölçü doğruluğunu, hedef tel ve perdeyi, zamanlama farkını ve kişisel rekoru gösterir. Hata haritasındaki vuruşa dokunarak kısa kesiti dinle. Eski kayıtlarda zamanlama bilgisi bulunmayabilir.
+- **TAPE COACH** saklanan tamamlanmış kayıtlarla son iki yedi günlük dönemi karşılaştırır. Parça başına tekrarlanan sorunlara göre yedi günlük plan önerir. Hesaplama yereldir ve ek Gemini isteği göndermez. Geçmiş, cihazdaki kayıtlarla sınırlıdır.
+
 ## Guitar Academy · v0.7
 
 - **Klavye** açıldığında açık tel ve 22 perde görünür. 24 perde, solak görünümü, kapo, Drop D, DADGAD, gamlar ve akor şekilleri seçilebilir. Sarı işaretler tabı takip eder. Yön tuşları konumu seçer, Enter örnek sesi çalar. Parmak numaraları öneridir. Klavye ayarları ses analizinin referansını değiştirmez.

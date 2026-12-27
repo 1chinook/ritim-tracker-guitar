@@ -1,3 +1,4 @@
+import { performanceDesk } from "./performance.js";
 import { neck } from "./academy-neck.js";
 import { band } from "./academy-band.js";
 import { mentor } from "./academy-coach.js";
@@ -80,6 +81,7 @@ export function createTabPlayer({
     if (find("tcSong"))
       find("tcSong").textContent = find("songAdvice").textContent;
   }
+  const stage = performanceDesk(find, tr);
   find("fullTab").onclick = async () => {
     try {
       if (root.classList.contains("expanded")) {
@@ -162,6 +164,8 @@ export function createTabPlayer({
   function choose(first, last, id = "custom") {
     pause();
     range = passage(score, timeline, first, last);
+    stage.score([]);
+    queueMicrotask(() => window.dispatchEvent(new Event("clip-change")));
     a.value = first;
     b.value = last;
     seek.min = range.start;
@@ -282,6 +286,7 @@ export function createTabPlayer({
     countUntil = 0;
     cancelAnimationFrame(frame);
     frame = 0;
+    stage.stop();
     label();
   }
   function position(ticks) {
@@ -305,10 +310,17 @@ export function createTabPlayer({
     }
     if (use.checked && (playing || frame)) mixer.sync(tick / rate(), bpm, true);
     lane.show(events, index, score.tuning, range.end, heard);
-    if (playing || frame) {
+    {
       const bar = 1 + Math.floor(Math.min(tick, range.end - 1) / measureTicks);
       const part = marks.findLast((m) => m.first <= bar && bar <= m.last);
-      switchTone(part?.name);
+      stage.position(
+        (tick - range.start) / rate(),
+        part?.name,
+        bar,
+        playing,
+        !!frame,
+      );
+      if (playing || frame) switchTone(part?.name);
     }
     const x = e.x + (e.width * (tick - e.startTicks)) / e.durationTicks;
     track.style.transform = "translateX(" + -x + "px)";
@@ -565,7 +577,10 @@ export function createTabPlayer({
           position(saved.tick);
       } else choose(1, count, "all");
     },
+    level: stage.level,
+    score: stage.score,
     setBusy(value) {
+      stage.stop();
       cancelAnimationFrame(liveFrame);
       playing = false;
       mixer.stop();
@@ -573,10 +588,12 @@ export function createTabPlayer({
       back.disabled = value;
       if (value) back.hidden = true;
       for (const control of root.querySelectorAll("input,select,button"))
-        control.disabled = value;
+        if (!control.closest("#ghostDesk") && control.id !== "stageMode")
+          control.disabled = value;
       find("fullTab").disabled = false;
       find("focusTab").disabled = false;
       if (value) {
+        stage.score([]);
         pause();
         if (timeline) position(0);
       }

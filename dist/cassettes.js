@@ -25,6 +25,12 @@ export function shelf(prefix, open, tr) {
           typeof item.title === "string"
             ? item.title
             : key.slice(prefix.length);
+        const seed = [...name].reduce(
+          (n, c) => (n * 31 + c.codePointAt(0)) >>> 0,
+          0,
+        );
+        tape.style.setProperty("--angle", 30 + (seed % 120) + "deg");
+        tape.style.setProperty("--stripe", 4 + (seed % 8) + "px");
         const p = item.progress || {};
         const heading = document.createElement("strong");
         heading.textContent = name;

@@ -88,10 +88,12 @@ const academy = createAcademy(desk, () => state === "idle");
 function showMessage(message = "") {
   setText("#message", message);
   find("message").hidden = !message;
+  find("stageMessage").textContent = message ? find("message").textContent : "";
 }
 
 function status(message, parameters) {
   setText("#recordStatus", message, parameters);
+  find("stageStatus").textContent = find("recordStatus").textContent;
 }
 
 function sync() {
@@ -132,6 +134,7 @@ function sync() {
 
 function setState(next) {
   state = next;
+  if (next === "idle") academy.stop();
   find("saveTakes").disabled = next !== "idle";
   find("reviewDesk").inert = next !== "idle";
   if (next !== "idle") window.dispatchEvent(new Event("academy-stop"));
@@ -315,12 +318,19 @@ function renderLive(report, reference = session?.reference, finished = false) {
     return;
   }
   const elapsed = report?.duration ?? 0;
-  if (state === "recording" && report && mode.value === "song")
+  if (state === "recording" && report && mode.value === "song") {
+    const rows = (report.song?.rows || []).filter(
+      (r) =>
+        r.status !== "missing" || r.target.time + r.target.tolerance <= elapsed,
+    );
+    academy.follow(elapsed, rows);
+    desk.score(rows);
     desk.follow(
-      elapsed,
+      Math.max(0, elapsed - (inputControls.profile().delay || 0) / 1000),
       report.song?.rows,
       (report.preview ?? report.latest)?.midi,
     );
+  }
   const targetIndex = reference.notes.findIndex(
     (note) => elapsed <= note.time + note.tolerance,
   );
@@ -403,6 +413,7 @@ function stopRecording() {
 const recorder = new GuitarRecorder({
   canvas,
   onLevel(level) {
+    desk.level(level?.db);
     inputControls.setLevel(level);
     const now = performance.now();
     if (state === "recording" && level?.db > -45) lastWaveformSignal = now;
@@ -444,7 +455,10 @@ const recorder = new GuitarRecorder({
   },
   onComplete(blob, extension) {
     const report = session.report(true);
-    academy.complete(blob, report);
+    const completed =
+      !session.reference || report.duration >= session.reference.duration;
+    academy.complete(blob, report, completed);
+    if (report.song) desk.score(report.song.rows);
     renderLive(report, session.reference, true);
     setState("idle");
     status("Seans tamamlandı.");
@@ -455,7 +469,7 @@ const recorder = new GuitarRecorder({
       session.reference?.tuning,
     );
     if (mode.value === "song" && session.reference)
-      desk.finish(report, report.duration >= session.reference.duration);
+      desk.finish(report, completed);
   },
   onError(message) {
     recordAttempt++;

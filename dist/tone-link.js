@@ -71,6 +71,39 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     tr,
   );
   window.addEventListener("pagehide", stage.close);
+  let sessionVersion = 0;
+  const liveTake = find("liveTake");
+  liveTake.onclick = async () => {
+    const id = select.value,
+      session = sessionVersion,
+      token = attempt,
+      clip = player.clip,
+      tempo = bpm,
+      record = find("recordBtn");
+    const valid = () =>
+      !busy &&
+      !!clip &&
+      clip === player.clip &&
+      tempo === bpm &&
+      session === sessionVersion &&
+      token === attempt &&
+      select.value === id &&
+      !record.disabled &&
+      find("practiceMode").value === "song";
+    if (!valid()) {
+      find("stageInfo").textContent = tr(
+        "Kayda hazır bir TAB bölümü seç.",
+        "Choose a recordable TAB passage.",
+      );
+      return;
+    }
+    liveTake.disabled = true;
+    try {
+      if ((await stage.prepare(id, valid)) && valid()) record.click();
+    } finally {
+      liveTake.disabled = busy;
+    }
+  };
   let prior = null;
   function clearLesson() {
     prior = null;
@@ -313,15 +346,20 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       bpm = tempo;
       refresh();
       player.load(score, bpm, restoredMarks, restoredProgress);
+      queueMicrotask(() => window.dispatchEvent(new Event("clip-change")));
     },
     setBusy(value) {
+      if (value && !busy) sessionVersion++;
       busy = value;
+      liveTake.disabled = value;
       for (const button of find("cassetteShelf").querySelectorAll("button"))
         button.disabled = value;
       for (const control of form.elements) control.disabled = value;
       refresh();
       player.setBusy(value);
     },
+    level: player.level,
+    score: player.score,
     follow: player.follow,
     finish: player.finish,
     get clip() {

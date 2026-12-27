@@ -181,6 +181,15 @@ try {
   await page.click("#tabReset");
   assert.deepEqual(writes, [{ 453: { norm: 0.65 } }]);
   await page.click("#armLive");
+
+  await page.click("#stageMode");
+  await page.waitForSelector("#tabPlayer.performance #neckPanel[open]");
+  assert.match(await page.textContent("#sectionCue"), /Solo/);
+  await page.click("#tabPlay");
+  await page.waitForSelector("#machine .is-play");
+  await page.click("#tabReset");
+  await page.click("#stageMode");
+  await page.waitForFunction(() => !document.fullscreenElement);
   await page.selectOption("#passages", "all");
   await page.fill("#bpmInput", "60");
   await page.click("#saveTab");
@@ -227,8 +236,7 @@ try {
   assert.equal(await fresh.inputValue("#tones"), "");
   assert(await fresh.isDisabled("#recall"));
   await fresh.close();
-  agt.close();
-  agt.closeAllConnections();
+  await page.route("**/api/tones", (route) => route.fulfill({ status: 503 }));
   await page.reload();
   await prepare("ilk & son");
   await page.waitForSelector("#songStatus:has-text('BASLAT')");
@@ -248,6 +256,8 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  await page.unroute("**/api/tones");
+  await prepare("ilk & son");
   for (const e of score.events) e.notes = e.notes.slice(0, 1);
   await page.setInputFiles("#referenceFile", {
     name: "mono.json",
@@ -259,6 +269,29 @@ try {
   );
   await page.selectOption("#passages", "s1");
   assert(await page.isEnabled("#recordBtn"));
+  await page.selectOption("#toneChoice", "demo1");
+  page.once("dialog", (d) => d.dismiss());
+  await page.click("#liveTake");
+  await page.waitForFunction(
+    () => !document.querySelector("#liveTake").disabled,
+  );
+  assert.equal(writes.length, 1);
+  await page.evaluate(() => {
+    const ctx = new AudioContext();
+    navigator.mediaDevices.getUserMedia = async () =>
+      ctx.createMediaStreamDestination().stream;
+  });
+  page.once("dialog", (d) => d.accept());
+  await page.click("#liveTake");
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".studio-layout").dataset.state === "preparing",
+  );
+  assert.equal(writes.length, 2);
+  await page.click("#recordBtn");
+  await page.click("#armLive");
+  agt.close();
+  agt.closeAllConnections();
   await page.click("#neckPanel summary");
   const fret = "[data-k=frets]";
   assert.equal(await page.inputValue(fret), "22");
@@ -290,6 +323,13 @@ try {
   });
   await page.click(".remote-midi-btn");
   const repeat = await page.isChecked("#repeatTab");
+  await page.check("#remoteDesk input[type=checkbox]");
+  await page.evaluate(() =>
+    window.pedal.onmidimessage({ data: [176, 67, 127] }),
+  );
+  assert.match(await page.textContent("#remoteDesk"), /CC 67/);
+  assert.equal(await page.isChecked("#repeatTab"), repeat);
+  await page.uncheck("#remoteDesk input[type=checkbox]");
   await page.evaluate(() =>
     window.pedal.onmidimessage({ data: [176, 67, 32] }),
   );
@@ -347,6 +387,8 @@ try {
   await page.fill("#bpmInput", "100");
   await page.check("#autoStep");
   await page.click("#recordBtn");
+  await page.waitForSelector("#machine .is-rec", { timeout: 9000 });
+
   await page.waitForSelector("#studioReturn", { timeout: 12000 });
   assert.match(await page.textContent("#studioReturn"), /Zor ölçü · 5/);
   assert.equal(await page.inputValue("#bpmInput"), "100");
@@ -355,7 +397,24 @@ try {
   await page.evaluate(() => {
     window.cleanTake = true;
   });
+  await page.evaluate(() => {
+    window.Audio = class extends Audio {
+      constructor(src) {
+        super(src);
+        if (src?.startsWith("blob:"))
+          this.addEventListener("playing", () => (window.ghostPlayed = true), {
+            once: true,
+          });
+      }
+    };
+  });
+  await page.check("#ghostDesk input[type=checkbox]");
   await page.click("#recordBtn");
+  await page.waitForSelector(".ghost-delta:not(:empty)", { timeout: 9000 });
+  await page.waitForFunction(() => window.ghostPlayed);
+  assert.equal(await page.textContent(".ghost-msg"), "");
+  await page.uncheck("#ghostDesk input[type=checkbox]");
+  assert.equal(await page.textContent(".ghost-delta"), "");
   await page.waitForSelector("#studioReturn", { timeout: 12000 });
   assert.equal(await page.inputValue("#bpmInput"), "105");
   assert.match(await page.textContent("#mastery"), /100\/100/);
@@ -398,6 +457,22 @@ try {
     "RIFF",
   );
 
+  assert.equal(await page.locator(".pc-day").count(), 7);
+  const measureFilter = page.locator('select[aria-label="Ölçü filtresi"]');
+  await measureFilter.selectOption("5");
+  assert((await page.locator(".pi-map button").count()) > 0);
+  assert.equal(
+    await page.getAttribute(
+      '.pi-bars button[data-measure="5"]',
+      "aria-pressed",
+    ),
+    "true",
+  );
+  await measureFilter.selectOption("");
+  await page.locator(".pi-bars button").first().click();
+  await page.locator(".pi-map button").first().click();
+  await page.waitForSelector(".ac-rev.play");
+  await page.waitForFunction(() => !document.querySelector(".ac-rev.play"));
   await page.click(".ac-col.err");
   await page.click(".ac-ctl button:has-text('0.5x')");
   await page.click(".ac-ctl button:nth-child(2)");

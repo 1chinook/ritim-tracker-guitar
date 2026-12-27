@@ -1,3 +1,4 @@
+import { profileStore } from "./performance-profile.js";
 import { GuitarInput, inputError } from "./guitar-input.js";
 
 import { collectCheck } from "./sound-check.js";
@@ -14,9 +15,11 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
   const noise = find("noiseCheck"),
     latency = find("delayCheck"),
     clear = find("resetCheck");
+  const manual = find("manualDelay");
   let profile = {},
     check = null;
   function summary() {
+    manual.value = profile.delay ?? "";
     setText("#checkSummary", "Ortam {floor} · Gecikme {delay}", {
       floor: profile.noise ? profile.noise.db + " dBFS" : "—",
       delay: profile.delay == null ? "—" : profile.delay + " ms",
@@ -27,7 +30,10 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
     summary();
     setText("#checkStatus", "");
   }
-  clear.onclick = reset;
+  clear.onclick = () => {
+    store.clear();
+    reset();
+  };
   summary();
   let active = false;
   let blocked = false;
@@ -47,6 +53,20 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
     deviceId: device.dataset.saved ?? device.value,
     channel: channel.value,
   });
+  const store = profileStore(options);
+  function restore() {
+    profile = store.read();
+    summary();
+    setText("#checkStatus", "");
+  }
+  restore();
+  manual.onchange = () => {
+    if (!manual.checkValidity()) return summary();
+    if (!manual.value) delete profile.delay;
+    else profile.delay = Number(manual.value);
+    store.save(profile);
+    summary();
+  };
   function setLevel(level) {
     onMeter?.(level);
     const db = Math.min(0, level?.db ?? -72);
@@ -79,7 +99,11 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
   function sync() {
     device.disabled = channel.disabled = blocked || active;
     refresh.disabled = blocked || active;
-    noise.disabled = latency.disabled = clear.disabled = blocked || active;
+    manual.disabled =
+      noise.disabled =
+      latency.disabled =
+      clear.disabled =
+        blocked || active;
     toggle.disabled = blocked && !active;
     toggle.setAttribute("aria-pressed", String(active));
     setText(
@@ -168,8 +192,8 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
   }
   for (const element of [device, channel])
     element.addEventListener("change", () => {
-      reset();
       if (element === device) delete device.dataset.saved;
+      restore();
       try {
         localStorage.setItem("ritim-audio-input-v1", JSON.stringify(options()));
       } catch {
@@ -185,6 +209,7 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
     const controller = new AbortController();
     check = controller;
     delete profile[isDelay ? "delay" : "noise"];
+    store.save(profile);
     summary();
     active = true;
     onStart();
@@ -208,6 +233,7 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
           : "Ortam çok gürültülü, değişken veya giriş sessiz. Tekrar dene.";
       else {
         profile[isDelay ? "delay" : "noise"] = result;
+        store.save(profile);
         summary();
         message = "Ölçüm uygulandı.";
       }
@@ -252,7 +278,11 @@ export function initializeInputControls({ onStart, onStop, onMeter }) {
   });
   const deviceChange = () => {
     if (check) stop();
-    reset();
+    if (options().deviceId) restore();
+    else {
+      store.clear();
+      reset();
+    }
     void listDevices();
   };
   navigator.mediaDevices?.addEventListener?.("devicechange", deviceChange);

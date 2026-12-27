@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Aşama | Guitar Academy v0.7.0 · yerel prototip |
-| Son doğrulama | 130/130 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sanal MIDI, sentetik ses ve Live simülasyonu kullanıldı. |
+| Aşama | Performance Studio v0.8.0 · yerel prototip |
+| Son doğrulama | 134/134 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sanal MIDI, sentetik ses ve Live simülasyonu kullanıldı. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -41,5 +41,7 @@
 | 2026-12-27 | IS-039 v0.6.0 gönderim öncesi son kontrol yapıldı. | 119/119 test, biçim, altı genişlikte Chrome, çevrimdışı tab ve iki sunuculu Song Studio testi yeniden geçti. | IS-020 ve IS-040. |
 | 2026-12-27 | IS-041 · Guitar Academy v0.7 ile 22/24 perde, hataya göre egzersiz, eşlik, kayıt inceleme, yerel koç, MIDI ve aralıklı kayıt eklendi. | 128/128 test ve biçim geçti. Chrome’da altı genişlik, WAV, yarım hız, egzersizden dönüş, geçici kayıt kurtarma, eşlik dosyası, sanal MIDI ve çevrimdışı tab doğrulandı. | IS-020, IS-040 ve IS-042. |
 | 2026-12-27 | IS-041 ve BUG-010 · Antigravity incelemesi sonrası gizli TAB, MIDI, akor önerisi, klavye ve kayıt kontrolleri düzeltildi. | 130/130 test, biçim kontrolü, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. | IS-020, IS-040 ve IS-042. |
+| 2026-12-27 | IS-043 ve BUG-011 · Performance Studio v0.8 ile tam ekran sahne, Live + REC, kayıt haritası, Ghost Track, haftalık plan, cihaz profilleri ve analog göstergeler eklendi. | 134/134 test ve biçim kontrolü geçti. Chrome’da altı genişlik, kanal profili, şarkı değişimi, simüle Live onayı, sanal MIDI, Ghost sesinin başlaması ve ölçüden dinleme doğrulandı. | Gerçek donanım için IS-020, IS-040 ve IS-042. |
+| 2026-12-27 | IS-043 · Antigravity incelemesi sonrası BUG-012 ve BUG-013 giderildi. Ghost Track kapatma, haftalık koç ve makara animasyonu düzeltildi. | 134/134 test, biçim, altı genişlikte Chrome ve çevrimdışı şarkı akışı geçti. Ölçü filtresi ve Ghost Track kapatma doğrulandı. | Fiziksel cihazlar için IS-020, IS-040 ve IS-042. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

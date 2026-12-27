@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="song.css" />
     <link rel="stylesheet" href="adaptive.css" />
     <link rel="stylesheet" href="academy.css" />
+    <link rel="stylesheet" href="performance.css" />
   </head>
   <body>
     <header class="topbar">
@@ -78,6 +79,7 @@
         </form>
         <div id="stageDesk" class="studioStrip" hidden>
           <output id="tonePreview"></output
+          ><button type="button" hidden id="liveTake">Live + REC</button
           ><button type="button" id="checkLive">Live durumunu kontrol et</button
           ><button type="button" id="armLive" hidden>Oturumda ton geçişi</button
           ><span role="status" id="stageInfo"></span>
@@ -167,6 +169,16 @@
               görünür.
             </p>
             <section id="tabPlayer" hidden aria-label="TAB">
+              <div class="stageRack">
+                <button type="button" id="stageMode" aria-pressed="false">
+                  STAGE
+                </button>
+                <div id="machine"></div>
+                <b id="sectionCue"></b><span id="liveScore">—% · — ms</span
+                ><span id="stageStatus" role="status"></span
+                ><span id="liveMirror"></span><span id="stageMessage"></span>
+              </div>
+              <div id="ghostDesk"></div>
               <div class="studioStrip">
                 <select id="passages" aria-label="Çalışma bölümü"></select>
                 <label
@@ -298,7 +310,8 @@
               </details>
             </div>
             <details class="academy" id="reviewPanel">
-              <summary>Tape Review</summary>
+              <summary>Tape Review · Inspector</summary>
+              <div id="weeklyStudio"></div>
               <label
                 ><input type="checkbox" id="saveTakes" /> Kayıtları bu cihazda
                 sakla ve kesintide kurtar</label
@@ -588,6 +601,13 @@
                 </p>
                 <div>
                   <button class="ghost" id="noiseCheck">Ortamı ölç</button
+                  ><label
+                    >Offset · ms
+                    <input
+                      type="number"
+                      min="0"
+                      max="350"
+                      id="manualDelay" /></label
                   ><button class="ghost" id="delayCheck">Gecikmeyi ölç</button
                   ><button class="ghost" id="resetCheck">Sıfırla</button>
                 </div>

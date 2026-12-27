@@ -36,6 +36,7 @@ test("Giriş seçimi saklanır, aygıt listesi geç gelse de korunur ve izin bek
   }
   const ids = [
     "noiseCheck",
+    "manualDelay",
     "delayCheck",
     "resetCheck",
     "checkStatus",

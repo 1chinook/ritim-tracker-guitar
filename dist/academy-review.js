@@ -1,3 +1,4 @@
+import { inspect } from "./perf-inspector.js";
 import { listTakes, deleteTake, wav } from "./academy-store.js";
 
 const CSS = `
@@ -45,7 +46,7 @@ const fmt = (s) =>
     ? "0:00"
     : `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, "0")}`;
 
-export function review(root, tr, practice) {
+export function review(root, tr, practice, onTakes) {
   if (!document.getElementById("ac-rev-css")) {
     const st = el("style");
     st.id = "ac-rev-css";
@@ -123,7 +124,9 @@ export function review(root, tr, practice) {
     osc.stop(now + 0.38);
   };
 
+  let until = Infinity;
   const pause = () => {
+    until = Infinity;
     audio.onloadedmetadata = null;
     audio.pause();
     wrap.classList.remove("play");
@@ -136,6 +139,10 @@ export function review(root, tr, practice) {
     cancelAnimationFrame(raf);
     const t = activeTake();
     const ct = audio.currentTime || 0;
+    if (ct >= until) {
+      pause();
+      return;
+    }
     if (seekEl && t) seekEl.value = String(ct);
     if (timeEl && t)
       timeEl.textContent = `${fmt(ct)} / ${fmt(t.duration || audio.duration || 0)}`;
@@ -231,7 +238,7 @@ export function review(root, tr, practice) {
     if (!t.rows?.length) mode = "A";
     const list = el("div", "ac-list");
     for (const item of takes) {
-      const lbl = `${item.title || tr("Kayıt", "Take")} · ${item.bpm || 0}bpm · ${Math.round(item.mastery || 0)}%${item.draft ? tr(" · Kurtarılan", " · Recovered") : ""}`;
+      const lbl = `${item.title || tr("Kayıt", "Take")} · ${item.bpm || 0}bpm · ${Math.round(item.mastery || 0)}%${item.draft ? tr(" · Kurtarılan", " · Recovered") : item.completed === false ? tr(" · Yarım", " · Partial") : ""}`;
       const b = el(
         "button",
         `ac-item${cur && item.id === cur.id ? " on" : ""}`,
@@ -415,6 +422,18 @@ export function review(root, tr, practice) {
     };
     bar.append(pracBtn, dlBtn, delBtn);
     wrap.appendChild(bar);
+    if (t.clip && t.rows?.length && !t.draft) {
+      const inspector = el("div", "perf-inspector");
+      wrap.append(inspector);
+      inspect(inspector, t, takes, tr, (time) => {
+        if (mode === "B") {
+          mode = "A";
+          render();
+        }
+        loadTake(t, Math.max(0, time - 0.3), true);
+        until = time + 0.85;
+      });
+    }
   };
 
   const select = (id) => {
@@ -426,6 +445,7 @@ export function review(root, tr, practice) {
               x.title === cur.title &&
               x.bpm === cur.bpm &&
               !x.draft &&
+              x.completed !== false &&
               x.rows?.length &&
               x.signature === cur.signature,
           )
@@ -471,6 +491,7 @@ export function review(root, tr, practice) {
         .slice()
         .sort((a, b) => (b.at || 0) - (a.at || 0));
       if (memory) takes = [memory, ...takes.filter((t) => t.id !== memory.id)];
+      onTakes?.(takes);
       select(id ?? (cur && cur.id));
     } catch {
       revoke();

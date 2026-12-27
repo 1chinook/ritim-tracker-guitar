@@ -111,6 +111,29 @@ export function createStage(find, tr, normalize) {
   }
   return {
     preview,
+    async prepare(id, valid) {
+      const tone = tones.find((t) => t.id === id);
+      if (!tone || busy || check.disabled || arm.disabled || !valid())
+        return false;
+      const turn = version + 1;
+      await check.onclick();
+      if (turn !== version || !key || !valid()) return false;
+      await arm.onclick();
+      if (turn !== version || !armed) return false;
+      if (!valid()) {
+        reset();
+        return false;
+      }
+      pending = tone;
+      last = tone.part;
+      await drain();
+      if (turn !== version || !armed) return false;
+      if (!valid()) {
+        reset();
+        return false;
+      }
+      return true;
+    },
     close() {
       reset();
       desk.hidden = true;
@@ -119,6 +142,7 @@ export function createStage(find, tr, normalize) {
       song = title;
       tones = matches;
       previews = details || {};
+      find("liveTake").hidden = !matches.length;
       desk.hidden = false;
     },
     play(name) {

@@ -224,6 +224,13 @@ try {
   await page.click("#delayCheck");
   await page.waitForSelector("#delayCheck:enabled");
   assert.match(await page.textContent("#checkSummary"), /96 ms/);
+  const initialChannel = await page.inputValue("#inputChannel");
+  await page.selectOption("#inputChannel", "right");
+  assert.equal(await page.inputValue("#manualDelay"), "");
+  await page.fill("#manualDelay", "42");
+  await page.locator("#manualDelay").blur();
+  await page.selectOption("#inputChannel", initialChannel);
+  assert.equal(await page.inputValue("#manualDelay"), "96");
   await page.evaluate(() => (window.strong = true));
   await page.click("#tunerToggle");
   await page.waitForSelector('#tunerMeter[data-tuning="in-tune"]');

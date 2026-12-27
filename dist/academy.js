@@ -1,3 +1,5 @@
+import { performanceCoach } from "./perf-coach.js";
+import { createGhost } from "./perf-ghost.js";
 import { remote } from "./academy-remote.js";
 import { review } from "./academy-review.js";
 import { lesson } from "./academy-coach.js";
@@ -32,27 +34,46 @@ export function createAcademy(desk, idle) {
     queue = Promise.resolve();
   const signature = () =>
     JSON.stringify([desk.offset, desk.clip?.tuning, desk.clip?.events]);
+  const ghost = createGhost(find("ghostDesk"), tr);
+  function selectGhost() {
+    ghost.select(
+      find("activeSong").textContent,
+      signature(),
+      Number(find("bpmInput").value),
+    );
+  }
+  window.addEventListener("clip-change", selectGhost);
+  window.addEventListener("academy-stop", ghost.stop);
   function start(score, bpm, label) {
     if (!idle()) return;
     window.dispatchEvent(new Event("academy-stop"));
     desk.exercise(validateScore(score, { song: true }), bpm, label);
   }
-  const refresh = review(find("reviewDesk"), tr, (take, row) => {
-    if (!take.clip) return;
-    const m = (row?.measure ?? take.offset + 1) - take.offset;
-    const events = take.clip.events.filter((_, i) => take.measures[i] === m);
-    start(
-      {
-        ...take.clip,
-        events:
-          events.filter((e) => e.notes.length).length >= 2
-            ? events
-            : take.clip.events,
-      },
-      take.bpm,
-      tr("Ölçü ", "Measure ") + (m + take.offset),
-    );
-  });
+  const refresh = review(
+    find("reviewDesk"),
+    tr,
+    (take, row) => {
+      if (!take.clip) return;
+      const m = (row?.measure ?? take.offset + 1) - take.offset;
+      const events = take.clip.events.filter((_, i) => take.measures[i] === m);
+      start(
+        {
+          ...take.clip,
+          events:
+            events.filter((e) => e.notes.length).length >= 2
+              ? events
+              : take.clip.events,
+        },
+        take.bpm,
+        tr("Ölçü ", "Measure ") + (m + take.offset),
+      );
+    },
+    (takes) => {
+      performanceCoach(find("weeklyStudio"), takes, tr);
+      ghost.update(takes);
+      selectGhost();
+    },
+  );
   refresh();
   find("smartLesson").onclick = () => {
     const clip = desk.clip;
@@ -95,8 +116,14 @@ export function createAcademy(desk, idle) {
       });
   }
   return {
+    stop: ghost.stop,
+    follow: ghost.sync,
     begin(bpm, ref) {
       const clip = ref ? desk.clip : null;
+      if (clip) {
+        selectGhost();
+        ghost.start();
+      }
       let tick = 0;
       const measures = clip?.events.map((e) => {
         const bar =
@@ -131,7 +158,7 @@ export function createAcademy(desk, idle) {
           rows: [],
         });
     },
-    complete(blob, report) {
+    complete(blob, report, completed) {
       opt.disabled = false;
       if (!current) return;
       const raw = report.song?.rows || [];
@@ -140,6 +167,7 @@ export function createAcademy(desk, idle) {
           time: target?.time ?? attack?.time ?? 0,
           measure: target?.measure,
           notes: target ? [target] : [],
+          ms: Number.isFinite(r.offset) ? Math.round(r.offset * 1000) : null,
           status: verdict(r),
         }))
         .sort((a, b) => a.time - b.time);
@@ -147,9 +175,10 @@ export function createAcademy(desk, idle) {
       write({
         ...last,
         duration: report.duration,
-        mastery: assess(raw, current.bpm, current.bpm, true).mastery,
+        mastery: assess(raw, current.bpm, current.bpm, completed).mastery,
         blob,
         draft: false,
+        completed,
       });
       current = null;
     },

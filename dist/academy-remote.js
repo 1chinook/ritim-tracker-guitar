@@ -56,7 +56,8 @@ export function remote(root, tr = (t) => t) {
   };
   const obs = new MutationObserver(() => {
     const p = $("tabPlayer");
-    if (p && isHidden(p)) p.classList.remove("academyFocus");
+    if (p?.classList.contains("academyFocus") && isHidden(p))
+      p.classList.remove("academyFocus");
   });
   if ($("tabPlayer"))
     obs.observe($("tabPlayer"), {
@@ -75,6 +76,18 @@ export function remote(root, tr = (t) => t) {
   };
   const down = new Set(),
     last = new Map();
+  const test = el("input"),
+    monitor = el("output"),
+    label = el("label");
+  test.type = "checkbox";
+  test.onchange = () => {
+    down.clear();
+    monitor.textContent = "";
+  };
+  label.append(
+    test,
+    tr(" MIDI testi · komutlar durur", " MIDI test · actions paused"),
+  );
   const onMidi = ({ data }) => {
     if (!data || data.length < 3) return;
     const [st, num, val] = data,
@@ -82,6 +95,10 @@ export function remote(root, tr = (t) => t) {
     const isCc = type === 0xb0 && num >= 64 && num <= 67;
     const isNote = (type === 0x90 || type === 0x80) && num >= 60 && num <= 63;
     if (!isCc && !isNote) return;
+    if (test.checked) {
+      monitor.textContent = (isCc ? "CC " : "Note ") + num + " · " + val;
+      return;
+    }
     const key = (isCc ? "c" : "n") + num;
     if (type === 0x80 || (isCc ? val < 64 : val === 0))
       return void down.delete(key);
@@ -115,7 +132,7 @@ export function remote(root, tr = (t) => t) {
   );
   status.setAttribute("aria-live", "polite");
   row.append(btn, status);
-  root.append(help, row);
+  root.append(help, row, label, monitor);
   let access = null,
     disposed = false;
   const bound = new Set();
