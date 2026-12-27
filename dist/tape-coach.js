@@ -88,8 +88,8 @@ function advice(s, p) {
         )
       : s.score < 75
         ? tr(
-            "Ritmi sabitlemek için 10 BPM yavaşla.",
-            "Slow down by 10 BPM to steady your timing.",
+            "Ritmi sabitlemek için karttaki tempoyu takip et.",
+            "Follow the tempo on the card to steady your timing.",
           )
         : tr(
             "Ritmin dengeli. Üç temiz tur hedefle.",
@@ -316,6 +316,10 @@ export function createTapeCoach(setTempo) {
   }
   function show(action, result, source) {
     if (action === "plan") {
+      if (ids.join() !== result.ids.join()) {
+        context = "";
+        lastChat = null;
+      }
       ids = result.ids;
       done = done.filter((x) => ids.includes(x));
       render();
@@ -333,13 +337,12 @@ export function createTapeCoach(setTempo) {
     );
     const payload = { action, lang: lang(), profile, stats };
     if (action === "review") payload.notes = notes;
-    if (action === "chat") Object.assign(payload, { question, context });
-    const signature = JSON.stringify(
-      action === "plan" ? [lang(), profile] : payload,
-    );
+    if (action === "chat") Object.assign(payload, { question, ids });
+    const signature = JSON.stringify(payload);
+    if (action === "chat") payload.context = context;
     const hit =
       action === "chat"
-        ? lastChat?.question === question && lastChat.result
+        ? lastChat?.signature === signature && lastChat.result
         : cache[action]?.signature === signature && cache[action].result;
     if (validReply(hit, action))
       return show(action, hit, tr("BELLEK", "MEMORY"));
@@ -365,7 +368,7 @@ export function createTapeCoach(setTempo) {
         throw Error(result?.error);
       const reply = { answer: result.answer, ids: result.ids };
       if (action === "chat") {
-        lastChat = { question, result: reply };
+        lastChat = { signature, result: reply };
         context = question.slice(0, 80) + " / " + reply.answer.slice(0, 97);
         $("tcQuestion").value = "";
       } else cache[action] = { signature, result: reply };

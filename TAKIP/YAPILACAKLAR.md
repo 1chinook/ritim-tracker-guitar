@@ -21,5 +21,5 @@
 | IS-033 | P2 | Tamamlandı | Canlı ses analizini ve akort yanıtını hızlandır | 96/96 doğruluğu koruyarak ortanca analiz süresi en az %20 azalır. JS yedeği ve kesin rapor doğrulanır. | ../scripts/bench-pitch.mjs |
 | IS-034 | P2 | Tamamlandı | Retro TAPE COACH ve Gemini bağlantısını uygula | Yerel plan, süre, TR/EN, önbellek ve sınırlı istekler tarayıcı ve sahte sağlayıcıyla doğrulanır. | ../dist/tape-coach.js |
 | IS-035 | P2 | Tamamlandı | Gemini ile canlı koçluk denemesi | Anahtar tanımlanınca plan, Türkçe yanıt ve gerçek token tüketimi doğrulanır. | ../scripts/coach-api.mjs |
-| IS-036 | P2 | Bekliyor | BUG-007 için koç metniyle planı eşleştir | Önerilen egzersiz süresi ve tempo kartla uyumlu olmalı. | ../scripts/coach-api.mjs |
+| IS-036 | P2 | Tamamlandı | BUG-007 için koç metniyle planı eşleştir | Canlı plan ve sohbet üç kartla eşleşti. Sıra değişimi ve çelişkili model yanıtı test edildi. | ../scripts/coach-api.mjs |
 | IS-037 | P2 | Tamamlandı | Şarkı adına göre Auto Guitar Tone bağlantısı, 4096 adımlık sabit BPM tab takibi ve tarayıcıda saklama | 109/109 Node, biçim, altı genişlik ve iki sunuculu Chrome testi geçti. 160 adım, çevrimdışı yükleme ve iki bölüm doğrulandı. | ../scripts/song-smoke.mjs |

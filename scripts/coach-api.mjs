@@ -3,6 +3,9 @@ import { fileURLToPath } from "node:url";
 import {
   actions,
   drills,
+  localPlan,
+  schedule,
+  validPlan,
   validProfile,
   validReply,
 } from "../dist/tape-model.js";
@@ -53,6 +56,8 @@ function input(x) {
     }
   }
   if (x.action === "chat") {
+    if (x.ids !== undefined && !validPlan(x.ids)) return;
+    data.ids = x.ids ?? localPlan(data, data);
     if (
       typeof x.question !== "string" ||
       !x.question.trim() ||
@@ -63,6 +68,32 @@ function input(x) {
     if (typeof x.context === "string") data.context = x.context.slice(0, 180);
   }
   return data;
+}
+
+function coachAnswer(data, result) {
+  if (!["plan", "chat"].includes(data.action)) return result.answer;
+  const english = data.lang === "en";
+  const ids = data.action === "plan" ? result.ids : data.ids;
+  const rows = schedule(ids, data, data).map(({ id, bpm, minutes }) => {
+    const title = drills[id][english ? 1 : 0].split(" • ")[0];
+    return `${title} · ${bpm} BPM · ${minutes} ${english ? "min" : "dk"}`;
+  });
+  // Only the card scheduler may prescribe timing, even if the model ignores instructions.
+  const measurements =
+    /\p{N}|bpm|dakika|saniye|minute|second|tempo|metronom|puan|skor|yüzde|score|percent|\b(?:dk|min|sec)\b/iu;
+  const advice =
+    result.answer
+      .trim()
+      .split(/(?<=[.!?])\s+/)
+      .filter((sentence) => !measurements.test(sentence))
+      .join(" ") ||
+    (english
+      ? "Follow the timing on your cards."
+      : "Kartlardaki tempo ve süreyi izle.");
+  const answer = [advice, ...rows].join("\n");
+  return validReply({ ...result, answer }, data.action)
+    ? answer
+    : rows.join("\n");
 }
 
 function requestBody(data) {
@@ -88,7 +119,10 @@ function requestBody(data) {
           text:
             "Guitar coach. Reply in " +
             data.lang +
-            ", max 45 words. Encourage, give one measurable exercise. Score = rhythm consistency %, change in points, bpmError absolute. Never infer missing results. " +
+            ", max 35 words. Score = rhythm consistency %, change in points, bpmError absolute. Never infer missing results. " +
+            (["plan", "chat"].includes(data.action)
+              ? "Give only a concrete technique tip. No statistics, numbers, tempo or duration advice. App adds schedule. "
+              : "Give one measurable exercise. ") +
             task,
         },
       ],
@@ -211,7 +245,7 @@ export function createCoachApi({
       )
         throw Error();
       send(200, {
-        answer: result.answer,
+        answer: coachAnswer(data, result),
         ids: data.action === "plan" ? result.ids : undefined,
       });
     } catch {

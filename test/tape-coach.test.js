@@ -127,6 +127,68 @@ test("No key makes zero provider calls", async (t) => {
   assert.equal((await (await post(payload)).json()).error, "key");
   assert.equal(calls.length, 0);
 });
+
+test("BUG-007: plan and chat follow the same card order and timing", async (t) => {
+  const { post, reply } = await setup(t);
+  const plan = ["strings", "rhythm", "picking"];
+  const request = {
+    ...payload,
+    profile: { ...profile, goal: "picking" },
+    stats: { ...payload.stats, sessions: 1, score: 74, bpmError: 6 },
+  };
+  reply({
+    ids: plan,
+    answer: "Pena 80 BPM, 3 dk. Skorun arttı. Bileğini gevşet.",
+  });
+  const result = await (await post(request)).json();
+  assert.deepEqual(result.answer.split("\n"), [
+    "Bileğini gevşet.",
+    "Tel geçişi · 60 BPM · 3 dk",
+    "Nabzı tut · 70 BPM · 8 dk",
+    "Pena · 70 BPM · 4 dk",
+  ]);
+  const chat = {
+    ...request,
+    action: "chat",
+    ids: result.ids,
+    lang: "en",
+    question: "Picking?",
+  };
+  reply({ answer: "Use eighty BPM for three minutes. Relax your wrist." });
+  const answer = await (await post(chat)).json();
+  assert.deepEqual(answer.answer.split("\n"), [
+    "Relax your wrist.",
+    "String crossing · 60 BPM · 3 min",
+    "Keep time · 70 BPM · 8 min",
+    "Picking · 70 BPM · 4 min",
+  ]);
+  const reordered = await (
+    await post({ ...chat, ids: ["strings", "picking", "rhythm"] })
+  ).json();
+  assert.match(reordered.answer, /Picking · 70 BPM · 8 min/);
+
+  // Adding the schedule must not push a valid response past the UI limit.
+  reply({ ids: plan, answer: "Bileğini gevşet. ".repeat(36) });
+  const long = await (await post(request)).json();
+  assert.deepEqual(long.answer.split("\n"), result.answer.split("\n").slice(1));
+});
+
+test("Chat rejects invalid card IDs before contacting Gemini", async (t) => {
+  const { calls, post } = await setup(t);
+  for (const ids of [
+    ["strings", "strings", "rhythm"],
+    ["strings", "unknown", "rhythm"],
+  ]) {
+    const response = await post({
+      ...payload,
+      action: "chat",
+      question: "Pena?",
+      ids,
+    });
+    assert.equal(response.status, 400);
+  }
+  assert.equal(calls.length, 0);
+});
 test("Daily call limit prevents another provider request", async (t) => {
   const { calls, post } = await setup(t);
   for (let i = 0; i < 12; i++) assert.equal((await post(payload)).status, 200);
