@@ -426,3 +426,95 @@ body:has(.expanded) {
     }
   }
 }
+
+/* The four auxiliary controls share the cassette deck's existing faceplate. */
+.studio-rack {
+  display: grid;
+  gap: 1px;
+  margin-top: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studio-rack #neckHome:empty {
+  display: none;
+}
+.studio-rack #neck {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  background: #18231f;
+  border: 0;
+}
+.studio-rack #neck summary {
+  font: bold 13px/2 monospace;
+  padding: 0;
+  color: #ffce83;
+  letter-spacing: 0.06em;
+}
+.studio-rack summary:focus-visible,
+#strings summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@container (min-width: 465px) {
+  .studio-rack:not(:has(details[open])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-rack:not(:has(details[open])):has(#neckHome:empty) #reviewPanel {
+    grid-column: 1/-1;
+  }
+}
+#settingsBody > label[hidden] {
+  display: none;
+}
+.take-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+#takeNotice {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+#strings {
+  border-block: 1px solid var(--edge);
+  padding: 10px 0;
+}
+#strings summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.string-check-body {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.string-check-body button {
+  margin: 0 6px 6px 0;
+  max-width: 100%;
+}
+.string-results:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 2px;
+}
+.string-cell {
+  display: grid;
+  text-align: center;
+  padding: 8px 2px;
+  font: bold 14px/1.6 monospace;
+  background: var(--board);
+  color: var(--board-secondary);
+}
+.string-actual {
+  font-size: 19px;
+  color: #ffce83;
+}
+.string-correct .string-actual {
+  color: #a3e7d4;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

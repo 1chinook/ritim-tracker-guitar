@@ -28,13 +28,14 @@ export function setText(selector, source, parameters = {}) {
   const element =
     typeof selector === "string" ? document.querySelector(selector) : selector;
   if (!element) return;
-  if (bindings.size > 64) {
+  if (bindings.size > 64 && !bindings.has(element)) {
     for (const node of bindings.keys()) {
       if (!node.isConnected) bindings.delete(node);
     }
   }
   bindings.set(element, { source, parameters });
-  element.textContent = t(source, parameters);
+  const value = t(source, parameters);
+  if (element.textContent !== value) element.textContent = value;
 }
 
 function renderTranslations() {

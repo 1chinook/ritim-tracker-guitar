@@ -1,5 +1,20 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  "Ara kayıt alındı": "Draft saved",
+  "Kayıt saklandı": "Take saved",
+  "Geçici kayıt · Yeni kayıttan veya sayfayı kapatmadan önce indir.":
+    "Temporary take · Download before recording again or closing.",
+  "Kayıt saklanamadı. Şimdi indir.": "Storage unavailable. Download now.",
+  "Ara kayıt saklanamadı.": "Draft could not be saved.",
+  "Kayıt listesi yenilenemedi. Kaydı indir.":
+    "Review unavailable. Download your take.",
+  "Kayıt hazırlanıyor…": "Preparing take…",
+  "Nota konumları": "Note positions",
+  "Kayıt inceleme": "Tape Review",
+  "Academy · Klavye": "Academy · Fretboard",
+  "Altı tel kontrolü": "Six-string check",
+  "Serbest çalışmaya geç": "Switch to free practice",
+  "Çalışmaya dön": "Back to practice",
   "Bölüm adı": "Section name",
   Hız: "Speed",
   Döngü: "Loop",

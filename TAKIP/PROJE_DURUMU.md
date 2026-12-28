@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Aşama | Performance Studio v0.8.0 · yerel prototip |
-| Son doğrulama | 134/134 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sanal MIDI, sentetik ses ve Live simülasyonu kullanıldı. |
+| Aşama | Retro Studio Redesign v0.9.1 · yerel prototip |
+| Son doğrulama | 139/139 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. Sanal MIDI, sentetik ses ve Live simülasyonu kullanıldı. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -43,5 +43,10 @@
 | 2026-12-27 | IS-041 ve BUG-010 · Antigravity incelemesi sonrası gizli TAB, MIDI, akor önerisi, klavye ve kayıt kontrolleri düzeltildi. | 130/130 test, biçim kontrolü, altı genişlikte Chrome ve iki sunuculu Song Studio testi geçti. | IS-020, IS-040 ve IS-042. |
 | 2026-12-27 | IS-043 ve BUG-011 · Performance Studio v0.8 ile tam ekran sahne, Live + REC, kayıt haritası, Ghost Track, haftalık plan, cihaz profilleri ve analog göstergeler eklendi. | 134/134 test ve biçim kontrolü geçti. Chrome’da altı genişlik, kanal profili, şarkı değişimi, simüle Live onayı, sanal MIDI, Ghost sesinin başlaması ve ölçüden dinleme doğrulandı. | Gerçek donanım için IS-020, IS-040 ve IS-042. |
 | 2026-12-27 | IS-043 · Antigravity incelemesi sonrası BUG-012 ve BUG-013 giderildi. Ghost Track kapatma, haftalık koç ve makara animasyonu düzeltildi. | 134/134 test, biçim, altı genişlikte Chrome ve çevrimdışı şarkı akışı geçti. Ölçü filtresi ve Ghost Track kapatma doğrulandı. | Fiziksel cihazlar için IS-020, IS-040 ve IS-042. |
+| 2026-12-28 | IS-044 ve BUG-014 · v0.9 ile çalışma tuşları sadeleşti, rapor geçişleri, altı tel kontrolü ve kayıt sırası iyileştirildi. Ses motoru korunuyor. | 139/139 test, biçim, altı genişlikte Chrome ve Song Studio geçti. Sentetik WAV 6/6. Tekrarlı gösterge testinde 7.000 yazım 700 oldu. | Gerçek cihazlar için IS-020, IS-040 ve IS-042. |
+| 2026-12-28 | IS-045 · v0.9.1 RS–91 konsolu, kaset, VU, klavye, geniş TAB, CRT koç ve ayrı çalışma alanları uygulandı. Ses analizi korundu. | 139/139 test, biçim, altı genişlikte Chrome ve Song Studio geçti. Kayıtta gezinme, geri ve ileri geçişleri doğrulandı. | Gerçek cihazlar için IS-020, IS-040 ve IS-042. |
+| 2026-12-28 | IS-045 · BUG-015 giderildi. Ana ekranın dokulu arka planı sayfayla kayıyor. | Chrome 1536×740, 90 karede 93 yerine 4 boyama. 139 test, altı genişlikte arayüz ve değişen dosyalarda biçim geçti. | Gerçek cihazlar için IS-020, IS-040 ve IS-042. |
+| 2026-12-28 | IS-046 · Polar beyaz 22 perdeli Mooer MSC11 Pro Blender modeli ve etkileşimli ana ekran önizlemesi eklendi. | 139/139 test, biçim, Chrome’da altı genişlik, döndürme, yakınlaştırma ve yükleme hatasında önizleme geçti. | Gövde ve donanım ölçüleri yaklaşık. |
+| 2026-12-28 | IS-044, IS-045 ve IS-046 · GitHub teslim kontrolü tamamlandı. | 139/139 test, biçim, Chrome arayüzü, Song Studio ve 3B görüntüleyici geçti. Blender dosyası yeniden açıldı ve 22 perde sayıldı. | Fiziksel cihaz kabulü IS-020, IS-040 ve IS-042 kapsamında. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

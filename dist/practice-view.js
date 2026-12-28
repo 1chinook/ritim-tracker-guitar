@@ -1,3 +1,4 @@
+import { initStudioNav } from "./studio-nav.js";
 import { noteName } from "./practice-session.js";
 import { standardTuning } from "./score-document.js";
 import { t, setText } from "./preferences.js";
@@ -44,20 +45,7 @@ function setupScreen() {
       "aria-expanded",
       String(settings.getAttribute("aria-expanded") !== "true"),
     );
-  const links = [...document.querySelectorAll(".page-navigation a")];
-  function mark(hash) {
-    const active =
-      links.find((link) => link.hash === hash && !link.hidden) ?? links[0];
-    for (const link of links)
-      if (link === active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-  }
-  window.addEventListener("hashchange", () => mark(location.hash));
-  for (const link of links)
-    link.addEventListener("click", () => mark(link.hash));
-  find("reportHeading").addEventListener("focus", () => mark("#rapor"));
-  find("recordBtn").addEventListener("click", () => mark("#calisma"));
-  mark(location.hash);
+  initStudioNav();
   return close;
 }
 
@@ -234,15 +222,21 @@ export function createPracticeView() {
           : offset === 0
             ? t("Zamanında")
             : Math.abs(offset) + " ms " + t(offset < 0 ? "erken" : "geç");
+      // Reuse the same markers as the live window moves.
+      let index = 0;
       function marker(time, tag) {
-        const el = document.createElement(tag);
+        let el = track.children[index++];
+        if (!el || el.localName !== tag) {
+          const next = document.createElement(tag);
+          if (el) el.replaceWith(next);
+          else track.append(next);
+          el = next;
+        }
         el.style.left = ((time - start) / span) * 100 + "%";
-        return el;
       }
-      track.replaceChildren(
-        ...ticks.map((time) => marker(time, "i")),
-        ...attacks.map((a) => marker(a.time, "b")),
-      );
+      for (const time of ticks) marker(time, "i");
+      for (const attack of attacks) marker(attack.time, "b");
+      while (track.childElementCount > index) track.lastElementChild.remove();
     },
     sessions: [],
     complete(report) {

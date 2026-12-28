@@ -81,6 +81,15 @@ try {
   });
   await page.goto(url, { waitUntil: "networkidle" });
 
+  // Fixed layers on the textured background repaint the viewport on every scroll.
+  assert.ok(
+    !(
+      await page.evaluate(
+        () => getComputedStyle(document.body).backgroundAttachment,
+      )
+    ).includes("fixed"),
+    "Studio background must scroll with the page",
+  );
   const overflows = [];
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
@@ -112,7 +121,7 @@ try {
   await page.selectOption("#languageSelect", "tr");
   page.setDefaultTimeout(5000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.selectOption("#practiceMode", "warmup");
+  await page.click("[data-mode=warmup]");
   await page.click("#settingsToggle");
   assert.equal(await page.isVisible("#settingsBody"), false);
   await page.click("#neck summary");
@@ -153,6 +162,12 @@ try {
   assert.equal((await page.textContent("#expandBoard")).trim(), "Tam ekran");
   await page.reload();
   assert.equal(await page.textContent("#trend"), "92");
+  const view = async (id) => {
+    await page.click('.page-navigation a[href="#' + id + '"]');
+    await page.waitForSelector('body[data-view="' + id + '"]');
+  };
+  await view("history");
+  assert.ok(await page.isHidden(".studio-layout"));
   await page.selectOption("#trendMetric", "tempo");
   assert.equal(await page.textContent("#trend"), "83");
   await page.click("#history summary");
@@ -166,6 +181,7 @@ try {
 
   // Keep the probe inside Web Audio and feed a known 96 ms echo to the input.
   await page.setViewportSize({ width: 320, height: 850 });
+  await view("calisma");
   await page.click(".finish summary");
   for (const f of ["black", "wood", "silver", "classic"]) {
     await page.selectOption("#finish", f);
@@ -214,7 +230,14 @@ try {
       }
     };
   });
-  await page.click("#sourceKey");
+  await view("tools");
+  assert.ok(await page.isVisible("#sourceSettings"));
+  assert.ok(await page.isHidden(".studio-layout"));
+  await page.goBack();
+  await page.waitForSelector("body[data-view=calisma]");
+  await page.goForward();
+  await page.waitForSelector("#sourceSettings");
+  assert.ok(await page.isDisabled("#verifyStrings"));
   await page.click("#noiseCheck");
   await page.click("#inputTest");
   assert.match(await page.textContent("#checkStatus"), /iptal/);
@@ -237,11 +260,15 @@ try {
   assert.equal(await page.textContent("#tunerNote"), "A2");
   await page.click("#tunerToggle");
   await page.click("#sourceKey");
+  await view("calisma");
   await page.click("#recordBtn");
   await page.waitForFunction(() =>
     document.querySelector("#pitchTrust").textContent.includes("%"),
   );
   assert.ok(await page.isDisabled("#tcQuestion"));
+  await page.click('.page-navigation a[href="#history"]');
+  assert.ok(await page.isVisible("#recordBtn"));
+  assert.equal(await page.getAttribute("body", "data-view"), "calisma");
   await page.waitForTimeout(650);
   await page.click("#recordBtn");
   await page.waitForSelector("#waveSeek:enabled");
@@ -252,11 +279,25 @@ try {
     () => document.querySelector("#reportPlayback audio").currentTime > 0,
   );
   assert.equal(calls.length, 0);
+  await view("tape");
   await page.selectOption("#tcGoal", "picking");
   await page.click("[data-action=plan]");
   await page.waitForSelector("#tcQuestion:enabled");
+  await view("rapor");
+  assert.match(await page.textContent("#takeNotice"), /Geçici kayıt/);
+  await page.click("#inspectLast");
+  await page.waitForSelector("#reviewPanel[open]");
+  await view("rapor");
+  await page.click("#checkLast");
+  await page.waitForSelector("#strings[open] > summary:focus");
+  await page.click("#verifyStrings");
+  assert.equal(await page.locator(".string-cell").count(), 6);
+  await page.click("#startStrings");
+  await page.waitForSelector("#recordBtn:focus");
+  assert.equal(await page.inputValue("#practiceMode"), "free");
   assert.equal(await page.textContent("#tcAnswer"), "<b>Test</b>");
   assert.equal(await page.locator("#tcAnswer b").count(), 0);
+  await view("tape");
   await page.locator("#tcList input").first().check();
   await page.reload({ waitUntil: "networkidle" });
   assert.ok(await page.locator("#tcList input").first().isChecked());
@@ -273,6 +314,45 @@ try {
   assert.match(await page.textContent("#tcTime"), /\d+:\d\d/);
   await page.click("#tcStop");
   assert.ok(await page.isHidden("#tcTimer"));
+
+  // Exercise decoding and the existing detector with isolated standard tuning tones.
+  await view("tools");
+  await page.click("#fileKey");
+  const rate = 44100;
+  const wav = Buffer.alloc(44 + 6 * rate * 2);
+  wav.write("RIFF");
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(wav.length - 44, 40);
+  for (const [i, midi] of [40, 45, 50, 55, 59, 64].entries()) {
+    const hz = 440 * 2 ** ((midi - 69) / 12);
+    for (let j = 0; j < rate * 0.6; j++) {
+      const t = j / rate;
+      wav.writeInt16LE(
+        Math.round(22000 * Math.sin(2 * Math.PI * hz * t) * Math.exp(-4 * t)),
+        44 + 2 * (rate * i + 8820 + j),
+      );
+    }
+  }
+  await page.setInputFiles("#fileInput", {
+    name: "strings.wav",
+    mimeType: "audio/wav",
+    buffer: wav,
+  });
+  await page.click("#analyzeBtn");
+  await page.waitForSelector("#checkLast:enabled");
+  assert.ok(await page.isHidden("#inspectLast"));
+  await page.click("#checkLast");
+  await page.click("#verifyStrings");
+  assert.match(await page.textContent(".string-check-status"), /Dosya · 6\/6 /);
   const ok =
     errors.length === 0 &&
     overflows.length === 0 &&

@@ -1,0 +1,109 @@
+#msc11,
+#mscViewer {
+  --case:
+    radial-gradient(ellipse at 45% 5%, #44534e 0%, transparent 80%),
+    repeating-linear-gradient(115deg, #ffffff06 0 1px, transparent 1px 4px),
+    #15201f;
+  color: #f6efd6;
+  background: var(--case);
+  border: 1px solid #080f0d;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 3px 7px #0009,
+    0 1px 1px #fff7;
+  font: bold 12px/1.4 monospace;
+  letter-spacing: 0.07em;
+}
+#msc11 {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 14px 9px;
+  margin: 0 0 14px;
+  text-align: left;
+  cursor: zoom-in;
+}
+#msc11 img,
+#mscViewer img {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 6px 3px #0009);
+}
+#msc11 img {
+  grid-column: 1/-1;
+  height: auto;
+  max-height: 132px;
+  transform: rotate(-3deg);
+}
+#msc11 b {
+  color: #f5be79;
+}
+#msc11 strong {
+  color: #9ffbd0;
+}
+#msc11:hover strong {
+  text-decoration: underline;
+}
+#msc11:focus-visible,
+#mscViewer button:focus-visible,
+#mscViewer canvas:focus-visible {
+  outline: 3px solid #f58b43;
+  outline-offset: 2px;
+}
+#mscViewer {
+  width: min(1100px, 94vw);
+  max-width: 94vw;
+  padding: clamp(10px, 2vw, 24px);
+  margin: auto;
+  box-sizing: border-box;
+  box-shadow: 0 16px 48px #0009;
+}
+#mscViewer::backdrop {
+  background: #060908dc;
+}
+#mscViewer header,
+#mscViewer footer {
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#mscViewer button {
+  background: #f6bd78;
+  color: #191d1a;
+  font: bold 15px monospace;
+  border: 1px solid #161916;
+  border-radius: 4px;
+  min-width: 40px;
+  min-height: 38px;
+}
+#mscViewer section {
+  height: clamp(165px, 48vw, 56dvh);
+  position: relative;
+  margin: 12px 0;
+}
+#mscViewer section > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#mscViewer canvas {
+  cursor: grab;
+}
+#mscViewer canvas:active {
+  cursor: grabbing;
+}
+#mscViewer output {
+  color: #b5f6d7;
+  flex: 1 1 210px;
+}
+#mscViewer [hidden] {
+  display: none;
+}

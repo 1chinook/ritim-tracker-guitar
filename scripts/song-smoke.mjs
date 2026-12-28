@@ -420,6 +420,7 @@ try {
   assert.match(await page.textContent("#mastery"), /100\/100/);
   assert.equal(await page.locator("#barHeat .good").count(), 1);
   assert.match(await page.textContent("#mentor"), /Önceki öneri 90 BPM/);
+  await page.click('.page-navigation a[href="#calisma"]');
   await page.click("#saveTab");
   await page.check("#adaptiveMode");
   await page.check("#smartLoop");
@@ -432,6 +433,7 @@ try {
   assert.match(await page.textContent("#tcSong"), /Eksik/);
   assert.equal(await page.locator("#barHeat .bad").count(), 1);
   assert.match(await page.textContent("#tabPlay"), /Duraklat/);
+  await page.click('.page-navigation a[href="#calisma"]');
   await page.click("#tabReset");
   await page.reload();
   await page.click("#cassetteShelf button:first-child");
@@ -439,12 +441,14 @@ try {
   assert.equal(await page.inputValue("#barA"), "5");
   assert.equal(await page.inputValue("#barB"), "5");
   assert.match(await page.textContent("#mastery"), /0\/100/);
+  await page.click('.page-navigation a[href="#tape"]');
   for (const m of [15, 60, 30]) {
     await page.click("#tcSongPlan [data-minutes='" + m + "']");
     assert.equal(await page.inputValue("#tcMinutes"), String(m));
   }
   assert.equal(await page.inputValue("#tcMinutes"), "30");
   assert.equal(await page.inputValue("#tcGoal"), "picking");
+  await page.click('.page-navigation a[href="#calisma"]');
   await page.click("#reviewPanel summary");
   await page.waitForSelector(".ac-col.err");
   assert.equal(await page.locator(".ac-item").count(), 3);

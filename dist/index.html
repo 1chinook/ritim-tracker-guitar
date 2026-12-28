@@ -9,6 +9,8 @@
     />
     <title>Ritim İzi — Gitar Koçu</title>
     <script src="theme-init.js"></script>
+    <link rel="stylesheet" href="msc11/guitar.css" />
+    <script type="module" src="msc11/guitar.js"></script>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="themes.css" />
     <link rel="stylesheet" href="header.css" />
@@ -23,6 +25,7 @@
     <link rel="stylesheet" href="adaptive.css" />
     <link rel="stylesheet" href="academy.css" />
     <link rel="stylesheet" href="performance.css" />
+    <link rel="stylesheet" href="retro.css" />
   </head>
   <body>
     <header class="topbar">
@@ -60,7 +63,7 @@
       <section id="calisma" aria-labelledby="practiceHeading">
         <h1 class="sr-only" id="practiceHeading">Gitar çalışma seansı</h1>
         <form id="songDesk">
-          <strong class="songBrand">Adaptive Practice Studio</strong>
+          <strong class="songBrand"><b>RS–91</b></strong>
           <label for="songSearch">Hangi şarkıyı çalacaksın?</label>
           <input
             id="songSearch"
@@ -303,46 +306,53 @@
                 aria-label="Referans notaları"
               ></ol>
             </div>
-            <div id="neckHome">
-              <details class="academy" id="neckPanel">
-                <summary>Guitar Academy · Klavye</summary>
-                <div id="academyNeck"></div>
+            <div class="studio-rack">
+              <div id="neckHome">
+                <details class="academy" id="neckPanel">
+                  <summary>Academy · Klavye</summary>
+                  <div id="academyNeck"></div>
+                </details>
+              </div>
+              <details class="academy" id="reviewPanel">
+                <summary>Kayıt inceleme</summary>
+                <div id="weeklyStudio"></div>
+                <label
+                  ><input type="checkbox" id="saveTakes" /> Kayıtları bu cihazda
+                  sakla ve kesintide kurtar</label
+                >
+                <p>
+                  En fazla 12 kayıt · 150 MB. Yer açmak için en eski kayıtlar
+                  silinir.
+                </p>
+                <div id="reviewStatus" role="status"></div>
+                <div id="reviewDesk"></div>
+              </details>
+              <details class="academy">
+                <summary>MIDI &amp; kısayollar</summary>
+                <div id="remoteDesk"></div>
+              </details>
+              <details id="neck">
+                <summary>Nota konumları</summary>
+                <p id="neckGuide">Bir perde seç veya ok tuşlarını kullan.</p>
+                <div
+                  id="frets"
+                  role="group"
+                  aria-label="Gitar klavyesi"
+                  aria-describedby="neckGuide"
+                ></div>
+                <output id="selectedFret"></output>
+                <p class="neck-key">
+                  <span>Duyulan</span><span>Hedef</span><span>Seçilen</span>
+                </p>
               </details>
             </div>
-            <details class="academy" id="reviewPanel">
-              <summary>Tape Review · Inspector</summary>
-              <div id="weeklyStudio"></div>
-              <label
-                ><input type="checkbox" id="saveTakes" /> Kayıtları bu cihazda
-                sakla ve kesintide kurtar</label
-              >
-              <p>
-                En fazla 12 kayıt · 150 MB. Yer açmak için en eski kayıtlar
-                silinir.
-              </p>
-              <div id="reviewStatus" role="status"></div>
-              <div id="reviewDesk"></div>
-            </details>
-            <details class="academy">
-              <summary>MIDI &amp; kısayollar</summary>
-              <div id="remoteDesk"></div>
-            </details>
-            <details id="neck">
-              <summary>Gitar klavyesi</summary>
-              <p id="neckGuide">Bir perde seç veya ok tuşlarını kullan.</p>
-              <div
-                id="frets"
-                role="group"
-                aria-label="Gitar klavyesi"
-                aria-describedby="neckGuide"
-              ></div>
-              <output id="selectedFret"></output>
-              <p class="neck-key">
-                <span>Duyulan</span><span>Hedef</span><span>Seçilen</span>
-              </p>
-            </details>
           </div>
           <aside class="studio-controls" aria-labelledby="settingsHeading">
+            <button id="msc11" type="button" aria-haspopup="dialog">
+              <img src="msc11/polar.png" alt="" width="2000" height="670" />
+              <span>MOOER <b>MSC11 PRO</b></span
+              ><strong>3D ↗</strong>
+            </button>
             <h2 id="settingsHeading">Çalışma ayarları</h2>
             <button
               type="button"
@@ -353,7 +363,7 @@
               Çalışma ayarları
             </button>
             <div id="settingsBody">
-              <label
+              <label hidden
                 >Çalışma türü
                 <select id="practiceMode">
                   <option value="free">Serbest ritim</option>
@@ -593,6 +603,17 @@
               </p>
               <p id="inputConnection" class="help"></p>
               <p id="inputProcessing" class="help"></p>
+              <details id="strings">
+                <summary>Altı tel kontrolü</summary>
+                <button
+                  type="button"
+                  class="ghost"
+                  id="startStrings"
+                  data-studio-jump="recordBtn"
+                >
+                  Serbest çalışmaya geç
+                </button>
+              </details>
               <div class="sound-check">
                 <h3>Giriş kalibrasyonu</h3>
                 <p class="help">
@@ -824,6 +845,28 @@
           <button type="button" class="ghost" id="reviewNotes">
             Notaları incele
           </button>
+        </div>
+        <div class="take-links">
+          <button type="button" class="ghost" data-studio-jump="recordBtn">
+            Çalışmaya dön
+          </button>
+          <button
+            type="button"
+            class="ghost"
+            id="inspectLast"
+            data-studio-jump="reviewPanel"
+          >
+            Kayıt inceleme
+          </button>
+          <button
+            type="button"
+            class="ghost"
+            id="checkLast"
+            data-studio-jump="strings"
+          >
+            Altı tel kontrolü
+          </button>
+          <span id="takeNotice" role="status"></span>
         </div>
         <div id="report" hidden>
           <dl class="report-metrics">

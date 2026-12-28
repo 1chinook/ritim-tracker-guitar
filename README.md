@@ -6,6 +6,20 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Retro Studio Redesign · v0.9.1
+
+Üst sıradaki tuşlarla Çalışma, Araçlar, Tape Coach ve Geçmiş arasında geçiş yap. Araçlar doğrudan ses girişi ve akortla açılır. Rapor ve haftalık plan hazır olduklarında kendi tuşları görünür. Kayıt sürerken çalışma ekranı açık kalır.
+
+Parça modunda TAB konsolun tamamına yayılır. Academy klavyesinde ahşap doku ve aydınlatılmış notalar bulunur. Sağ üstten açık veya koyu temayı seçebilirsin. Sistem hareket azaltma tercihi kaset geçişini de kapatır.
+
+## Studio Polish & Reliability · v0.9
+
+Çalışma türünü kaset tuşlarından seç. Rapor üzerinden çalışmaya dönebilir, son kaydı inceleyebilir veya serbest kayıt ve ses dosyalarında altı teli kontrol edebilirsin.
+
+**Altı tel kontrolü** için standart akortta her boş tele kalından inceye bir kez vur (E2, A2, D3, G3, B3, E4). Her sesi susturup sonraki tele geç. Serbest kaydı bitir veya dosyayı analiz et. Raporda **Altı tel kontrolü → Telleri kontrol et** seç. Aynı denemeyi mikrofon ve ses kartıyla ayrı ayrı yap. Sonuç, beklenen altı notayla eşleşmeleri ve fazla vuruşları gösterir. İlk 60 vuruş hizalanır, devamı fazla sayılır. Bu kısa kontrol, genel analiz doğruluğunu veya gecikmeyi ölçmez.
+
+Cihaza kayıt kapalıysa veya depolama başarısız olursa kaydı yeni denemeden ya da sayfayı kapatmadan önce indir. Yavaş depolamada aynı denemenin bekleyen ara kayıtları birleştirilir. Tamamlanan kayıtlar sırayla yazılır.
+
 ## Performance Studio · v0.8
 
 - Şarkını hazırla, TAB dosyasını ve tempoyu seç. **STAGE** tam ekranda bölüm adını, ölçüyü, TAB’ı, gitar klavyesini ve kaset göstergelerini bir araya getirir. Kayıtta doğruluk ve son vuruş farkı görünür. Eksi erken, artı geç demektir. Akorlu TAB izlenebilir. Kayıt için en az iki ayrı vuruşlu tek sesli bölüm seç.

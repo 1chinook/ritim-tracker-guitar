@@ -26,10 +26,10 @@ function openDB() {
       };
       resolve(db);
     };
-    req.onerror = () => {
-      dbPromise = null;
-      reject(req.error);
-    };
+    req.onerror = () => reject(req.error);
+  }).catch((error) => {
+    dbPromise = null;
+    throw error;
   });
   return dbPromise;
 }

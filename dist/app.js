@@ -1,3 +1,5 @@
+import { openStudio } from "./studio-nav.js";
+import { createStringCheck } from "./string-check.js";
 import { createAcademy } from "./academy.js";
 import { analyzeRhythm, AnalysisError } from "./rhythm.js";
 import { GuitarRecorder, Metronome } from "./audio.js";
@@ -84,6 +86,7 @@ const desk = createSongDesk(
   setTempo,
 );
 
+const rememberStrings = createStringCheck(find("strings"));
 const academy = createAcademy(desk, () => state === "idle");
 function showMessage(message = "") {
   setText("#message", message);
@@ -100,6 +103,8 @@ function sync() {
   const busy = state !== "idle";
   const isSong = mode.value !== "free";
   inputControls.setDisabled(busy);
+  for (const id of ["startStrings", "inspectLast", "checkLast"])
+    find(id).disabled = busy;
   document
     .querySelectorAll(
       "#practiceMode, #bpmInput, #tempoDial, #tempoDown, #tempoUp, #noteDensity, #metronomeBtn, #fileInput, #referenceFile, #oldDraft, #referencePart, #referenceFirst, #referenceLast",
@@ -134,6 +139,7 @@ function sync() {
 
 function setState(next) {
   state = next;
+  if (next === "preparing" || next === "recording") openStudio("calisma");
   if (next === "idle") academy.stop();
   find("saveTakes").disabled = next !== "idle";
   find("reviewDesk").inert = next !== "idle";
@@ -165,7 +171,8 @@ function referenceForMode() {
 }
 
 function updateDeck() {
-  document.querySelector(".studio-layout").dataset.tape = mode.value;
+  const layout = document.querySelector(".studio-layout");
+  if (layout.dataset.tape !== mode.value) layout.dataset.tape = mode.value;
   document.querySelectorAll("[data-mode]").forEach((button) => {
     button.setAttribute(
       "aria-pressed",
@@ -274,17 +281,24 @@ function prepareReferenceStrip(reference) {
   }
 }
 
+function displayMetric(id, value) {
+  const node = find(id);
+  const text = String(value);
+  if (node.textContent !== text) node.textContent = text;
+}
+
 function renderLive(report, reference = session?.reference, finished = false) {
   lastLiveView = [report, reference, finished];
   const rhythm = report?.rhythm;
   const current = report?.preview ?? report?.latest;
   const detected = current?.midi != null;
-  find("pitchTrust").textContent = current
-    ? Math.round(current.confidence * 100) + "%"
-    : "—";
-  find("liveBpm").textContent = rhythm ? Math.round(rhythm.estimatedBpm) : "—";
-  find("liveConsistency").textContent = rhythm ? rhythm.consistencyScore : "—";
-  find("liveNote").textContent = detected ? noteName(current.midi) : "—";
+  displayMetric(
+    "pitchTrust",
+    current ? Math.round(current.confidence * 100) + "%" : "—",
+  );
+  displayMetric("liveBpm", rhythm ? Math.round(rhythm.estimatedBpm) : "—");
+  displayMetric("liveConsistency", rhythm ? rhythm.consistencyScore : "—");
+  displayMetric("liveNote", detected ? noteName(current.midi) : "—");
   const positions = detected
     ? fretPositions(current.midi, reference?.tuning)
     : [];
@@ -302,8 +316,9 @@ function renderLive(report, reference = session?.reference, finished = false) {
   const trail = attacks.map((attack) =>
     attack.midi === null ? "?" : noteName(attack.midi),
   );
-  if (trail.join(" ") !== recentTrail) {
-    recentTrail = trail.join(" ");
+  const key = trail.join(" ");
+  if (key !== recentTrail) {
+    recentTrail = key;
     find("noteTrail").replaceChildren(
       ...trail.map((label) => {
         const item = document.createElement("li");
@@ -383,7 +398,13 @@ function resetLive() {
   renderLive(null);
 }
 
-function showSession(report, blob, filename, tuning) {
+function showSession(report, blob, filename, tuning, source = "microphone") {
+  const file = source === "file";
+  const checkable = file || mode.value === "free";
+  find("inspectLast").hidden = file;
+  find("takeNotice").hidden = file;
+  find("checkLast").hidden = !checkable;
+  if (checkable) rememberStrings(report.allAttacks, source);
   find("studioReturn").hidden = true;
   const screenClosed = practiceView.complete(report);
   if (blob.size) player.setSource(blob, filename, report.duration);
@@ -395,7 +416,10 @@ function showSession(report, blob, filename, tuning) {
   coach.show(report);
   tape.review(report, practiceView.sessions);
   showWaveform(report);
-  Promise.resolve(screenClosed).then(() => find("reportHeading").focus());
+  Promise.resolve(screenClosed).then(() => {
+    openStudio("rapor", true);
+    find("reportHeading").focus({ preventScroll: true });
+  });
 }
 
 function pausePlayback() {
@@ -511,6 +535,13 @@ const tuner = initializeTuner({
 });
 
 const toolKeys = document.querySelectorAll("#tools button");
+function ensureTool() {
+  if (!document.querySelector('#tools [aria-expanded="true"]'))
+    selectTool(find("sourceKey"));
+}
+if (document.body.dataset.view === "tools") ensureTool();
+document.addEventListener("enter-tools", ensureTool);
+document.addEventListener("leave-tools", () => selectTool(null));
 function selectTool(selected) {
   if (selected !== find("sourceKey")) {
     if (state === "testing") inputControls.stop();
@@ -529,7 +560,14 @@ for (const key of toolKeys) {
     selectTool(key.getAttribute("aria-expanded") === "true" ? null : key);
   });
 }
+find("checkLast").onclick = () => selectTool(find("sourceKey"));
+find("startStrings").onclick = () => {
+  selectTool(null);
+  mode.value = "free";
+  mode.dispatchEvent(new Event("change", { bubbles: true }));
+};
 find("reviewNotes").addEventListener("click", () => {
+  openStudio("tools");
   selectTool(find("calibrationKey"));
   find("calibrationKey").focus({ preventScroll: true });
   find("tools").scrollIntoView({ block: "start" });
@@ -811,7 +849,7 @@ find("analyzeBtn").addEventListener("click", async () => {
       if (!(error instanceof AnalysisError)) throw error;
       report.rhythm = null;
     }
-    showSession(report, file, file.name);
+    showSession(report, file, file.name, undefined, "file");
   } catch (error) {
     if (!pageHidden)
       showMessage(

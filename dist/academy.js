@@ -1,3 +1,5 @@
+import { createTakeWriter } from "./take-writer.js";
+import { setText } from "./preferences.js";
 import { performanceCoach } from "./perf-coach.js";
 import { createGhost } from "./perf-ghost.js";
 import { remote } from "./academy-remote.js";
@@ -29,9 +31,7 @@ export function createAcademy(desk, idle) {
       localStorage.setItem("academy-save", opt.checked ? "1" : "0");
     } catch {}
   };
-  let current,
-    last,
-    queue = Promise.resolve();
+  let current, last, noticeId;
   const signature = () =>
     JSON.stringify([desk.offset, desk.clip?.tuning, desk.clip?.events]);
   const ghost = createGhost(find("ghostDesk"), tr);
@@ -94,29 +94,31 @@ export function createAcademy(desk, idle) {
     score.tuning = clip.tuning;
     start(score, plan.bpm, tr(kinds[plan.kind], plan.kind));
   };
-  function write(take) {
-    queue = queue
-      .catch(() => {})
-      .then(async () => {
-        let memory = take;
-        if (take.persist)
-          try {
-            await putTake(take);
-            memory = null;
-            status.textContent = take.draft
-              ? tr("Ara kayıt alındı", "Draft saved")
-              : tr("Kayıt saklandı", "Take saved");
-          } catch {
-            status.textContent = tr(
-              "Kayıt saklanamadı. WAV olarak indir.",
-              "Storage unavailable. Download WAV.",
-            );
-          }
-        if (!take.draft) await refresh(take.id, memory);
-      });
-  }
+
+  const write = createTakeWriter({
+    putTake,
+    refresh,
+    notify(state, take) {
+      if (take.id !== noticeId) return;
+      const msg = {
+        draft: "Ara kayıt alındı",
+        saved: "Kayıt saklandı",
+        temporary:
+          "Geçici kayıt · Yeni kayıttan veya sayfayı kapatmadan önce indir.",
+        failed: "Kayıt saklanamadı. Şimdi indir.",
+        draftFailed: "Ara kayıt saklanamadı.",
+        refreshError: "Kayıt listesi yenilenemedi. Kaydı indir.",
+      }[state];
+      setText(status, msg);
+      if (!take.draft) setText("#takeNotice", msg);
+    },
+  });
   return {
-    stop: ghost.stop,
+    stop() {
+      ghost.stop();
+      current = null;
+      opt.disabled = false;
+    },
     follow: ghost.sync,
     begin(bpm, ref) {
       const clip = ref ? desk.clip : null;
@@ -145,7 +147,8 @@ export function createAcademy(desk, idle) {
         signature: signature(),
         persist: opt.checked,
       };
-      status.textContent = "";
+      noticeId = current.id;
+      setText(status, "");
       opt.disabled = true;
     },
     draft(blob) {
@@ -172,6 +175,7 @@ export function createAcademy(desk, idle) {
         }))
         .sort((a, b) => a.time - b.time);
       last = { ...current, rows };
+      setText("#takeNotice", "Kayıt hazırlanıyor…");
       write({
         ...last,
         duration: report.duration,

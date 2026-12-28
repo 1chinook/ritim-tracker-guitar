@@ -237,6 +237,33 @@ export function neck(root, tr = (t, e) => e || t) {
       wg.appendChild(svgEl("stop", { offset: o, "stop-color": c })),
     );
     defs.appendChild(wg);
+    const grain = svgEl("pattern", {
+      id: "rg-grain",
+      width: 180,
+      height: 34,
+      patternUnits: "userSpaceOnUse",
+    });
+    for (let i = 0; i < 12; i++) {
+      const y = i * 2.8;
+      grain.appendChild(
+        svgEl("path", {
+          d:
+            "M0 " +
+            y +
+            " C60 " +
+            (y + (i % 4)) +
+            " 120 " +
+            (y - (i % 5)) +
+            " 180 " +
+            y,
+          stroke: i % 2 ? "#fbc998" : "#100702",
+          "stroke-width": 0.5 + (i % 3) * 0.35,
+          opacity: 0.12,
+          fill: "none",
+        }),
+      );
+    }
+    defs.appendChild(grain);
     svg.appendChild(defs);
 
     const bx = Math.min(fx(0), fx(F)),
@@ -253,6 +280,9 @@ export function neck(root, tr = (t, e) => e || t) {
         "stroke-width": 2,
       }),
     );
+    const texture = svg.lastElementChild.cloneNode(false);
+    texture.setAttribute("fill", "url(#rg-grain)");
+    svg.appendChild(texture);
     INLAYS.filter((f) => f <= F).forEach((f) => {
       const cx = (fx(f - 1) + fx(f)) / 2;
       const ys =
@@ -278,6 +308,17 @@ export function neck(root, tr = (t, e) => e || t) {
           "stroke-width": nut ? 6 : 2.2,
         }),
       );
+      if (!nut)
+        svg.appendChild(
+          svgEl("line", {
+            x1: x - 0.65,
+            x2: x - 0.65,
+            y1: top - 10,
+            y2: bot + 10,
+            stroke: "#fffcea",
+            "stroke-width": 0.8,
+          }),
+        );
       if (f > 0)
         svg.appendChild(
           svgEl(
@@ -349,6 +390,7 @@ export function neck(root, tr = (t, e) => e || t) {
         svgEl("circle", {
           cx: x,
           cy: y,
+          class: "rg-note",
           r,
           fill,
           stroke,
