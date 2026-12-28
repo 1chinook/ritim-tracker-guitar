@@ -99,7 +99,7 @@ export function createAcademy(desk, idle) {
     putTake,
     refresh,
     notify(state, take) {
-      if (take.id !== noticeId) return;
+      if (take.draft ? take.id !== noticeId : take.id !== last?.id) return;
       const msg = {
         draft: "Ara kayıt alındı",
         saved: "Kayıt saklandı",
@@ -109,7 +109,7 @@ export function createAcademy(desk, idle) {
         draftFailed: "Ara kayıt saklanamadı.",
         refreshError: "Kayıt listesi yenilenemedi. Kaydı indir.",
       }[state];
-      setText(status, msg);
+      if (take.id === noticeId) setText(status, msg);
       if (!take.draft) setText("#takeNotice", msg);
     },
   });

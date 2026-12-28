@@ -29,6 +29,6 @@
 | IS-041 | P1 | Tamamlandı | Guitar Academy v0.7 | Retro görünüm ve ses analizi korundu. 22 perde varsayılanı, egzersizler, kayıt, eşlik, koç ve MIDI akışları Chrome’da sınandı. | ../scripts/song-smoke.mjs |
 | IS-042 | P2 | Bekliyor | Fiziksel MIDI pedalı ve cihaz kesintisiyle prova | Pedal komutlarını, kulaklıkla eşlik zamanlamasını ve kesintiden sonra ara kaydın çalınmasını gerçek donanımla doğrula. | ../dist/academy.js |
 | IS-043 | P1 | Tamamlandı | Performance Studio v0.8 | Sahne, ton geçişi, kayıt karşılaştırması, haftalık koç ve kalibrasyon eklendi. Son incelemede BUG-012 ve BUG-013 giderildi. Sanal cihazlarla Chrome testleri geçti. | ../scripts/song-smoke.mjs |
-| IS-044 | P1 | Tamamlandı | Studio Polish & Reliability v0.9 | Kaset tuşları, rapor kısayolları, altı tel kontrolü ve yavaş depolama sınandı. Gerçek gitar kabulü IS-020 kapsamında. | ../scripts/ui-smoke.mjs |
-| IS-045 | P1 | Tamamlandı | Retro Studio Redesign v0.9.1 | RS–91 konsolu, kaset, klavye, TAB, Tape Coach ve bölüm geçişleri Chrome’da sınandı. BUG-015 için kaydırma kontrolü eklendi. | ../dist/retro.css |
-| IS-046 | P2 | Tamamlandı | Polar beyaz Mooer MSC11 Pro | 22 perdeli Blender modeli ve ana ekran 3B görünümü Chrome’da sınandı. | ../dist/msc11/guitar.js |
+| IS-044 | P1 | Tamamlandı | Studio Polish & Reliability v0.9 | Kaset tuşları, rapor kısayolları, altı tel kontrolü ve yavaş depolama sınandı. BUG-017 giderildi. Gerçek gitar kabulü IS-020 kapsamında. | ../scripts/ui-smoke.mjs |
+| IS-045 | P1 | Tamamlandı | Retro Studio Redesign v0.9.1 | RS–91 konsolu, kaset, klavye, TAB, Tape Coach ve bölüm geçişleri Chrome’da sınandı. BUG-015 ve BUG-016 için kaydırma ve geçiş kontrolleri eklendi. | ../dist/retro.css |
+| IS-046 | P2 | Tamamlandı | Polar beyaz Mooer MSC11 Pro | 22 perdeli Blender modeli, mobil görünüm ve hata önizlemesi sınandı (BUG-018). | ../dist/msc11/guitar.js |

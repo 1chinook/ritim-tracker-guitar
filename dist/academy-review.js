@@ -505,6 +505,7 @@ export function review(root, tr, practice, onTakes) {
           ),
         ),
       );
+      return false;
     }
   }
   return refresh;

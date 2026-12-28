@@ -66,17 +66,25 @@ test("temporary and failed saves remain available and next save succeeds", async
     },
     refresh(id, t) {
       reviews.push(t?.id);
-      if (id === "c") throw Error();
+      if (id === "c") return false;
+      if (id === "x") throw Error();
     },
     notify: (s) => states.push(s),
   });
   await write(take("a", 1));
   await write({ ...take("b", 2), persist: false });
   await write(take("c", 3));
+  await write(take("x", 5));
   await write(take("d", 4));
-  assert.deepEqual(states, ["failed", "temporary", "refreshError", "saved"]);
-  assert.deepEqual(writes, ["a", "c", "d"]);
-  assert.deepEqual(reviews, ["a", "b", undefined, undefined]);
+  assert.deepEqual(states, [
+    "failed",
+    "temporary",
+    "refreshError",
+    "refreshError",
+    "saved",
+  ]);
+  assert.deepEqual(writes, ["a", "c", "x", "d"]);
+  assert.deepEqual(reviews, ["a", "b", undefined, undefined, undefined]);
 });
 
 test("storage can be opened again after synchronous access denial", async () => {

@@ -14,6 +14,8 @@ export function openStudio(id, focus = false, sync = true) {
     (location.hash || view !== "calisma")
   )
     history.pushState(null, "", "#" + view);
+  if (document.body.dataset.view === "calisma" && view !== "calisma")
+    document.dispatchEvent(new Event("leave-practice"));
   if (document.body.dataset.view === "tools" && view !== "tools")
     document.dispatchEvent(new Event("leave-tools"));
   if (view === "tools" && document.body.dataset.view !== view)
@@ -75,7 +77,7 @@ export function initStudioNav() {
     const button = event.target.closest("button[data-studio-jump]");
     if (!button || button.disabled) return;
     const target = document.getElementById(button.dataset.studioJump);
-    if (target) openStudio(target.id === "strings" ? "tools" : "calisma");
+    if (target) openStudio(target.id === "strings" ? "tools" : "calisma", true);
     if (!target || target.closest("[hidden],[inert]")) return;
     for (let node = target; node; node = node.parentElement)
       if (node.localName === "details") node.open = true;

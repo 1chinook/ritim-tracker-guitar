@@ -15,7 +15,7 @@ export function createTakeWriter({ putTake, refresh, notify }) {
     }
     if (!take.draft) {
       try {
-        await refresh(take.id, memory);
+        if ((await refresh(take.id, memory)) === false) state = "refreshError";
       } catch {
         state = "refreshError";
       }

@@ -434,7 +434,7 @@ body:has(.expanded) {
   margin-top: 8px;
   grid-template-columns: minmax(0, 1fr);
 }
-.studio-rack #neckHome:empty {
+.studio-rack #neckHome:not(:has(*)) {
   display: none;
 }
 .studio-rack #neck {
@@ -459,7 +459,7 @@ body:has(.expanded) {
   .studio-rack:not(:has(details[open])) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .studio-rack:not(:has(details[open])):has(#neckHome:empty) #reviewPanel {
+  .studio-rack:not(:has(details[open])):not(:has(#neckHome > *)) #reviewPanel {
     grid-column: 1/-1;
   }
 }

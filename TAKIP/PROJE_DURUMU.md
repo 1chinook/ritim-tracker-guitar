@@ -48,5 +48,6 @@
 | 2026-12-28 | IS-045 · BUG-015 giderildi. Ana ekranın dokulu arka planı sayfayla kayıyor. | Chrome 1536×740, 90 karede 93 yerine 4 boyama. 139 test, altı genişlikte arayüz ve değişen dosyalarda biçim geçti. | Gerçek cihazlar için IS-020, IS-040 ve IS-042. |
 | 2026-12-28 | IS-046 · Polar beyaz 22 perdeli Mooer MSC11 Pro Blender modeli ve etkileşimli ana ekran önizlemesi eklendi. | 139/139 test, biçim, Chrome’da altı genişlik, döndürme, yakınlaştırma ve yükleme hatasında önizleme geçti. | Gövde ve donanım ölçüleri yaklaşık. |
 | 2026-12-28 | IS-044, IS-045 ve IS-046 · GitHub teslim kontrolü tamamlandı. | 139/139 test, biçim, Chrome arayüzü, Song Studio ve 3B görüntüleyici geçti. Blender dosyası yeniden açıldı ve 22 perde sayıldı. | Fiziksel cihaz kabulü IS-020, IS-040 ve IS-042 kapsamında. |
+| 2026-12-28 | IS-044–046 · Antigravity son incelemesi sonrası BUG-016–018 düzeltildi. | Yeniden inceleme, 139/139 test, biçim, altı genişlikte Chrome, Song Studio, 320 pikselde 3B ve liste okuma hatasından kurtarma geçti. | Fiziksel cihazlar için IS-020, IS-040 ve IS-042. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

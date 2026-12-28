@@ -283,7 +283,6 @@ body .topbar select:focus-visible {
     align-self: start;
     top: 10px;
     margin-top: 14px;
-    background: transparent;
   }
 
   .console-bay {
@@ -703,7 +702,7 @@ body .topbar select:focus-visible {
     rgba(20, 18, 16, 0.1) 12px
   );
 }
-.tape-label .tape-stripe {
+:where(.tape-label) .tape-stripe {
   background:
     linear-gradient(
       115deg,

@@ -156,6 +156,35 @@ try {
   await page.click("#expandBoard");
   await page.keyboard.press("Escape");
   await page.waitForSelector("#calisma:not(.expanded)");
+  await page.click("#expandBoard");
+  await page.evaluate(() => {
+    document.querySelector("#focusTab").click();
+    location.hash = "history";
+  });
+  await page.waitForSelector('body[data-view="history"]');
+  assert.equal(await page.locator(".topbar").evaluate((el) => el.inert), false);
+  assert.notEqual(
+    await page.evaluate(() => getComputedStyle(document.body).overflowY),
+    "hidden",
+  );
+  await page.click('.page-navigation a[href="#calisma"]');
+  await page.route("**/polar.glb", (route) =>
+    route.fulfill({ body: "invalid model" }),
+  );
+  await page.click("#msc11");
+  await page.waitForFunction(() =>
+    document
+      .querySelector("#mscViewer output")
+      ?.textContent.includes("Blender"),
+  );
+  assert.ok(await page.isVisible("#mscViewer img"));
+  assert.ok(
+    await page
+      .locator("#mscViewer output")
+      .evaluate((el) => el.clientHeight < 120),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#mscViewer", { state: "detached" });
   await page.selectOption("#languageSelect", "en");
   assert.equal((await page.textContent("#expandBoard")).trim(), "Full screen");
   await page.selectOption("#languageSelect", "tr");

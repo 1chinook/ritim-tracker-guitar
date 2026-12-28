@@ -82,6 +82,12 @@ export function createTabPlayer({
       find("tcSong").textContent = find("songAdvice").textContent;
   }
   const stage = performanceDesk(find, tr);
+  document.addEventListener("leave-practice", () => {
+    root.classList.remove("academyFocus", "expanded");
+    find("fullTab").textContent = tr("Tam ekran", "Fullscreen");
+    if (document.fullscreenElement === root)
+      document.exitFullscreen().catch(() => {});
+  });
   find("fullTab").onclick = async () => {
     try {
       if (root.classList.contains("expanded")) {

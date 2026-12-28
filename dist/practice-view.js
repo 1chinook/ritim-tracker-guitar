@@ -38,6 +38,7 @@ function setupScreen() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
   });
+  document.addEventListener("leave-practice", close);
   window.addEventListener("pagehide", close);
   const settings = find("settingsToggle");
   settings.onclick = () =>

@@ -103,7 +103,7 @@ function sync() {
   const busy = state !== "idle";
   const isSong = mode.value !== "free";
   inputControls.setDisabled(busy);
-  for (const id of ["startStrings", "inspectLast", "checkLast"])
+  for (const id of ["startStrings", "inspectLast", "checkLast", "msc11"])
     find(id).disabled = busy;
   document
     .querySelectorAll(
