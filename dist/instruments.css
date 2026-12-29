@@ -215,7 +215,7 @@
     repeating-linear-gradient(0deg, #ffffff35 0 1px, transparent 1px 3px),
     linear-gradient(110deg, #a5abb0, #f4f6fa, #979fa5);
 }
-[data-finish="black"] :is(.studio-controls, .transport),
+.studio-layout[data-finish="black"] :is(.studio-controls, .transport),
 [data-finish="silver"] :is(.studio-controls, .transport) {
   background: var(--shell);
   padding: 14px;

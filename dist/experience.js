@@ -1,3 +1,4 @@
+import { win, wins, field, number } from "./smart-ui.js";
 import { openStudio } from "./studio-nav.js";
 import { createHistory } from "./session-history.js";
 const $ = (s) => document.querySelector(s);
@@ -27,8 +28,56 @@ function line(root, text, tag = "p") {
   root.append(p);
   return p;
 }
+const extra = [
+  ["midnight", "Midnight"],
+  ["cream", "Vintage Cream"],
+  ["black", "Studio Black"],
+  ["neon", "Neon 80s"],
+];
+const finishes = ["classic", "ocean", "wine", ...extra.map((x) => x[0])];
+function visuals(root) {
+  const page = document.documentElement;
+  for (const [key, title] of [
+    ["reels", tr("Makara hareketi", "Reel motion")],
+    ["eco", tr("Düşük güç", "Low power")],
+  ]) {
+    const update = (v) => (page.dataset[key] = v);
+    update(pref(key) ?? (key === "eco" ? "off" : "on"));
+    if (root) {
+      const b = button(title, () => {
+        update(page.dataset[key] === "on" ? "off" : "on");
+        pref(key, page.dataset[key]);
+        b.setAttribute("aria-pressed", page.dataset[key] === "on");
+      });
+      b.setAttribute("aria-pressed", page.dataset[key] === "on");
+      root.append(b);
+    }
+  }
+  for (const [key, title, initial] of [
+    ["brightness", tr("Panel parlaklığı", "Panel brightness"), 100],
+    ["grain", tr("Doku", "Texture"), 35],
+  ]) {
+    const input = number(pref(key) ?? initial, key === "grain" ? 0 : 75, 100);
+    input.type = "range";
+    const apply = () => page.style.setProperty("--" + key, input.value + "%");
+    input.oninput = () => {
+      apply();
+      pref(key, input.value);
+    };
+    apply();
+    if (root) root.append(field(title, input));
+  }
+}
+function tabs() {
+  return {
+    path: tr("Günlük plan · XP", "Daily plan · XP"),
+    neck: tr("Klavye atölyesi", "Fretboard"),
+    beat: tr("Ritim laboratuvarı", "Rhythm Lab"),
+    lab: tr("Motor testi", "Engine test"),
+  };
+}
 function skin(value) {
-  document.documentElement.dataset.finish = ["ocean", "wine"].includes(value)
+  document.documentElement.dataset.finish = finishes.includes(value)
     ? value
     : "classic";
 }
@@ -36,9 +85,10 @@ function customize(root) {
   line(root, tr("Kasa kaplaması", "Deck finish"), "h3");
   const bar = row(root);
   for (const [key, label] of [
-    ["classic", tr("Klasik", "Classic")],
+    ["classic", "Classic Tape"],
     ["ocean", tr("Petrol mavisi", "Petrol blue")],
     ["wine", tr("Bordo", "Burgundy")],
+    ...extra,
   ]) {
     bar.append(
       button(label, () => {
@@ -58,8 +108,7 @@ function customize(root) {
     Array.from(bar.children).forEach((b, i) =>
       b.setAttribute(
         "aria-pressed",
-        ["classic", "ocean", "wine"][i] ===
-          document.documentElement.dataset.finish,
+        finishes[i] === document.documentElement.dataset.finish,
       ),
     );
     calm.setAttribute(
@@ -68,6 +117,7 @@ function customize(root) {
     );
   }
   row(root).append(calm);
+  visuals(row(root));
   sync();
   line(
     root,
@@ -87,6 +137,7 @@ function customize(root) {
 }
 export function initExperience(tape) {
   skin(pref("finish"));
+  visuals();
   document.documentElement.dataset.calm = pref("calm") === "on" ? "on" : "off";
   const welcome = $("#sxWelcome"),
     launcher = $("#studioOpen"),
@@ -125,6 +176,16 @@ export function initExperience(tape) {
     pref("welcome", "1");
   }
   function intro() {
+    const strip = $("#smartStrip");
+    strip.replaceChildren();
+    line(strip, "SP • 093", "strong");
+    for (const [key, name] of Object.entries(tabs())) {
+      const b = button(name, null);
+      b.dataset.sx = key;
+      b.disabled = launcher.disabled;
+      b.setAttribute("aria-haspopup", "dialog");
+      strip.append(b);
+    }
     welcome.replaceChildren();
     welcome.hidden = !!pref("welcome");
     if (!welcome.hidden)
@@ -203,7 +264,7 @@ export function initExperience(tape) {
     const token = version;
     dialog.replaceChildren();
     const head = row(dialog);
-    line(head, "STUDIO +   /   092", "strong");
+    line(head, "STUDIO +   /   093", "strong");
     head.append(button(tr("Kapat ×", "Close ×"), close));
     const nav = row(dialog);
     const names = {
@@ -213,6 +274,7 @@ export function initExperience(tape) {
       progress: tr("Gelişim", "Progress"),
       backup: tr("Yedekler", "Backup"),
       custom: tr("Görünüm ve tuşlar", "Appearance & keys"),
+      ...tabs(),
     };
     for (const [k, n] of Object.entries(names)) {
       const b = button(n, () => show(k));
@@ -229,13 +291,30 @@ export function initExperience(tape) {
       if (tab === "guide") return guide(root);
       if (tab === "custom") return customize(root);
       const mod = await {
+        neck: () => import("./smart-neck.js"),
+        beat: () => import("./smart-beat.js"),
+        path: () => import("./smart-path.js"),
+        lab: () => import("./smart-lab.js"),
         diag: () => import("./diagnostics.js"),
         rig: () => import("./rig.js"),
         progress: () => import("./progress.js"),
         backup: () => import("./backup.js"),
       }[tab]();
       if (token !== version) return;
-      if (tab === "progress")
+      if (mod.mount)
+        dispose = mod.mount(root, {
+          win,
+          wins: wins(),
+          rows: createHistory().entries,
+          apply(goal, bpm, minutes) {
+            if (tape.applyGoal(goal, bpm, minutes)) {
+              close();
+              openStudio("tape", true);
+              return true;
+            }
+          },
+        });
+      else if (tab === "progress")
         dispose = mod.mountProgress(
           root,
           createHistory().entries,

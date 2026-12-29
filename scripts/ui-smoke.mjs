@@ -523,6 +523,106 @@ try {
     }),
   );
 
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(url + "?smoke=smart", { waitUntil: "networkidle" });
+  page.setDefaultTimeout(12000);
+  for (const tab of ["neck", "beat", "lab", "path"]) {
+    await page.click("#smartStrip [data-sx=" + tab + "]");
+    const pane = page.locator("#sx .sx");
+    await pane.locator("button").first().waitFor();
+    await page.setViewportSize({ width: 320, height: 720 });
+    assert(
+      await page
+        .locator("#sx")
+        .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
+    if (tab === "neck") {
+      assert.equal(await pane.locator("[data-f]").count(), 138);
+      await pane.locator("button").nth(2).click();
+      const [, name, string] = (await pane.innerText()).match(
+        /Bul: ([A-G]#?) . Tel (\d)/,
+      );
+      const s = +string - 1,
+        f =
+          ("C C# D D# E F F# G G# A A# B".split(" ").indexOf(name) -
+            [4, 11, 7, 2, 9, 4][s] +
+            12) %
+          12;
+      await pane.locator('[data-s="' + s + '"][data-f="' + f + '"]').click();
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("ritim.smart.activity.v1"))?.at(-1)
+            ?.notes === 1,
+      );
+    }
+    if (tab === "beat") {
+      await pane.getByText("Shuffle · 67%").click();
+      assert.equal(await pane.locator("select").first().inputValue(), "2");
+      await pane.locator("button").first().click();
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("ritim.smart.activity.v1"))?.at(-1)
+            ?.rhythm >= 1,
+      );
+    }
+    if (tab === "lab") {
+      await pane.locator("button").first().click();
+      await page.waitForFunction(() =>
+        document.querySelector("#sx pre")?.textContent.includes("medianHz"),
+      );
+      const r = JSON.parse(await pane.locator("pre").textContent());
+      assert.equal(r.comparison.baseline.version, "0.9.2");
+      assert.equal(r.comparison.previous, null);
+      assert(
+        Math.abs(r.pitch.medianHz - 110) < 1 &&
+          Math.abs(r.rhythm.estimatedBpm - 100) < 1,
+      );
+      await pane.locator("select").first().selectOption("file");
+      await pane.locator("button").first().click();
+      assert.equal(await pane.locator("pre").textContent(), "");
+      assert(await pane.locator("button").nth(3).isDisabled());
+      // One silent second. No valid pitch or rhythm, and no private filename in JSON.
+      const wave = Buffer.alloc(44 + 16000);
+      wave.write("RIFF");
+      wave.writeUInt32LE(wave.length - 8, 4);
+      wave.write("WAVEfmt ", 8);
+      wave.writeUInt32LE(16, 16);
+      wave.writeUInt16LE(1, 20);
+      wave.writeUInt16LE(1, 22);
+      wave.writeUInt32LE(8000, 24);
+      wave.writeUInt32LE(16000, 28);
+      wave.writeUInt16LE(2, 32);
+      wave.writeUInt16LE(16, 34);
+      wave.write("data", 36);
+      wave.writeUInt32LE(16000, 40);
+      await pane.locator("input[type=file]").setInputFiles({
+        name: "private-test.wav",
+        mimeType: "audio/wav",
+        buffer: wave,
+      });
+      await pane.locator("button").first().click();
+      await page.waitForFunction(() =>
+        document
+          .querySelector("#sx pre")
+          ?.textContent.includes('"mode": "file"'),
+      );
+      const report = await pane.locator("pre").textContent();
+      assert(!report.includes("private-test"));
+      assert.equal(JSON.parse(report).pitch.medianHz, null);
+      assert.equal(JSON.parse(report).rhythm.estimatedBpm, null);
+      assert.equal(JSON.parse(report).comparison.baseline, null);
+    }
+    if (tab === "path") {
+      await pane.locator("select").nth(1).selectOption("scales");
+      await pane.locator("select").nth(2).selectOption("20");
+      await pane.locator("button").first().click();
+      assert.equal(await page.inputValue("#tcMinutes"), "20");
+      assert.equal(await page.inputValue("#tcGoal"), "scales");
+    } else await page.keyboard.press("Escape");
+  }
+  assert.deepEqual(errors, []);
+  console.log("smart OK");
   if (!ok) process.exitCode = 1;
 } finally {
   if (browser) await browser.close();

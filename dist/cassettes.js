@@ -1,5 +1,7 @@
+import { library } from "./smart-library.js";
 export function shelf(prefix, open, tr) {
   const root = document.getElementById("cassetteShelf");
+  const tools = library(root, tr, draw);
   function draw() {
     root.replaceChildren();
     try {
@@ -17,7 +19,7 @@ export function shelf(prefix, open, tr) {
       tapes.sort(
         (a, b) => Number(!!b.item.favorite) - Number(!!a.item.favorite),
       );
-      for (const { key, item } of tapes) {
+      for (const { key, item } of tools.filter(tapes)) {
         const tape = document.createElement("article");
         const button = document.createElement("button"),
           star = document.createElement("button");
@@ -42,6 +44,9 @@ export function shelf(prefix, open, tr) {
             ":" +
             String(Math.floor((p.secondsTotal || 0) % 60)).padStart(2, "0"),
         ].join(" · ");
+        const pct = p.history?.at?.(-1)?.mastery;
+        if (Number.isFinite(pct))
+          stats.textContent += " · " + Math.round(pct) + "%";
         button.append(heading, document.createElement("i"), stats);
         button.onclick = () => open(name);
         star.textContent = item.favorite ? "★" : "☆";
@@ -79,6 +84,7 @@ export function shelf(prefix, open, tr) {
         cover.onclick = () => {
           try {
             const latest = JSON.parse(localStorage.getItem(key));
+            if (latest.meta) delete latest.meta.color;
             latest.cover =
               ((latest.cover ??
                 [...name].reduce((n, c) => n + c.codePointAt(0), 0)) +
@@ -90,7 +96,16 @@ export function shelf(prefix, open, tr) {
             cover.textContent = "!";
           }
         };
-        tape.append(button, star, cover);
+        if (/^#[a-f0-9]{6}$/i.test(item.meta?.color))
+          tape.style.setProperty("--label", item.meta.color);
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "sp-edit";
+        edit.textContent =
+          "✎ " + (item.meta?.label || tr("Not ve liste", "Notes & list"));
+        edit.title = item.meta?.note || edit.textContent;
+        edit.onclick = () => tools.edit(key, name);
+        tape.append(button, star, cover, edit);
         root.append(tape);
       }
     } catch {

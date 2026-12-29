@@ -6,6 +6,19 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Smart Practice & Personalization · v0.9.3
+
+Ana paneldeki dört kısayol Stüdyo + araçlarını açar. Paneller ilk açılışta yüklenir.
+
+- **Günlük plan · XP** müzik tarzına, tekniğe, süreye, tempo hedefine ve son seanslara göre üç aşamalı bir çalışma önerir. Hedefi aktardığında TAPE COACH aynı teknik, dakika ve BPM ile kendi planını hazırlar. Yerel öneri Gemini çağrısı yapmaz. Görevler, rozetler, beceriler, rekorlar ve takvim son 30 seansa ve en fazla 366 etkin günün nota ve ritim sayaçlarına dayanır. Geçmiş değiştiğinde XP yeniden hesaplanır.
+- **Klavye atölyesi** açık tellerle birlikte 22 perdeyi, solak görünümünü, farklı akortları ve nota bulma oyununu içerir. Parmak numaralı beş minör pentatonik kutu ve CAGED majör kalıpları standart akort içindir.
+- **Ritim laboratuvarı** vurguları, alt bölümleri, swing, shuffle, poliritim, sessiz ölçüler, hız artışı, tıklama sesi ve dokunarak tempo ayarını birleştirir. Sayaç, duyulan tamamlanmış ölçüleri sayar. Gitar performansını puanlamaz.
+- **Motor testi** sentetik sinyal veya yerel ses dosyasıyla (10 MB ve 30 sn sınırı) çalışır. JSON raporuna dosya adı ve ses girmez. Hesaplama payı, kare gecikmeleri ve destekleniyorsa JS belleği gösterilir. Ses kartı gecikmesi ve toplam CPU kullanımı fiziksel test gerektirir. Varsayılan 110 Hz, 100 BPM, 44,1 kHz sinyalinde referans, 9fb4455 sürümündeki iki analiz modülünün Chrome 159’da aynı testte üç çalıştırmasının medyanıdır. Cihazlar arası hız karşılaştırması için kullanma.
+
+Kasetlere kapak rengi, etiket, liste ve not ekleyebilir, son çalınanları ve favorileri süzebilirsin. Song Studio’da gitar profiliyle şarkının tonunu eşleştirip JSON indirebilirsin. Auto Guitar Tone bağlantısı mevcut şarkı ve ton kimliğini kullanır. Tam profil aktarımı elle yapılır.
+
+TAB odak görünümünde büyük tempo ve sıradaki perdeyi izle. Klavye ve MIDI CC denetimlerini kumanda bölümünde düzenle. Stüdyo + görünüm ayarlarında Classic Tape, Midnight, Vintage Cream, Studio Black ve Neon 80s seçenekleriyle parlaklık, doku, makara hareketi ve düşük güç ayarları bulunur.
+
 ## Studio Experience & Diagnostics · v0.9.2
 
 Stüdyo + panelinde rehberi, gitar profilini, gelişim raporunu ve retro görünüm seçeneklerini bulabilirsin. Alt + Shift ile G rehberi, D tanıyı, P gelişimi, B yedekleri açar. Esc paneli kapatır.

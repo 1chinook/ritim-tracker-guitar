@@ -1,3 +1,4 @@
+import { tonePair } from "./smart-tone.js";
 import { shelf } from "./cassettes.js";
 import { createStage } from "./stage.js";
 import { parseScore, validateScore } from "./score-document.js";
@@ -27,7 +28,10 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     try {
       const data = JSON.parse(localStorage.getItem(key()));
       if (data?.version !== 2 || data.revision !== revision) return;
-      localStorage.setItem(key(), JSON.stringify({ ...data, bpm, progress }));
+      localStorage.setItem(
+        key(),
+        JSON.stringify({ ...data, bpm, progress, lastPlayed: Date.now() }),
+      );
       draw();
     } catch {
       feedback.textContent = tr(
@@ -161,11 +165,13 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     try {
       const stamp = crypto.randomUUID();
       let favorite = false,
-        cover;
+        cover,
+        meta;
       try {
         const old = JSON.parse(localStorage.getItem(key()));
         favorite = !!old?.favorite;
         cover = old?.cover;
+        meta = old?.meta;
       } catch {}
       localStorage.setItem(
         key(),
@@ -175,6 +181,8 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
           revision: stamp,
           favorite,
           cover,
+          meta,
+          lastPlayed: Date.now(),
           progress: player.progress,
           tab: validateScore(score, { song: true }),
           bpm,
@@ -214,7 +222,7 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
   input.oninput = () => {
     ++attempt;
     stage.close();
-    link.hidden = select.hidden = true;
+    find("tonePair").hidden = link.hidden = select.hidden = true;
     status.textContent = "";
   };
   form.onsubmit = async (event) => {
@@ -222,6 +230,7 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
     if (busy || !input.value.trim()) return;
     stage.close();
     clearLesson();
+    find("tonePair").hidden = true;
     const current = ++attempt;
     persist(player.progress);
     const retain = score && normalize(title) === normalize(input.value);
@@ -276,7 +285,9 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       for (const p of matches) select.add(new Option(p.part, p.id));
       select.hidden = matches.length < 2;
       stage.setup(title, matches, previews);
+      const showRig = tonePair(find("tonePair"), select, matches, previews);
       select.onchange = () => {
+        showRig?.();
         stage.preview(select.value);
         const params = new URLSearchParams({ ritimSong: title });
         if (select.value) params.set("tone", select.value);
@@ -352,7 +363,11 @@ export function createSongDesk(openSong, refreshReference, setTempo) {
       if (value && !busy) sessionVersion++;
       busy = value;
       liveTake.disabled = value;
-      for (const button of find("cassetteShelf").querySelectorAll("button"))
+      const shelfRoot = find("cassetteShelf");
+      shelfRoot.inert = value;
+      for (const panel of document.querySelectorAll(".sp-library"))
+        panel.inert = value;
+      for (const button of shelfRoot.querySelectorAll("button"))
         button.disabled = value;
       for (const control of form.elements) control.disabled = value;
       refresh();

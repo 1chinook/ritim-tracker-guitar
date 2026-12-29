@@ -227,7 +227,7 @@ export function setPickup(position) {
   return activeRig();
 }
 
-const equipmentJson = (p) =>
+export const equipmentJson = (p) =>
   JSON.stringify(
     {
       format: "auto-guitar-tone-equipment",

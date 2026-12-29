@@ -254,7 +254,12 @@ export function createTabPlayer({
     speed.min = Math.max(50, Math.ceil(3000 / score.bpm));
     speed.value = Math.round((100 * bpm) / score.bpm);
     find("speedLabel").textContent =
-      Math.round((100 * bpm) / score.bpm) + "% / " + score.bpm + " BPM";
+      Math.round((100 * bpm) / score.bpm) +
+      "% · " +
+      Math.round(bpm) +
+      " / " +
+      score.bpm +
+      " BPM";
   }
   function label() {
     play.textContent =

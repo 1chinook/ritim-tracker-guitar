@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="performance.css" />
     <link rel="stylesheet" href="retro.css" />
     <link rel="stylesheet" href="experience.css" />
+    <link rel="stylesheet" href="smart.css" />
   </head>
   <body>
     <header class="topbar">
@@ -72,6 +73,7 @@
       <section id="calisma" aria-labelledby="practiceHeading">
         <h1 class="sr-only" id="practiceHeading">Gitar çalışma seansı</h1>
         <div id="sxWelcome" hidden></div>
+        <div id="smartStrip" class="sx-row"></div>
         <form id="songDesk">
           <strong class="songBrand"><b>RS–91</b></strong>
           <label for="songSearch">Hangi şarkıyı çalacaksın?</label>
@@ -90,6 +92,7 @@
           <a id="toneOpen" target="_blank" rel="noopener noreferrer" hidden></a>
           <span id="songStatus" role="status"></span>
         </form>
+        <div id="tonePair" class="sx-row sp-card" hidden></div>
         <div id="stageDesk" class="studioStrip" hidden>
           <output id="tonePreview"></output
           ><button type="button" hidden id="liveTake">Live + REC</button

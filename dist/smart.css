@@ -1,0 +1,219 @@
+/* Deck faceplates keep the selected light or dark ink. */
+:root[data-finish="midnight"] {
+  --shell: #c1d5e3;
+  --board: #0c1f38;
+  --signal: #57ffdb;
+  --accent: #058e88;
+  --paper: #526980;
+}
+:root[data-finish="cream"] {
+  --shell: #f4e2bd;
+  --board: #40221e;
+  --signal: #ffe3a8;
+  --accent: #cc3726;
+  --paper: #d1b592;
+}
+:root[data-finish="black"] {
+  --shell: #c6c9cc;
+  --board: #111214;
+  --signal: #eef1fc;
+  --accent: #737788;
+  --paper: #535558;
+}
+:root[data-finish="neon"] {
+  --shell: #e9cef2;
+  --board: #2a1142;
+  --signal: #ff99d9;
+  --accent: #c82686;
+  --paper: #8365ad;
+}
+:root[data-theme="dark"][data-finish="midnight"] {
+  --shell: #152f46;
+  --accent: #36d2c7;
+}
+:root[data-theme="dark"][data-finish="cream"] {
+  --shell: #452e24;
+  --accent: #ff8060;
+}
+:root[data-theme="dark"][data-finish="black"] {
+  --shell: #242529;
+  --accent: #b9bfd0;
+}
+:root[data-theme="dark"][data-finish="neon"] {
+  --shell: #37204c;
+  --accent: #ff63bd;
+}
+:root[data-theme="dark"][data-finish] {
+  --paper: color-mix(in srgb, var(--board), black 30%);
+}
+body {
+  background:
+    repeating-linear-gradient(
+      120deg,
+      color-mix(in srgb, #0001 var(--grain), transparent) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(ellipse at top, var(--shell), var(--paper) 90%);
+}
+:root[data-reels] .studio-layout,
+#smartStrip,
+#sx {
+  background-color: color-mix(in srgb, var(--shell) var(--brightness), black);
+}
+#smartStrip {
+  justify-content: center;
+  padding: 7px 10px;
+  gap: 5px;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px #fff7,
+    0 2px 0 #0006;
+  margin: 8px auto 12px;
+}
+#smartStrip strong,
+.sp-title {
+  font: 900 14px/1.4 monospace;
+  letter-spacing: 0.09em;
+}
+#smartStrip strong {
+  padding: 6px 12px;
+  border-left: 5px solid var(--accent);
+  background: var(--board);
+  color: var(--signal);
+}
+#smartStrip button,
+.sp-card button,
+#cassetteShelf .sp-edit {
+  background: var(--board);
+  color: var(--signal);
+  border: 1px solid #8888;
+  border-radius: 5px;
+  padding: 7px 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#smartStrip button:hover {
+  box-shadow: inset 0 -3px var(--accent);
+}
+.sp-card {
+  min-width: 0;
+  padding: 12px;
+  margin: 8px 0;
+  background: color-mix(in srgb, var(--shell) 50%, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.sp-field {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.sp-field > *,
+.sp-card :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+.sp-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.sp-led {
+  background: var(--signal);
+  color: var(--board);
+}
+body[data-view="tools"] #calisma > :is(#smartStrip, .sp-library),
+.sp-library[hidden] {
+  display: none;
+}
+#cassetteShelf article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  gap: 4px;
+}
+#cassetteShelf article > button:first-child {
+  grid-column: 1/-1;
+}
+#cassetteShelf button.cover {
+  position: static;
+  background: var(--board);
+  color: var(--signal);
+  place-items: center;
+}
+#cassetteShelf button.sp-edit {
+  grid-column: 1;
+  grid-row: 2;
+  position: static;
+  display: block;
+  font-size: 12px;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-reels="off"] .reel,
+:root[data-eco="on"] *,
+:root[data-eco="on"] *::after,
+:root[data-eco="on"] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-eco="on"] body {
+  background: var(--paper);
+}
+:root[data-eco="on"] .studio-layout * {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#tabPlayer.academyFocus {
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+  background: var(--board);
+  color: var(--signal);
+  max-height: none;
+}
+#tabPlayer.academyFocus
+  > :not(
+    .speedDeck,
+    .tabButtons,
+    #tabWindow,
+    #neckDock,
+    #studioNeck,
+    .studioStrip:has(#focusTab, #fullTab, #repeatTab)
+  ),
+#tabPlayer.academyFocus :is(#smartLesson, #exitLesson) {
+  display: none !important;
+}
+#tabPlayer.academyFocus #tabWindow {
+  zoom: clamp(1.2, 1.65, 2);
+  margin: 4vh 0;
+}
+#tabPlayer.academyFocus :is(#nextFret, #speedLabel) {
+  font: 700 clamp(18px, 3vw, 38px) monospace;
+  color: var(--signal);
+}
+@media (max-width: 600px), (max-height: 580px) {
+  #tabPlayer.academyFocus #tabWindow {
+    zoom: 1.2;
+    margin: 0;
+  }
+  #smartStrip strong {
+    display: none;
+  }
+  #smartStrip button {
+    flex: 1 1 42%;
+    padding: 8px 4px;
+  }
+}
+
+#tonePair[hidden],
+body[data-view="tools"] #tonePair {
+  display: none;
+}
+#tabPlayer.academyFocus #tabTime {
+  font-weight: bold;
+  color: var(--signal);
+}

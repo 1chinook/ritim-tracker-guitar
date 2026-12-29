@@ -104,6 +104,13 @@ try {
   }
   await prepare(song);
   await page.selectOption("#toneChoice", "demo1");
+  await page.click("#tonePair button");
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("ritim.tone.pins.v1"))[0].id,
+    ),
+    "demo1",
+  );
   const [other] = await Promise.all([
     page.waitForEvent("popup"),
     page.click("#toneOpen"),
@@ -193,6 +200,40 @@ try {
   await page.selectOption("#passages", "all");
   await page.fill("#bpmInput", "60");
   await page.click("#saveTab");
+  await page.click("#cassetteShelf .sp-edit");
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(
+      (k) =>
+        k.startsWith("ritim.song.v1.") &&
+        JSON.parse(localStorage.getItem(k))?.version === 2,
+    );
+    const rec = JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(
+      key,
+      JSON.stringify({ ...rec, meta: { note: "other tab" } }),
+    );
+  });
+  await page.click(".sp-library button[type=submit]");
+  assert(await page.locator(".sp-library textarea").isVisible());
+  await page.locator(".sp-library textarea").press("Escape");
+  await page.click("#cassetteShelf .sp-edit");
+  assert.equal(await page.inputValue(".sp-library textarea"), "other tab");
+  await page.fill(".sp-library textarea", "<b>local</b>");
+  await page.locator(".sp-library input[type=text]").first().fill("Intro");
+  await page.click(".sp-library button[type=submit]");
+  await page.waitForSelector("#cassetteShelf .sp-edit:has-text('Intro')");
+  await page.fill(".sp-library input[type=search]", "ZZZX");
+  assert.equal(await page.locator("#cassetteShelf article").count(), 0);
+  await page.fill(".sp-library input[type=search]", "");
+  const coverBox = await page
+    .locator("#cassetteShelf .cover")
+    .first()
+    .boundingBox();
+  const editBox = await page
+    .locator("#cassetteShelf .sp-edit")
+    .first()
+    .boundingBox();
+  assert(coverBox.x >= editBox.x + editBox.width);
   await page.locator("#cassetteShelf .cover").first().focus();
   await page.keyboard.press("Enter");
   assert(await page.evaluate(() => document.activeElement.matches(".cover")));
@@ -299,14 +340,28 @@ try {
   assert.equal(await page.locator(".rg-hit").count(), 138);
   await page.focus(".rg-hit");
   await page.keyboard.press("ArrowRight");
+  // Observe the 360 ms pulse in the same key event, even on a busy runner.
+  await page.evaluate(() =>
+    window.addEventListener(
+      "keydown",
+      () => {
+        const rect = document
+          .querySelector(".rg-pulse")
+          ?.getBoundingClientRect();
+        window.pulseVisible = rect?.width > 0 && rect?.height > 0;
+      },
+      { once: true },
+    ),
+  );
   await page.keyboard.press("Enter");
-  assert(await page.isVisible(".rg-pulse"));
+  assert(await page.evaluate(() => window.pulseVisible));
   await page.selectOption(fret, "24");
   assert.equal(await page.locator(".rg-hit").count(), 150);
   assert.equal(await page.inputValue(fret), "24");
   await page.selectOption(fret, "22");
   await page.click("#focusTab");
   assert(await page.isVisible("#tabPlayer.academyFocus"));
+  assert(await page.isVisible("#repeatTab"));
   await page.keyboard.press("Escape");
   await page.click("#tabPlayer details:has(#useBand) summary");
   await page.check("#useBand");
@@ -328,6 +383,10 @@ try {
     window.pedal.onmidimessage({ data: [176, 67, 127] }),
   );
   assert.match(await page.textContent("#remoteDesk"), /CC 67/);
+  await page.evaluate(() =>
+    window.pedal.onmidimessage({ data: [176, 42, 127] }),
+  );
+  assert.match(await page.textContent("#remoteDesk"), /CC 42/);
   assert.equal(await page.isChecked("#repeatTab"), repeat);
   await page.uncheck("#remoteDesk input[type=checkbox]");
   await page.evaluate(() =>
@@ -388,8 +447,18 @@ try {
   await page.check("#autoStep");
   await page.click("#recordBtn");
   await page.waitForSelector("#machine .is-rec", { timeout: 9000 });
+  assert(
+    await page
+      .locator(".sp-library input[type=search]")
+      .evaluate((el) => !!el.closest("[inert]")),
+  );
+  assert(await page.locator("#cassetteShelf").evaluate((el) => el.inert));
 
   await page.waitForSelector("#studioReturn", { timeout: 12000 });
+  assert.equal(
+    await page.locator("#cassetteShelf").evaluate((el) => el.inert),
+    false,
+  );
   assert.match(await page.textContent("#studioReturn"), /Zor ölçü · 5/);
   assert.equal(await page.inputValue("#bpmInput"), "100");
   await page.click("#studioReturn");

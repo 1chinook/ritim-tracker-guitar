@@ -2,8 +2,8 @@
 
 | Alan | Değer |
 | --- | --- |
-| Aşama | Studio Experience & Diagnostics v0.9.2 · yerel prototip |
-| Son doğrulama | 144/144 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio geçti. Tanı için sanal ses girişi kullanıldı. |
+| Aşama | Smart Practice & Personalization v0.9.3 · yerel prototip |
+| Son doğrulama | 151/151 test, biçim, altı genişlikte Chrome, Song Studio ve 96/96 sentetik perde örneği geçti. Gerçek ses kartı kullanılmadı. |
 | Sıradaki kilometre taşı | Gerçek gitarla mikrofon ve ses kartı kabulü (IS-020) |
 | Kaynak | ../README.md |
 
@@ -51,5 +51,7 @@
 | 2026-12-28 | IS-044–046 · Antigravity son incelemesi sonrası BUG-016–018 düzeltildi. | Yeniden inceleme, 139/139 test, biçim, altı genişlikte Chrome, Song Studio, 320 pikselde 3B ve liste okuma hatasından kurtarma geçti. | Fiziksel cihazlar için IS-020, IS-040 ve IS-042. |
 | 2026-12-29 | IS-047 · Stüdyo + rehberi, tanı, gitar profili, gelişim ve koç hedefi, yedekler, görünüm ve kısayollar eklendi. Ses analiz motoru korundu. | 144/144 test, biçim, Chrome ve Song Studio geçti. Sanal girişte kırpma, 3B manyetik seçimi ve yinelenen içe aktarma sınandı. 30 seansla 20 tema değişikliği 101,1 ms’den 4 ms’ye indi. | Fiziksel cihaz kabulü IS-020, IS-040 ve IS-042. |
 | 2026-12-29 | IS-047 · Antigravity incelemesi sonrası BUG-019, mono tanı, profil düzenleme ve yedeğe giren alanlar düzeltildi. | 144/144 test, biçim, Chrome’da altı genişlik, elle durdurma ve 8 saniyelik sanal giriş, 3B gitar ve Song Studio geçti. | Gerçek ses kartı ve gitar kabulü IS-020, IS-040 ve IS-042. |
+| 2026-12-29 | IS-048 · Antigravity ile günlük çalışma ve XP, klavye, ritim, yerel motor testi, kaset düzenleyici, odak, kumanda, görünüm ve gitarla ton eşleştirme eklendi. | 151/151 test, biçim, altı genişlikte Chrome ve iki sunuculu Song Studio geçti. Motor dosyaları 9fb4455 ile aynı. 96 örneğin tamamı doğru, toplu medyan önce 20,47 ms, sonra 25,86 ms, tekrarlarda 18,48–18,79 ms. | IS-020, IS-040 ve IS-042 fiziksel cihaz testleri. Auto Guitar Tone tam profil içe aktarımı kapsam dışı. |
+| 2026-12-29 | IS-048 · Antigravity son incelemesi ve bağımsız kontrolde BUG-020–023, parlaklık ve kaplama kapsamı düzeltildi. | 151/151 test, biçim, altı genişlikte Chrome, dört görünüm, ayar kalıcılığı, Song Studio, sanal MIDI ve kayıt geçti. Perde testi 96/96, medyan 18,48 ms. | Gerçek gitar, ses kartı ve pedal kabulü bekliyor. |
 
 Her teslimde günlüğün sonuna bir satır ekle. Durum ve kilometre taşı değiştiğinde üst tablodaki ilgili satırı güncelle. Excel bu kayıtlardan üretilir.

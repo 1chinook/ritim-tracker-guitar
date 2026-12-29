@@ -1,3 +1,4 @@
+import { bindings } from "./smart-bindings.js";
 export function remote(root, tr = (t) => t) {
   if (!root) return () => {};
   const $ = (id) => document.getElementById(id);
@@ -52,10 +53,7 @@ export function remote(root, tr = (t) => t) {
       (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)
     )
       return;
-    const fn =
-      e.altKey &&
-      (acts[e.key.toLowerCase()] ||
-        acts[e.code?.replace(/^Key/, "").toLowerCase()]);
+    const fn = e.altKey && !e.shiftKey && acts[mapping.key(e)];
     if (fn) {
       e.preventDefault();
       fn();
@@ -72,10 +70,6 @@ export function remote(root, tr = (t) => t) {
       attributeFilter: ["hidden", "class", "style"],
     });
   const midiMap = {
-    64: acts.r,
-    65: acts.p,
-    66: acts.b,
-    67: acts.l,
     60: acts.r,
     61: acts.p,
     62: acts.b,
@@ -96,36 +90,29 @@ export function remote(root, tr = (t) => t) {
     tr(" MIDI testi · komutlar durur", " MIDI test · actions paused"),
   );
   const onMidi = ({ data }) => {
-    if (document.querySelector("dialog[open]") || !data || data.length < 3)
-      return;
+    if (!data || data.length < 3) return;
     const [st, num, val] = data,
       type = st & 0xf0;
-    const isCc = type === 0xb0 && num >= 64 && num <= 67;
+    const isCc = type === 0xb0 && num <= 119;
     const isNote = (type === 0x90 || type === 0x80) && num >= 60 && num <= 63;
     if (!isCc && !isNote) return;
+    const key = (isCc ? "c" : "n") + num;
+    const released = type === 0x80 || (isCc ? val < 64 : val === 0);
+    if (released) down.delete(key);
+    if (document.querySelector("dialog[open]")) return;
     if (test.checked) {
       monitor.textContent = (isCc ? "CC " : "Note ") + num + " · " + val;
       return;
     }
-    const key = (isCc ? "c" : "n") + num;
-    if (type === 0x80 || (isCc ? val < 64 : val === 0))
-      return void down.delete(key);
+    if (released || (isCc && mapping.cc(num) == null)) return;
     if (down.has(key)) return;
     down.add(key);
     const now = performance.now();
     if (now - (last.get(key) ?? -Infinity) < 220) return;
     last.set(key, now);
-    midiMap[num]?.();
+    (isCc ? acts[mapping.cc(num)] : midiMap[num])?.();
   };
   root.replaceChildren();
-  const help = el(
-    "div",
-    "remote-help",
-    tr(
-      "Kısayollar: Alt+R Kayıt · Alt+P Oynat · Alt+B Başa Sar · Alt+L Döngü · Alt+F Odak (Esc Çıkış)",
-      "Shortcuts: Alt+R Record · Alt+P Play · Alt+B Rewind · Alt+L Loop · Alt+F Focus (Esc Exit)",
-    ),
-  );
   const row = el("div", "remote-midi");
   const btn = el(
     "button",
@@ -140,7 +127,8 @@ export function remote(root, tr = (t) => t) {
   );
   status.setAttribute("aria-live", "polite");
   row.append(btn, status);
-  root.append(help, row, label, monitor);
+  root.append(row, label, monitor);
+  const mapping = bindings(root, tr);
   let access = null,
     disposed = false;
   const bound = new Set();
@@ -156,8 +144,8 @@ export function remote(root, tr = (t) => t) {
       }
     status.textContent = bound.size
       ? tr(
-          `MIDI bağlı (${bound.size} giriş) · CC64-67 / Nota 60-63`,
-          `MIDI connected (${bound.size} in) · CC64-67 / Note 60-63`,
+          `MIDI bağlı (${bound.size} giriş) · Nota 60-63`,
+          `MIDI connected (${bound.size} in) · Note 60-63`,
         )
       : tr("MIDI hazır, cihaz bekleniyor", "MIDI ready, waiting for device");
   };

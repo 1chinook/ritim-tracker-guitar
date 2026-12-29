@@ -29,7 +29,7 @@ const options = (values, caption = (x) => x) =>
 function panel() {
   return `
 <header><h2>TAPE COACH</h2><i aria-hidden="true"></i><b>TC–02</b></header><p id="tcSong"></p>
-<div id="tcSongPlan" hidden>${tr("Şarkıya göre günlük plan", "Daily song plan")} ${[15, 30, 60].map((m) => '<button type="button" class="tc-song-start" data-minutes="' + m + '">' + m + tr(" dk", " min") + "</button>").join("")}</div>
+<button type="button" data-sx="path">${tr("Günlük hedefler ve XP", "Daily goals & XP")}</button><div id="tcSongPlan" hidden>${tr("Şarkıya göre günlük plan", "Daily song plan")} ${[15, 30, 60].map((m) => '<button type="button" class="tc-song-start" data-minutes="' + m + '">' + m + tr(" dk", " min") + "</button>").join("")}</div>
 <div class="tc-profile">
 <label>${tr("Seviye", "Level")}<select id="tcLevel">${options(levels, (x) => tr(["Başlangıç", "Orta", "İleri"], ["Beginner", "Intermediate", "Advanced"])[levels.indexOf(x)])}</select></label>
 <label>${tr("Odak", "Focus")}<select id="tcGoal">${options(Object.keys(drills), title)}</select></label>
@@ -522,8 +522,8 @@ export function createTapeCoach(setTempo) {
   });
   init();
   return {
-    applyGoal(goal, bpm) {
-      const next = { ...profile, goal, bpm };
+    applyGoal(goal, bpm, minutes = profile.minutes) {
+      const next = { ...profile, goal, bpm, minutes };
       if (!validProfile(next)) {
         alert(tr("Hedef veya tempo geçersiz.", "Invalid goal or tempo."));
         return false;
