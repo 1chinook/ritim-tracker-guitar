@@ -1,3 +1,4 @@
+import { activeRig, setPickup } from "../rig.js";
 const guitar = document.querySelector("#msc11");
 const tr = (a, b) => (document.documentElement.lang === "en" ? b : a);
 function describe() {
@@ -20,6 +21,33 @@ guitar.addEventListener("click", async () => {
  <footer><output role="status">${tr("3B model yükleniyor…", "Loading 3D model…")}</output>
  <button hidden>${tr("Ön görünüm", "Front view")}</button></footer>`;
   const [close, reset] = dialog.querySelectorAll("button");
+  const strip = document.createElement("div");
+  strip.className = "sx-pick";
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", tr("Manyetik", "Pickup"));
+  dialog.querySelector("footer").before(strip);
+  let highlight = () => {};
+  const positions = tr(
+    ["Köprü", "Köprü + Orta", "Orta", "Orta + Sap", "Sap"],
+    ["Bridge", "Bridge + Mid", "Mid", "Mid + Neck", "Neck"],
+  );
+  const refresh = () => {
+    const n = activeRig().pickup;
+    Array.from(strip.children).forEach((b, i) =>
+      b.setAttribute("aria-pressed", n === i + 1),
+    );
+    highlight(n);
+  };
+  positions.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.textContent = i + 1 + " · " + label;
+    b.onclick = () => {
+      setPickup(i + 1);
+      refresh();
+    };
+    strip.append(b);
+  });
+  refresh();
   const stage = dialog.querySelector("section");
   const status = dialog.querySelector("output");
   document.body.append(dialog);
@@ -102,6 +130,40 @@ guitar.addEventListener("click", async () => {
     controls.maxDistance = size.x * 7;
     controls.zoomToCursor = true;
     const draw = () => renderer.render(scene, camera);
+    // The GLB is joined. Use Blender pickup coordinates in millimetres (Y up).
+    const coils = [];
+    model.traverse((o) => {
+      if (
+        !o.isMesh ||
+        !["Polar white lacquer", "Ivory ABS"].includes(o.material.name)
+      )
+        return;
+      const pos = o.geometry.attributes.position,
+        colors = pos.clone();
+      colors.array.fill(1);
+      for (let i = 0; i < pos.count; i++) {
+        if (pos.getY(i) < 4 || pos.getY(i) > 12 || Math.abs(pos.getZ(i)) > 42)
+          continue;
+        const slot = [223, 241, 282, 330].findIndex(
+          (x) => Math.abs(pos.getX(i) - x) <= 9.1,
+        );
+        if (slot >= 0) coils.push({ colors, i, position: [1, 1, 3, 5][slot] });
+      }
+      o.geometry.setAttribute("color", colors);
+      o.material.vertexColors = true;
+    });
+    highlight = (n) => {
+      for (const { colors, i, position } of coils) {
+        const active = Math.abs(n - position) <= 1;
+        colors.setXYZ(i, 1, active ? 0.36 : 1, active ? 0.035 : 1);
+        colors.needsUpdate = true;
+      }
+      draw();
+    };
+    cleanups.push(() => {
+      highlight = () => {};
+    });
+    refresh();
     controls.addEventListener("change", draw);
     function home() {
       const w = stage.clientWidth,

@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="academy.css" />
     <link rel="stylesheet" href="performance.css" />
     <link rel="stylesheet" href="retro.css" />
+    <link rel="stylesheet" href="experience.css" />
   </head>
   <body>
     <header class="topbar">
@@ -42,6 +43,14 @@
         <a href="#tape">Tape Coach</a>
         <a href="#history">Geçmiş</a>
       </nav>
+      <button
+        id="studioOpen"
+        class="sx-key"
+        type="button"
+        aria-haspopup="dialog"
+      >
+        Stüdyo +
+      </button>
       <div class="header-actions">
         <label class="preference-control"
           ><span>Dil</span>
@@ -62,6 +71,7 @@
     <main class="studio">
       <section id="calisma" aria-labelledby="practiceHeading">
         <h1 class="sr-only" id="practiceHeading">Gitar çalışma seansı</h1>
+        <div id="sxWelcome" hidden></div>
         <form id="songDesk">
           <strong class="songBrand"><b>RS–91</b></strong>
           <label for="songSearch">Hangi şarkıyı çalacaksın?</label>
@@ -554,6 +564,9 @@
         >
           <div class="utility-grid">
             <section class="input-setup" aria-labelledby="inputHeading">
+              <button type="button" class="sx-key" data-sx="diag">
+                Sistem kontrolü
+              </button>
               <h4 id="inputHeading">Ses kartı ve giriş</h4>
               <div class="input-selectors">
                 <label
@@ -946,6 +959,8 @@
         aria-labelledby="historyTitle"
       >
         <h2 id="historyTitle">Seans geçmişi</h2>
+        <button class="sx-key" data-sx="progress">Gelişim</button>
+        <button class="sx-key" data-sx="backup">Yedekler</button>
         <p id="historyNotice"></p>
         <div id="historyData" hidden>
           <label

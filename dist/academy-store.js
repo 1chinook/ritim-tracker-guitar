@@ -1,7 +1,7 @@
 const DB_NAME = "rec-recovery";
 const STORE = "takes";
-const MAX_COUNT = 12;
-const MAX_BYTES = 150 * 1024 * 1024;
+export const MAX_COUNT = 12;
+export const MAX_BYTES = 150 * 1024 * 1024;
 let dbPromise = null;
 
 function openDB() {
@@ -135,4 +135,25 @@ export async function wav(blob) {
   } finally {
     await ctx.close().catch(() => {});
   }
+}
+
+// Check limits and merge under the same lock. Unlike recording, restore must never evict takes.
+export async function mergeTakes(takes) {
+  if (!takes.length) return;
+  const tx = (await openDB()).transaction(STORE, "readwrite");
+  const store = tx.objectStore(STORE);
+  const read = store.getAll();
+  read.onsuccess = () => {
+    const all = read.result;
+    const fresh = takes.filter((t) => !all.some((x) => x.id === t.id));
+    if (
+      all.length + fresh.length > MAX_COUNT ||
+      all.concat(fresh).reduce((n, x) => n + x.blob.size, 0) > MAX_BYTES
+    ) {
+      tx.abort();
+      return;
+    }
+    for (const t of fresh) store.add(t);
+  };
+  await txDone(tx);
 }

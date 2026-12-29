@@ -80,7 +80,9 @@ export function historyView() {
   const history = createHistory();
   const find = (id) => document.getElementById(id);
   const metric = find("trendMetric");
+  let renderedLanguage;
   function render() {
+    renderedLanguage = document.documentElement.lang;
     const rows = history.entries;
     find("historyData").hidden = !rows.length;
     find("historyNotice").textContent =
@@ -145,7 +147,9 @@ export function historyView() {
     find("historyTitle").tabIndex = -1;
     find("historyTitle").focus();
   };
-  document.addEventListener("preferenceschange", render);
+  document.addEventListener("preferenceschange", () => {
+    if (renderedLanguage !== document.documentElement.lang) render();
+  });
   render();
   return (report) => {
     history.add(report);

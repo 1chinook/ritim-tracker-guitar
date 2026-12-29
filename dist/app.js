@@ -1,3 +1,4 @@
+import { initExperience } from "./experience.js";
 import { openStudio } from "./studio-nav.js";
 import { createStringCheck } from "./string-check.js";
 import { createAcademy } from "./academy.js";
@@ -101,6 +102,9 @@ function status(message, parameters) {
 
 function sync() {
   const busy = state !== "idle";
+  document.querySelectorAll("#studioOpen,[data-sx]").forEach((el) => {
+    el.disabled = busy;
+  });
   const isSong = mode.value !== "free";
   inputControls.setDisabled(busy);
   for (const id of ["startStrings", "inspectLast", "checkLast", "msc11"])
@@ -903,4 +907,5 @@ window.addEventListener("pageshow", (event) => {
   updateReference();
 });
 
+initExperience(tape);
 updateReference();

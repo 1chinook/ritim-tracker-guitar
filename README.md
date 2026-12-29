@@ -6,6 +6,14 @@ Tarayıcıda çalışan gitar pratiği ve koçluk uygulaması. Mikrofon veya ses
 
 Node.js 22 veya üzeriyle proje klasöründe `npm ci` ve `npm start` çalıştır. [Ritim İzi’ni aç](http://127.0.0.1:3002/). Windows’ta `start.ps1` proje sunucusunu başlatabilir. Mikrofon ve canlı analiz için localhost veya HTTPS ve AudioWorklet destekleyen güncel bir tarayıcı kullan.
 
+## Studio Experience & Diagnostics · v0.9.2
+
+Stüdyo + panelinde rehberi, gitar profilini, gelişim raporunu ve retro görünüm seçeneklerini bulabilirsin. Alt + Shift ile G rehberi, D tanıyı, P gelişimi, B yedekleri açar. Esc paneli kapatır.
+
+- Araçlar’da girişini seç. Tanı açıldığında mikrofonu başlatmadan sistemi kontrol eder. **8 sn Canlı Test** sırasında ilk 2 saniye sessiz kal, kalan 6 saniye gitar çal. Tarayıcının bildirdiği gecikme tahminidir. Gerçek giriş-çıkış süresini Araçlar’da ölç. Tanı JSON dosyasına ses ve cihaz adları eklenmez.
+- Mooer MSC11 Pro profili 22 perde ve HSS ile başlar. Auto Guitar Tone için ekipman bilgilerini JSON olarak dışa aktarabilirsin. Bu işlem canlı bağlantı kurmaz.
+- Yedekler son 30 seansı ve en fazla 12 yerel ses kaydını (150 MB) .rizi dosyasına alır. Dosya kişisel ses içerebilir. Gitar profilleri ve API anahtarları yedeğe dahil değildir. **Yedeği aç** ile mevcut kayıtları koruyarak birleştir. Geri yükleme tamamlandığında sayfayı yenile.
+
 ## Retro Studio Redesign · v0.9.1
 
 Üst sıradaki tuşlarla Çalışma, Araçlar, Tape Coach ve Geçmiş arasında geçiş yap. Araçlar doğrudan ses girişi ve akortla açılır. Rapor ve haftalık plan hazır olduklarında kendi tuşları görünür. Kayıt sürerken çalışma ekranı açık kalır.

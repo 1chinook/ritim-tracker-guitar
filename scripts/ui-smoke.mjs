@@ -90,6 +90,126 @@ try {
     ).includes("fixed"),
     "Studio background must scroll with the page",
   );
+  await page.setViewportSize({ width: 320, height: 790 });
+  await page.click("#studioOpen");
+  const tab = async (i, selector) => {
+    await page.locator("#sx>.sx-row:nth-child(2) button").nth(i).click();
+    await page.waitForSelector("#sx .sx " + selector, { timeout: 3000 });
+    assert.ok(
+      await page.$eval("#sx", (el) => el.scrollWidth <= el.clientWidth + 1),
+      "panel " + i,
+    );
+  };
+  await tab(2, "form");
+  await page.locator("#sx [role=radio]").last().click({ timeout: 3000 });
+  assert.equal(
+    await page.evaluate(
+      async () => (await import("/rig.js")).activeRig().pickup,
+    ),
+    5,
+  );
+  await tab(4, "input");
+  assert.deepEqual(
+    await page.evaluate(async () => {
+      const { pack, unpack, restore } = await import("/backup.js");
+      const { listTakes, deleteTake } = await import("/academy-store.js");
+      const date = Date.now();
+      const row = {
+        target: 100,
+        tempo: 112,
+        date,
+        count: 80,
+        score: 80,
+        duration: 60,
+      };
+      const data = await unpack(
+        pack(
+          [row, { ...row, date: date - 1000 }],
+          [
+            {
+              id: "test",
+              title: "Test",
+              at: date,
+              bpm: 100,
+              duration: 1,
+              rows: [],
+              blob: new Blob(["abc"], { type: "audio/webm;codecs=opus" }),
+            },
+          ],
+        ),
+      );
+      await restore(data);
+      await restore(data);
+      const result = [
+        (await listTakes()).length,
+        JSON.parse(localStorage.getItem("ritim-sessions-v1")).length,
+      ];
+      await deleteTake("test");
+      return result;
+    }),
+    [1, 2],
+  );
+  await tab(5, "button");
+  await tab(1, "meter");
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      throw new DOMException("Denied", "NotAllowedError");
+    };
+  });
+  const live = page.locator("#sx .sx button").nth(1);
+  await live.click();
+  await page.waitForFunction(
+    () => document.querySelector("#sx output")?.textContent === "Hata",
+    null,
+    { timeout: 2500 },
+  );
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const c = (window.fakeCtx = new AudioContext()),
+        dest = c.createMediaStreamDestination(),
+        osc = c.createOscillator();
+      dest.channelCount = 1;
+      osc.connect(dest);
+      osc.start();
+      window.fakeTrack = dest.stream.getTracks()[0];
+      window.fakeTrack.getSettings = () => ({ channelCount: 1 });
+      return dest.stream;
+    };
+  });
+  await live.click();
+  await page.waitForFunction(
+    () => document.querySelector("#sx meter")?.value > 0,
+    null,
+    { timeout: 3000 },
+  );
+  const levels = await page
+    .locator("#sx meter")
+    .evaluateAll((ms) => ms.map((m) => m.value));
+  assert.ok(
+    levels[0] > 0.95 && levels[1] === 0 && levels[2] > 0.95,
+    JSON.stringify(levels),
+  );
+  await live.click();
+  const download = page.waitForEvent("download");
+  await page.locator("#sx .sx button").nth(2).click();
+  const report = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  assert.ok(report.live.durationMs > 0 && report.live.channels.mix.peakDb > -1);
+  assert.equal(await page.evaluate(() => window.fakeTrack.readyState), "ended");
+  await page.evaluate(() => window.fakeCtx.close());
+  await live.click();
+  await page.waitForFunction(() => window.fakeTrack.readyState === "live");
+  await tab(3, "meter");
+  assert.equal(await page.evaluate(() => window.fakeTrack.readyState), "ended");
+  await page.evaluate(() => window.fakeCtx.close());
+  await page.locator("#sx .sx button").last().click();
+  assert.equal(await page.inputValue("#tcBpm"), "92");
+  assert.equal(await page.getAttribute("body", "data-view"), "tape");
+  assert.equal(calls.length, 0);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(url + "?smoke=reset", { waitUntil: "networkidle" });
+  console.log("Studio panels passed", errors);
   const overflows = [];
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });

@@ -20,3 +20,4 @@
 | BUG-016 | Stüdyo geçişi | P1 | Kapatıldı | Odak ve tam ekran açıkken geçmişe geçiş kaydırmayı ve menüyü kilitliyordu. | Çalışmadan çıkarken iki görünüm de kapatılıyor. Chrome kontrolü geçti. | ../scripts/ui-smoke.mjs |
 | BUG-017 | Kayıt bildirimi | P1 | Kapatıldı | Liste okunamazken kayıt bildirimi başarı gösterebiliyordu. | Liste hatası yazıcıya aktarılıyor. Chrome'da okuma hatası ve sonraki deneme doğrulandı. | ../dist/academy-review.js |
 | BUG-018 | Mobil gitar | P2 | Kapatıldı | Açıklama alanı 320 piksel genişlikte 210 piksel yükseklik kaplıyordu. | Chrome'da 34 piksel ölçüldü. Bozuk modelde önizleme sınandı. | ../dist/msc11/guitar.css |
+| BUG-019 | Stüdyo tanısı | P2 | Kapatıldı | Elle durdurulan canlı testin raporunda süre sıfır kalabiliyor, son ölçümler eksik olabiliyordu. | Durdurma ve zaman aşımı aynı ölçüm kapanışını kullanıyor. Chrome’da anonim raporun süresi, mono seviye ve girişin kapanması doğrulandı. | ../dist/diagnostics.js |

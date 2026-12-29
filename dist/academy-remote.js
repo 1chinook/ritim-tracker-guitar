@@ -37,7 +37,14 @@ export function remote(root, tr = (t) => t) {
     },
   };
   const onKey = (e) => {
-    if (e.repeat || e.ctrlKey || e.metaKey) return;
+    if (
+      document.querySelector("dialog[open]") ||
+      e.defaultPrevented ||
+      e.repeat ||
+      e.ctrlKey ||
+      e.metaKey
+    )
+      return;
     if (e.key === "Escape") return setFocus(false);
     const t = e.target;
     if (
@@ -89,7 +96,8 @@ export function remote(root, tr = (t) => t) {
     tr(" MIDI testi · komutlar durur", " MIDI test · actions paused"),
   );
   const onMidi = ({ data }) => {
-    if (!data || data.length < 3) return;
+    if (document.querySelector("dialog[open]") || !data || data.length < 3)
+      return;
     const [st, num, val] = data,
       type = st & 0xf0;
     const isCc = type === 0xb0 && num >= 64 && num <= 67;

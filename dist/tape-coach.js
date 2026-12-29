@@ -59,7 +59,7 @@ function panel() {
 <form id="tcChat"><label for="tcQuestion">${tr("Koça sor", "Ask the coach")}</label>
 <div><input id="tcQuestion" required maxlength="280" autocomplete="off" placeholder="${tr("Pena hızımı nasıl artırırım?", "How can I pick faster?")}"><button data-action="chat">${labels()[4]} ↗</button></div></form>
 <small>${tr("Tuşa basınca profil, sayısal özet ve sohbette soru ile son konuşmadan kısa bir kesit Google’a gider. Kişisel bilgi yazma. Ses cihazda kalır.", "On request Google receives your profile, stats and, for chat, your question and a short excerpt of the last exchange. Avoid personal information. Audio stays local.")}</small>
-<button id="tcReset">${tr("Koç belleğini sıfırla", "Reset coach memory")}</button>
+<button data-sx="progress">${tr("Gelişim ve hedefler", "Progress & goals")}</button> <button id="tcReset">${tr("Koç belleğini sıfırla", "Reset coach memory")}</button>
 </div></div>`;
 }
 const key = "ritim-tape-v1";
@@ -508,7 +508,10 @@ export function createTapeCoach(setTempo) {
     $("tcQuestion").value = "";
     clearMemory();
   });
+  let shownLang = lang();
   document.addEventListener("preferenceschange", () => {
+    if (shownLang === lang()) return;
+    shownLang = lang();
     cancel();
     lastChat = null;
     context = "";
@@ -519,6 +522,35 @@ export function createTapeCoach(setTempo) {
   });
   init();
   return {
+    applyGoal(goal, bpm) {
+      const next = { ...profile, goal, bpm };
+      if (!validProfile(next)) {
+        alert(tr("Hedef veya tempo geçersiz.", "Invalid goal or tempo."));
+        return false;
+      }
+      if (busy || controller || timer !== undefined) {
+        alert(
+          tr(
+            "Önce devam eden çalışmayı bitir.",
+            "Finish the active task first.",
+          ),
+        );
+        return false;
+      }
+      if (
+        (done.length || cache.plan) &&
+        !confirm(
+          tr(
+            "Bugünkü plan ve ilerleme sıfırlansın mı?",
+            "Reset today's plan and progress?",
+          ),
+        )
+      )
+        return false;
+      profile = next;
+      clearMemory();
+      return true;
+    },
     setBusy(value) {
       busy = value;
       if (value && controller) {

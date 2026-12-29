@@ -1,5 +1,9 @@
 // Türkçe metinler aynı zamanda çeviri anahtarıdır. Dinamik değerler {ad} ile belirtilir.
 export const english = {
+  "Stüdyo +": "Studio +",
+  Gelişim: "Progress",
+  Yedekler: "Backups",
+  "Sistem kontrolü": "System check",
   "Ara kayıt alındı": "Draft saved",
   "Kayıt saklandı": "Take saved",
   "Geçici kayıt · Yeni kayıttan veya sayfayı kapatmadan önce indir.":

@@ -32,3 +32,4 @@
 | IS-044 | P1 | Tamamlandı | Studio Polish & Reliability v0.9 | Kaset tuşları, rapor kısayolları, altı tel kontrolü ve yavaş depolama sınandı. BUG-017 giderildi. Gerçek gitar kabulü IS-020 kapsamında. | ../scripts/ui-smoke.mjs |
 | IS-045 | P1 | Tamamlandı | Retro Studio Redesign v0.9.1 | RS–91 konsolu, kaset, klavye, TAB, Tape Coach ve bölüm geçişleri Chrome’da sınandı. BUG-015 ve BUG-016 için kaydırma ve geçiş kontrolleri eklendi. | ../dist/retro.css |
 | IS-046 | P2 | Tamamlandı | Polar beyaz Mooer MSC11 Pro | 22 perdeli Blender modeli, mobil görünüm ve hata önizlemesi sınandı (BUG-018). | ../dist/msc11/guitar.js |
+| IS-047 | P1 | Tamamlandı | Studio Experience & Diagnostics v0.9.2 | Stüdyo + akışları, sanal ses tanısı, yerel koç önerisi ve yedek birleştirme doğrulandı. Auto Guitar Tone için profil JSON dışa aktarımı eklendi. Antigravity son incelemesi tamamlandı ve BUG-019 giderildi. Fiziksel test IS-020 kapsamında. | ../dist/experience.js |
